@@ -1,0 +1,1243 @@
+{
+  "version": "0.2",
+  "skill_code": "HI03H05_L02_S02",
+  "lo_code": "HI03H05_L02",
+  "grade": "03",
+  "attribute": "H05",
+  "skill_type": "CORE",
+  "medium": "hi",
+  "title": {
+    "hi": "काम वाले शब्द",
+    "en": "Action words (verbs)"
+  },
+  "subtitle_hi": "",
+  "theme": "toybox",
+  "look": "rope",
+  "skill_description_hi": "कहानी या वाक्यों में आने वाले काम वाले शब्द (क्रिया) पहचानता है।",
+  "landing_audio": "vo_landing",
+  "landing_hero": {
+    "kind": "rope",
+    "cells": [
+      {
+        "word": "दौड़ना",
+        "img": "obj_daudna",
+        "emoji": "🏃"
+      },
+      {
+        "word": "नाचना",
+        "img": "obj_nachna",
+        "emoji": "💃"
+      },
+      {
+        "word": "लिखना",
+        "img": "obj_likhna",
+        "emoji": "✍️"
+      },
+      {
+        "word": "तैरना",
+        "img": "obj_tairna",
+        "emoji": "🏊"
+      }
+    ]
+  },
+  "phase_transition_audio": {
+    "tutorial": "vo_pt_tutorial",
+    "guided": "vo_pt_guided",
+    "practice": "vo_pt_practice"
+  },
+  "phase_transition_title": {
+    "tutorial": "चलिए, शुरू करें!",
+    "guided": "चलिए, साथ में करें!",
+    "practice": "अब आपकी बारी!",
+    "independent": "अब आपकी बारी!"
+  },
+  "phase_distribution": {
+    "tutorial": 4,
+    "guided": 10,
+    "practice": 1,
+    "independent": 1
+  },
+  "scaffold_rules": {
+    "nudge_timeout_ms": {
+      "guided": 6000,
+      "practice": 8000
+    },
+    "idle_hint_ms": 9000,
+    "max_attempts": 3,
+    "hand_on_attempt": 3,
+    "reveal_on_attempt": 3,
+    "silent_after_reveal": true
+  },
+  "signals_expected": [
+    "slide_entered",
+    "slide_completed",
+    "train_tap_first_try",
+    "matra_sort_item",
+    "matra_sort_first_try",
+    "word_hunt_found",
+    "word_hunt_complete",
+    "sentence_complete",
+    "answer_wrong",
+    "hint_shown",
+    "idle_cue",
+    "phase_transition",
+    "lesson_completed"
+  ],
+  "_emoji_fallback": {
+    "obj_daudna": "🏃",
+    "obj_nachna": "💃",
+    "obj_likhna": "✍️",
+    "obj_tairna": "🏊",
+    "scn_meena_jaati": "🎒",
+    "scn_rohan_khana": "🍛",
+    "scn_bandar_ped": "🐒",
+    "scn_bandar_baag": "🍌",
+    "obj_patang": "🪁",
+    "obj_peena": "🥛",
+    "obj_ghar": "🏠",
+    "obj_kitab": "📕",
+    "obj_kursi": "🪑",
+    "obj_jhoolna": "🎠",
+    "scn_dadi_chai": "👵",
+    "obj_gend": "⚽",
+    "obj_rona": "😢",
+    "obj_chhata": "☂️",
+    "obj_dhona": "🧼",
+    "obj_kutta": "🐕",
+    "obj_murga": "🐓",
+    "obj_gaay": "🐄",
+    "scn_sonu_subah": "🪥",
+    "obj_ped": "🌳",
+    "obj_chidiya": "🐦",
+    "obj_ghonsla": "🪺",
+    "scn_chidiya_aasman": "🐦",
+    "obj_naav": "⛵",
+    "obj_khelna": "🤸",
+    "obj_patthar": "🪨",
+    "scn_bachche_maidan": "⚽"
+  },
+  "assets": {
+    "audio": {
+      "vo_cel_prompt": "assets/Audio/vo_cel_prompt.ogg",
+      "vo_g1_correct": "assets/Audio/vo_g1_correct.ogg",
+      "vo_g1_hint1": "assets/Audio/vo_g1_hint1.ogg",
+      "vo_g1_hint2": "assets/Audio/vo_g1_hint2.ogg",
+      "vo_g1_hint3": "assets/Audio/vo_g1_hint3.ogg",
+      "vo_g1_prompt": "assets/Audio/vo_g1_prompt.ogg",
+      "vo_g2_correct": "assets/Audio/vo_g2_correct.ogg",
+      "vo_g2_hint1": "assets/Audio/vo_g2_hint1.ogg",
+      "vo_g2_hint2": "assets/Audio/vo_g2_hint2.ogg",
+      "vo_g2_hint3": "assets/Audio/vo_g2_hint3.ogg",
+      "vo_g2_prompt": "assets/Audio/vo_g2_prompt.ogg",
+      "vo_g3_correct": "assets/Audio/vo_g3_correct.ogg",
+      "vo_g3_hint1": "assets/Audio/vo_g3_hint1.ogg",
+      "vo_g3_hint2": "assets/Audio/vo_g3_hint2.ogg",
+      "vo_g3_line": "assets/Audio/vo_g3_line.ogg",
+      "vo_g3_prompt": "assets/Audio/vo_g3_prompt.ogg",
+      "vo_g4_hint1": "assets/Audio/vo_g4_hint1.ogg",
+      "vo_g4_hint2": "assets/Audio/vo_g4_hint2.ogg",
+      "vo_g4_prompt": "assets/Audio/vo_g4_prompt.ogg",
+      "vo_g5_hint1": "assets/Audio/vo_g5_hint1.ogg",
+      "vo_g5_hint2": "assets/Audio/vo_g5_hint2.ogg",
+      "vo_g5_prompt": "assets/Audio/vo_g5_prompt.ogg",
+      "vo_g6_correct": "assets/Audio/vo_g6_correct.ogg",
+      "vo_g6_hint1": "assets/Audio/vo_g6_hint1.ogg",
+      "vo_g6_hint2": "assets/Audio/vo_g6_hint2.ogg",
+      "vo_g6_line": "assets/Audio/vo_g6_line.ogg",
+      "vo_g6_prompt": "assets/Audio/vo_g6_prompt.ogg",
+      "vo_g7_correct": "assets/Audio/vo_g7_correct.ogg",
+      "vo_g7_hint1": "assets/Audio/vo_g7_hint1.ogg",
+      "vo_g7_hint2": "assets/Audio/vo_g7_hint2.ogg",
+      "vo_g7_hint3": "assets/Audio/vo_g7_hint3.ogg",
+      "vo_g7_post": "assets/Audio/vo_g7_post.ogg",
+      "vo_g7_pre": "assets/Audio/vo_g7_pre.ogg",
+      "vo_g7_prompt": "assets/Audio/vo_g7_prompt.ogg",
+      "vo_g8_correct": "assets/Audio/vo_g8_correct.ogg",
+      "vo_g8_hint1": "assets/Audio/vo_g8_hint1.ogg",
+      "vo_g8_hint2": "assets/Audio/vo_g8_hint2.ogg",
+      "vo_g8_hint3": "assets/Audio/vo_g8_hint3.ogg",
+      "vo_g8_post": "assets/Audio/vo_g8_post.ogg",
+      "vo_g8_pre": "assets/Audio/vo_g8_pre.ogg",
+      "vo_g8_prompt": "assets/Audio/vo_g8_prompt.ogg",
+      "vo_gx_ok1": "assets/Audio/vo_gx_ok1.ogg",
+      "vo_gx_ok2": "assets/Audio/vo_gx_ok2.ogg",
+      "vo_gx_ok3": "assets/Audio/vo_gx_ok3.ogg",
+      "vo_gx_ok4": "assets/Audio/vo_gx_ok4.ogg",
+      "vo_gx_ok5": "assets/Audio/vo_gx_ok5.ogg",
+      "vo_gx_ok6": "assets/Audio/vo_gx_ok6.ogg",
+      "vo_gx_ok7": "assets/Audio/vo_gx_ok7.ogg",
+      "vo_gx_ok8": "assets/Audio/vo_gx_ok8.ogg",
+      "vo_gx_ok9": "assets/Audio/vo_gx_ok9.ogg",
+      "vo_gx_q1": "assets/Audio/vo_gx_q1.ogg",
+      "vo_gx_q2": "assets/Audio/vo_gx_q2.ogg",
+      "vo_gx_q4": "assets/Audio/vo_gx_q4.ogg",
+      "vo_gx_q5": "assets/Audio/vo_gx_q5.ogg",
+      "vo_gx_q6": "assets/Audio/vo_gx_q6.ogg",
+      "vo_gx_q7": "assets/Audio/vo_gx_q7.ogg",
+      "vo_gx_q8": "assets/Audio/vo_gx_q8.ogg",
+      "vo_gx_q9": "assets/Audio/vo_gx_q9.ogg",
+      "vo_gx_s1": "assets/Audio/vo_gx_s1.ogg",
+      "vo_gx_s2": "assets/Audio/vo_gx_s2.ogg",
+      "vo_gx_s3": "assets/Audio/vo_gx_s3.ogg",
+      "vo_gx_s4": "assets/Audio/vo_gx_s4.ogg",
+      "vo_gx_s5": "assets/Audio/vo_gx_s5.ogg",
+      "vo_gx_wrong1": "assets/Audio/vo_gx_wrong1.ogg",
+      "vo_gx_wrong2": "assets/Audio/vo_gx_wrong2.ogg",
+      "vo_hub_prompt": "assets/Audio/vo_hub_prompt.ogg",
+      "vo_hub_summary": "assets/Audio/vo_hub_summary.ogg",
+      "vo_hub_w1": "assets/Audio/vo_hub_w1.ogg",
+      "vo_hub_w2": "assets/Audio/vo_hub_w2.ogg",
+      "vo_hub_w3": "assets/Audio/vo_hub_w3.ogg",
+      "vo_hub_w4": "assets/Audio/vo_hub_w4.ogg",
+      "vo_hub_w5": "assets/Audio/vo_hub_w5.ogg",
+      "vo_keep_g4_chhata": "assets/Audio/vo_keep_g4_chhata.ogg",
+      "vo_keep_g4_gend": "assets/Audio/vo_keep_g4_gend.ogg",
+      "vo_landing": "assets/Audio/vo_landing.ogg",
+      "vo_name_baang_deta_hai": "assets/Audio/vo_name_baang_deta_hai.ogg",
+      "vo_name_banati_hain": "assets/Audio/vo_name_banati_hain.ogg",
+      "vo_name_bhaunkta_hai": "assets/Audio/vo_name_bhaunkta_hai.ogg",
+      "vo_name_chadhta_hai": "assets/Audio/vo_name_chadhta_hai.ogg",
+      "vo_name_chhata": "assets/Audio/vo_name_chhata.ogg",
+      "vo_name_dhona": "assets/Audio/vo_name_dhona.ogg",
+      "vo_name_gend": "assets/Audio/vo_name_gend.ogg",
+      "vo_name_ghaas_charti_hai": "assets/Audio/vo_name_ghaas_charti_hai.ogg",
+      "vo_name_ghar": "assets/Audio/vo_name_ghar.ogg",
+      "vo_name_ghonsla": "assets/Audio/vo_name_ghonsla.ogg",
+      "vo_name_jaati_hai": "assets/Audio/vo_name_jaati_hai.ogg",
+      "vo_name_jhoolna": "assets/Audio/vo_name_jhoolna.ogg",
+      "vo_name_khata_hai": "assets/Audio/vo_name_khata_hai.ogg",
+      "vo_name_khelte": "assets/Audio/vo_name_khelte.ogg",
+      "vo_name_kitab": "assets/Audio/vo_name_kitab.ogg",
+      "vo_name_kursi": "assets/Audio/vo_name_kursi.ogg",
+      "vo_name_naashta_karta_hai": "assets/Audio/vo_name_naashta_karta_hai.ogg",
+      "vo_name_naav": "assets/Audio/vo_name_naav.ogg",
+      "vo_name_nahata_hai": "assets/Audio/vo_name_nahata_hai.ogg",
+      "vo_name_padhti_hain": "assets/Audio/vo_name_padhti_hain.ogg",
+      "vo_name_patang": "assets/Audio/vo_name_patang.ogg",
+      "vo_name_patthar": "assets/Audio/vo_name_patthar.ogg",
+      "vo_name_ped": "assets/Audio/vo_name_ped.ogg",
+      "vo_name_peena": "assets/Audio/vo_name_peena.ogg",
+      "vo_name_rona": "assets/Audio/vo_name_rona.ogg",
+      "vo_name_saaf_karta_hai": "assets/Audio/vo_name_saaf_karta_hai.ogg",
+      "vo_name_udti": "assets/Audio/vo_name_udti.ogg",
+      "vo_name_uthta_hai": "assets/Audio/vo_name_uthta_hai.ogg",
+      "vo_ok_g4_dhona": "assets/Audio/vo_ok_g4_dhona.ogg",
+      "vo_ok_g4_rona": "assets/Audio/vo_ok_g4_rona.ogg",
+      "vo_ok_g5_baang_deta_hai": "assets/Audio/vo_ok_g5_baang_deta_hai.ogg",
+      "vo_ok_g5_bhaunkta_hai": "assets/Audio/vo_ok_g5_bhaunkta_hai.ogg",
+      "vo_ok_g5_ghaas_charti_hai": "assets/Audio/vo_ok_g5_ghaas_charti_hai.ogg",
+      "vo_pt_guided": "assets/Audio/vo_pt_guided.ogg",
+      "vo_pt_practice": "assets/Audio/vo_pt_practice.ogg",
+      "vo_pt_tutorial": "assets/Audio/vo_pt_tutorial.ogg",
+      "vo_rev_g3_banati_hain": "assets/Audio/vo_rev_g3_banati_hain.ogg",
+      "vo_rev_g3_padhti_hain": "assets/Audio/vo_rev_g3_padhti_hain.ogg",
+      "vo_rev_g4_dhona": "assets/Audio/vo_rev_g4_dhona.ogg",
+      "vo_rev_g4_rona": "assets/Audio/vo_rev_g4_rona.ogg",
+      "vo_rev_g5_baang_deta_hai": "assets/Audio/vo_rev_g5_baang_deta_hai.ogg",
+      "vo_rev_g5_bhaunkta_hai": "assets/Audio/vo_rev_g5_bhaunkta_hai.ogg",
+      "vo_rev_g5_ghaas_charti_hai": "assets/Audio/vo_rev_g5_ghaas_charti_hai.ogg",
+      "vo_rev_g6_naashta_karta_hai": "assets/Audio/vo_rev_g6_naashta_karta_hai.ogg",
+      "vo_rev_g6_nahata_hai": "assets/Audio/vo_rev_g6_nahata_hai.ogg",
+      "vo_rev_g6_saaf_karta_hai": "assets/Audio/vo_rev_g6_saaf_karta_hai.ogg",
+      "vo_rev_g6_uthta_hai": "assets/Audio/vo_rev_g6_uthta_hai.ogg",
+      "vo_sent_g7_ghonsla": "assets/Audio/vo_sent_g7_ghonsla.ogg",
+      "vo_sent_g7_ped": "assets/Audio/vo_sent_g7_ped.ogg",
+      "vo_sent_g7_udti": "assets/Audio/vo_sent_g7_udti.ogg",
+      "vo_sent_g8_khelte": "assets/Audio/vo_sent_g8_khelte.ogg",
+      "vo_sent_g8_naav": "assets/Audio/vo_sent_g8_naav.ogg",
+      "vo_sent_g8_patthar": "assets/Audio/vo_sent_g8_patthar.ogg",
+      "vo_t1_c1": "assets/Audio/vo_t1_c1.ogg",
+      "vo_t1_c2": "assets/Audio/vo_t1_c2.ogg",
+      "vo_t1_c3": "assets/Audio/vo_t1_c3.ogg",
+      "vo_t1_c4": "assets/Audio/vo_t1_c4.ogg",
+      "vo_t1_prompt": "assets/Audio/vo_t1_prompt.ogg",
+      "vo_t1_w1": "assets/Audio/vo_t1_w1.ogg",
+      "vo_t1_w2": "assets/Audio/vo_t1_w2.ogg",
+      "vo_t1_w3": "assets/Audio/vo_t1_w3.ogg",
+      "vo_t1_w4": "assets/Audio/vo_t1_w4.ogg",
+      "vo_t2a_d1": "assets/Audio/vo_t2a_d1.ogg",
+      "vo_t2a_line": "assets/Audio/vo_t2a_line.ogg",
+      "vo_t2a_prompt": "assets/Audio/vo_t2a_prompt.ogg",
+      "vo_t2a_summary": "assets/Audio/vo_t2a_summary.ogg",
+      "vo_t2b_d1": "assets/Audio/vo_t2b_d1.ogg",
+      "vo_t2b_line": "assets/Audio/vo_t2b_line.ogg",
+      "vo_t2b_prompt": "assets/Audio/vo_t2b_prompt.ogg",
+      "vo_t2b_summary": "assets/Audio/vo_t2b_summary.ogg",
+      "vo_t3a_ask1": "assets/Audio/vo_t3a_ask1.ogg",
+      "vo_t3a_d1": "assets/Audio/vo_t3a_d1.ogg",
+      "vo_t3a_early1": "assets/Audio/vo_t3a_early1.ogg",
+      "vo_t3a_line": "assets/Audio/vo_t3a_line.ogg",
+      "vo_t3a_summary": "assets/Audio/vo_t3a_summary.ogg",
+      "vo_t3b_ask1": "assets/Audio/vo_t3b_ask1.ogg",
+      "vo_t3b_d1": "assets/Audio/vo_t3b_d1.ogg",
+      "vo_t3b_early1": "assets/Audio/vo_t3b_early1.ogg",
+      "vo_t3b_line": "assets/Audio/vo_t3b_line.ogg",
+      "vo_t3b_summary": "assets/Audio/vo_t3b_summary.ogg",
+      "vo_try_again": "assets/Audio/vo_try_again.ogg",
+      "vo_why_akhbaar": "assets/Audio/vo_why_akhbaar.ogg",
+      "vo_why_aur": "assets/Audio/vo_why_aur.ogg",
+      "vo_why_chaay": "assets/Audio/vo_why_chaay.ogg",
+      "vo_why_daant": "assets/Audio/vo_why_daant.ogg",
+      "vo_why_dadi3": "assets/Audio/vo_why_dadi3.ogg",
+      "vo_why_jaldi": "assets/Audio/vo_why_jaldi.ogg",
+      "vo_why_phir": "assets/Audio/vo_why_phir.ogg",
+      "vo_why_sonu": "assets/Audio/vo_why_sonu.ogg",
+      "vo_why_subah": "assets/Audio/vo_why_subah.ogg",
+      "vo_why_vah2": "assets/Audio/vo_why_vah2.ogg",
+      "sfx_celebrate": "assets/Audio/sfx_celebrate.ogg",
+      "sfx_correct": "assets/Audio/sfx_correct.ogg",
+      "sfx_wrong": "assets/Audio/sfx_wrong.ogg",
+      "sfx_tap": "assets/Audio/sfx_tap.ogg",
+      "sfx_pop": "assets/Audio/sfx_pop.ogg"
+    },
+    "audio_text": {
+      "vo_t1_w1": "यह है दौड़ना।",
+      "vo_t1_c1": "दौड़ना एक काम है। राजू दौड़ता है।",
+      "vo_t1_w2": "यह है नाचना।",
+      "vo_t1_c2": "नाचना एक काम है। मीना नाचती है।",
+      "vo_t1_w3": "यह है लिखना।",
+      "vo_t1_c3": "लिखना एक काम है। सीमा लिखती है।",
+      "vo_t1_w4": "यह है तैरना।",
+      "vo_t1_c4": "तैरना एक काम है। सोनू तैरता है।",
+      "vo_t1_prompt": "आइए, देखें कि काम वाले शब्द क्या होते हैं।",
+      "vo_name_jaati_hai": "जाती है",
+      "vo_t2a_d1": "जाती है, यह बताता है कि मीना क्या करती है। यह काम वाला शब्द है।",
+      "vo_t2a_prompt": "आइए, इस वाक्य में काम वाला शब्द ढूँढें।",
+      "vo_t2a_line": "मीना स्कूल जाती है।",
+      "vo_t2a_summary": "इस वाक्य में काम वाला शब्द है: जाती है।",
+      "vo_name_khata_hai": "खाता है",
+      "vo_t2b_d1": "खाता है, यह बताता है कि रोहन क्या करता है। यह काम वाला शब्द है।",
+      "vo_t2b_prompt": "आइए, एक और वाक्य देखें।",
+      "vo_t2b_line": "रोहन खाना खाता है।",
+      "vo_t2b_summary": "इस वाक्य में काम वाला शब्द है: खाता है।",
+      "vo_hub_w1": "दौड़ना",
+      "vo_hub_w2": "नाचना",
+      "vo_hub_w3": "लिखना",
+      "vo_hub_w4": "जाती है",
+      "vo_hub_w5": "खाता है",
+      "vo_hub_prompt": "आइए, अब तक के काम वाले शब्द एक साथ देखें।",
+      "vo_hub_summary": "ये सभी शब्द कोई काम बताते हैं। इन्हें काम वाले शब्द कहते हैं।",
+      "vo_name_chadhta_hai": "चढ़ता है",
+      "vo_t3a_ask1": "चढ़ता है पर टैप कीजिए।",
+      "vo_t3a_early1": "अभी चढ़ता है पर टैप कीजिए।",
+      "vo_t3a_d1": "चढ़ता है, यह बताता है कि बंदर क्या करता है।",
+      "vo_t3a_line": "बंदर पेड़ पर चढ़ता है।",
+      "vo_t3a_summary": "इस वाक्य में काम वाला शब्द है: चढ़ता है।",
+      "vo_t3b_ask1": "खाता है पर टैप कीजिए।",
+      "vo_t3b_early1": "अभी खाता है पर टैप कीजिए।",
+      "vo_t3b_d1": "खाता है, यह बताता है कि बंदर क्या करता है।",
+      "vo_t3b_line": "बंदर केला खाता है।",
+      "vo_t3b_summary": "इस वाक्य में काम वाला शब्द है: खाता है।",
+      "vo_g1_prompt": "काम वाले शब्द पर टैप कीजिए।",
+      "vo_g1_hint1": "फिर से पढ़िए। काम वाले शब्द पर टैप कीजिए।",
+      "vo_g1_hint2": "जो शब्द बताए कि कोई क्या करता है, उस पर टैप कीजिए।",
+      "vo_g1_hint3": "पीना एक काम है। पीना पर टैप कीजिए।",
+      "vo_g1_correct": "शाबाश! पीना एक काम है।",
+      "vo_name_patang": "पतंग",
+      "vo_name_peena": "पीना",
+      "vo_name_ghar": "घर",
+      "vo_g2_prompt": "काम वाले शब्द पर टैप कीजिए।",
+      "vo_g2_hint1": "फिर से पढ़िए। काम वाले शब्द पर टैप कीजिए।",
+      "vo_g2_hint2": "जो शब्द बताए कि कोई क्या करता है, उस पर टैप कीजिए।",
+      "vo_g2_hint3": "झूलना एक काम है। झूलना पर टैप कीजिए।",
+      "vo_g2_correct": "शाबाश! झूलना एक काम है।",
+      "vo_name_kitab": "किताब",
+      "vo_name_kursi": "कुर्सी",
+      "vo_name_jhoolna": "झूलना",
+      "vo_why_dadi3": "दादी, यह शब्द कोई काम नहीं बताता।",
+      "vo_why_chaay": "चाय, यह शब्द कोई काम नहीं बताता।",
+      "vo_name_banati_hain": "बनाती हैं",
+      "vo_rev_g3_banati_hain": "बनाती हैं, यह बताता है कि दादी क्या करती हैं। बनाती हैं पर टैप कीजिए।",
+      "vo_why_aur": "और, यह शब्द कोई काम नहीं बताता।",
+      "vo_why_akhbaar": "अख़बार, यह शब्द कोई काम नहीं बताता।",
+      "vo_name_padhti_hain": "पढ़ती हैं",
+      "vo_rev_g3_padhti_hain": "पढ़ती हैं, यह बताता है कि दादी क्या करती हैं। पढ़ती हैं पर टैप कीजिए।",
+      "vo_g3_prompt": "वाक्य में काम वाले शब्दों पर टैप कीजिए।",
+      "vo_g3_hint1": "फिर से पढ़िए। वह शब्द ढूँढिए जो बताए कि कोई क्या करता है।",
+      "vo_g3_hint2": "काम वाला शब्द बताता है कि कोई क्या करता है।",
+      "vo_g3_correct": "शाबाश! आपने सारे काम वाले शब्द ढूँढ लिए।",
+      "vo_g3_line": "दादी चाय बनाती हैं और अख़बार पढ़ती हैं।",
+      "vo_name_gend": "गेंद",
+      "vo_keep_g4_gend": "गेंद, यह शब्द कोई काम नहीं बताता। इसे नीचे रहने दीजिए।",
+      "vo_name_rona": "रोना",
+      "vo_rev_g4_rona": "रोना एक काम है। इसे क्लिप पर लगाइए।",
+      "vo_ok_g4_rona": "शाबाश! रोना एक काम है।",
+      "vo_name_chhata": "छाता",
+      "vo_keep_g4_chhata": "छाता, यह शब्द कोई काम नहीं बताता। इसे नीचे रहने दीजिए।",
+      "vo_name_dhona": "धोना",
+      "vo_rev_g4_dhona": "धोना एक काम है। इसे क्लिप पर लगाइए।",
+      "vo_ok_g4_dhona": "शाबाश! धोना एक काम है।",
+      "vo_g4_prompt": "काम वाले शब्दों को रस्सी की क्लिप पर लगाइए।",
+      "vo_g4_hint1": "फिर से पढ़िए। केवल काम वाले शब्दों को क्लिप पर लगाइए।",
+      "vo_g4_hint2": "सोचिए, क्या यह कोई काम बताता है?",
+      "vo_name_baang_deta_hai": "बाँग देता है",
+      "vo_rev_g5_baang_deta_hai": "बाँग देता है, यह मुर्गे का काम है। इसे मुर्गे वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_baang_deta_hai": "शाबाश! मुर्गा बाँग देता है।",
+      "vo_name_ghaas_charti_hai": "घास चरती है",
+      "vo_rev_g5_ghaas_charti_hai": "घास चरती है, यह गाय का काम है। इसे गाय वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_ghaas_charti_hai": "शाबाश! गाय घास चरती है।",
+      "vo_name_bhaunkta_hai": "भौंकता है",
+      "vo_rev_g5_bhaunkta_hai": "भौंकता है, यह कुत्ते का काम है। इसे कुत्ते वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_bhaunkta_hai": "शाबाश! कुत्ता भौंकता है।",
+      "vo_g5_prompt": "कौन क्या करता है? हर काम को सही क्लिप पर लगाइए।",
+      "vo_g5_hint1": "फिर से पढ़िए। हर काम को सही क्लिप पर लगाइए।",
+      "vo_g5_hint2": "सोचिए, यह काम कौन करता है?",
+      "vo_why_sonu": "सोनू, यह शब्द कोई काम नहीं बताता।",
+      "vo_why_subah": "सुबह, यह शब्द कोई काम नहीं बताता।",
+      "vo_why_jaldi": "जल्दी, यह शब्द कोई काम नहीं बताता।",
+      "vo_name_uthta_hai": "उठता है",
+      "vo_rev_g6_uthta_hai": "उठता है, यह बताता है कि सोनू क्या करता है। उठता है पर टैप कीजिए।",
+      "vo_why_vah2": "वह, यह शब्द कोई काम नहीं बताता।",
+      "vo_why_daant": "दाँत, यह शब्द कोई काम नहीं बताता।",
+      "vo_name_saaf_karta_hai": "साफ़ करता है",
+      "vo_rev_g6_saaf_karta_hai": "साफ़ करता है, यह बताता है कि सोनू क्या करता है। साफ़ करता है पर टैप कीजिए।",
+      "vo_name_nahata_hai": "नहाता है",
+      "vo_rev_g6_nahata_hai": "नहाता है, यह बताता है कि सोनू क्या करता है। नहाता है पर टैप कीजिए।",
+      "vo_why_phir": "फिर, यह शब्द कोई काम नहीं बताता।",
+      "vo_name_naashta_karta_hai": "नाश्ता करता है",
+      "vo_rev_g6_naashta_karta_hai": "नाश्ता करता है, यह बताता है कि सोनू क्या करता है। नाश्ता करता है पर टैप कीजिए।",
+      "vo_g6_prompt": "कहानी में काम वाले शब्दों पर टैप कीजिए।",
+      "vo_g6_hint1": "फिर से पढ़िए। वह शब्द ढूँढिए जो बताए कि कोई क्या करता है।",
+      "vo_g6_hint2": "काम वाला शब्द बताता है कि कोई क्या करता है।",
+      "vo_g6_correct": "शाबाश! आपने कहानी के सारे काम वाले शब्द ढूँढ लिए।",
+      "vo_g6_line": "सोनू सुबह जल्दी उठता है। वह दाँत साफ़ करता है और नहाता है। फिर वह नाश्ता करता है।",
+      "vo_name_ped": "पेड़",
+      "vo_sent_g7_ped": "चिड़िया आसमान में पेड़ है।",
+      "vo_name_udti": "उड़ती",
+      "vo_sent_g7_udti": "चिड़िया आसमान में उड़ती है।",
+      "vo_name_ghonsla": "घोंसला",
+      "vo_sent_g7_ghonsla": "चिड़िया आसमान में घोंसला है।",
+      "vo_g7_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint1": "फिर से देखिए। चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint2": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint3": "चित्र में चिड़िया आसमान में उड़ रही है। उड़ती पर टैप कीजिए।",
+      "vo_g7_correct": "शाबाश! चिड़िया आसमान में उड़ती है।",
+      "vo_g7_pre": "चिड़िया आसमान में",
+      "vo_g7_post": "है।",
+      "vo_name_naav": "नाव",
+      "vo_sent_g8_naav": "बच्चे मैदान में नाव हैं।",
+      "vo_name_khelte": "खेलते",
+      "vo_sent_g8_khelte": "बच्चे मैदान में खेलते हैं।",
+      "vo_name_patthar": "पत्थर",
+      "vo_sent_g8_patthar": "बच्चे मैदान में पत्थर हैं।",
+      "vo_g8_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g8_hint1": "फिर से देखिए। चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g8_hint2": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g8_hint3": "चित्र में बच्चे मैदान में खेल रहे हैं। खेलते पर टैप कीजिए।",
+      "vo_g8_correct": "शाबाश! बच्चे मैदान में खेलते हैं।",
+      "vo_g8_pre": "बच्चे मैदान में",
+      "vo_g8_post": "हैं।",
+      "vo_gx_q1": "स्विफ्टी को आगे जाना है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok1": "स्विफ्टी दौड़ता है।",
+      "vo_gx_q2": "काम वाला शब्द चुनिए।",
+      "vo_gx_ok2": "स्विफ्टी लकड़ी के ऊपर से कूदता है।",
+      "vo_gx_ok3": "स्विफ्टी सीढ़ी चढ़ता है।",
+      "vo_gx_q4": "स्विफ्टी पानी में तैरता है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok4": "स्विफ्टी पानी में तैरता है।",
+      "vo_gx_q5": "स्विफ्टी चट्टान के ऊपर उड़ता है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok5": "स्विफ्टी चट्टान के ऊपर उड़ता है।",
+      "vo_gx_q6": "स्विफ्टी रस्सी खींचता है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok6": "स्विफ्टी रस्सी खींचता है।",
+      "vo_gx_q7": "स्विफ्टी किताब पढ़ता है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok7": "स्विफ्टी किताब पढ़ता है।",
+      "vo_gx_q8": "स्विफ्टी घंटी बजाता है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok8": "स्विफ्टी घंटी बजाता है।",
+      "vo_gx_q9": "स्विफ्टी संदूक खोलता है। काम वाला शब्द चुनिए।",
+      "vo_gx_ok9": "स्विफ्टी संदूक खोलता है।",
+      "vo_gx_s1": "स्विफ्टी को खज़ाना ढूँढ़ना है। तीर दबाकर आगे बढ़िए।",
+      "vo_gx_s2": "आगे बढ़िए।",
+      "vo_gx_s3": "शाबाश! एक पड़ाव पूरा हुआ।",
+      "vo_gx_s4": "शाबाश! आपने सभी नौ काम वाले शब्द पहचान लिए।",
+      "vo_gx_s5": "तीन पड़ाव पार करके खज़ाना ढूँढ़िए। हर बार काम वाला शब्द चुनिए।",
+      "vo_gx_wrong1": "यह नाम वाला शब्द है।",
+      "vo_gx_wrong2": "कौन सा शब्द काम बता रहा है?",
+      "vo_cel_prompt": "बहुत बढ़िया, दोस्त! आपने काम वाले शब्द पहचानना सीख लिया!",
+      "vo_landing": "नमस्ते दोस्त, मैं हूँ स्विफ्टी। आज हम काम वाले शब्दों के बारे में जानेंगे।",
+      "vo_try_again": "एक बार फिर सुनिए।",
+      "vo_pt_tutorial": "चलिए, शुरू करें!",
+      "vo_pt_guided": "चलिए, साथ में करें!",
+      "vo_pt_practice": "अब आपकी बारी! खेल में काम वाले शब्द चुनकर खज़ाने तक पहुँचिए।"
+    },
+    "image": {
+      "obj_chhata": "assets/Images/obj_chhata.png",
+      "obj_chidiya": "assets/Images/obj_chidiya.png",
+      "obj_daudna": "assets/Images/obj_daudna.png",
+      "obj_dhona": "assets/Images/obj_dhona.png",
+      "obj_gaay": "assets/Images/obj_gaay.png",
+      "obj_gend": "assets/Images/obj_gend.png",
+      "obj_ghar": "assets/Images/obj_ghar.png",
+      "obj_ghonsla": "assets/Images/obj_ghonsla.png",
+      "obj_jhoolna": "assets/Images/obj_jhoolna.png",
+      "obj_khelna": "assets/Images/obj_khelna.png",
+      "obj_kitab": "assets/Images/obj_kitab.png",
+      "obj_kursi": "assets/Images/obj_kursi.png",
+      "obj_kutta": "assets/Images/obj_kutta.png",
+      "obj_likhna": "assets/Images/obj_likhna.png",
+      "obj_murga": "assets/Images/obj_murga.png",
+      "obj_naav": "assets/Images/obj_naav.png",
+      "obj_nachna": "assets/Images/obj_nachna.png",
+      "obj_patang": "assets/Images/obj_patang.png",
+      "obj_patthar": "assets/Images/obj_patthar.png",
+      "obj_ped": "assets/Images/obj_ped.png",
+      "obj_peena": "assets/Images/obj_peena.png",
+      "obj_rona": "assets/Images/obj_rona.png",
+      "obj_tairna": "assets/Images/obj_tairna.png",
+      "scn_bachche_maidan": "assets/Images/scn_bachche_maidan.png",
+      "scn_bandar_baag": "assets/Images/scn_bandar_baag.png",
+      "scn_bandar_ped": "assets/Images/scn_bandar_ped.png",
+      "scn_chidiya_aasman": "assets/Images/scn_chidiya_aasman.png",
+      "scn_dadi_chai": "assets/Images/scn_dadi_chai.png",
+      "scn_meena_jaati": "assets/Images/scn_meena_jaati.png",
+      "scn_rohan_khana": "assets/Images/scn_rohan_khana.png",
+      "scn_sonu_subah": "assets/Images/scn_sonu_subah.png"
+    },
+    "audio_ext": "ogg",
+    "img_ext": "png"
+  },
+  "slides": [
+    {
+      "id": "T1",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "NAAM_MEET",
+      "prompt_hi": "काम वाले शब्द",
+      "audio": {
+        "prompt": "vo_t1_prompt"
+      },
+      "data": {
+        "cards": [
+          {
+            "cat": "राजू दौड़ता है",
+            "word": "दौड़ना",
+            "img": "obj_daudna",
+            "emoji": "🏃",
+            "audio_word": "vo_t1_w1",
+            "audio": "vo_t1_c1"
+          },
+          {
+            "cat": "मीना नाचती है",
+            "word": "नाचना",
+            "img": "obj_nachna",
+            "emoji": "💃",
+            "audio_word": "vo_t1_w2",
+            "audio": "vo_t1_c2"
+          },
+          {
+            "cat": "सीमा लिखती है",
+            "word": "लिखना",
+            "img": "obj_likhna",
+            "emoji": "✍️",
+            "audio_word": "vo_t1_w3",
+            "audio": "vo_t1_c3"
+          },
+          {
+            "cat": "सोनू तैरता है",
+            "word": "तैरना",
+            "img": "obj_tairna",
+            "emoji": "🏊",
+            "audio_word": "vo_t1_w4",
+            "audio": "vo_t1_c4"
+          }
+        ],
+        "no_heading": true
+      }
+    },
+    {
+      "id": "T2a",
+      "phase": "tutorial",
+      "eis": "symbolic",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में काम वाला शब्द देखिए।",
+      "audio": {
+        "prompt": "vo_t2a_prompt",
+        "line": "vo_t2a_line",
+        "summary": "vo_t2a_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "मीना"
+          },
+          {
+            "w": "स्कूल"
+          },
+          {
+            "w": "जाती है।",
+            "t": true,
+            "audio": "vo_name_jaati_hai"
+          }
+        ],
+        "auto": true,
+        "demo": [
+          {
+            "i": 2,
+            "audio": "vo_t2a_d1"
+          }
+        ],
+        "no_heading": true,
+        "scene_img": "scn_meena_jaati",
+        "scene_emoji": "🎒"
+      }
+    },
+    {
+      "id": "T2b",
+      "phase": "tutorial",
+      "eis": "symbolic",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में काम वाला शब्द देखिए।",
+      "audio": {
+        "prompt": "vo_t2b_prompt",
+        "line": "vo_t2b_line",
+        "summary": "vo_t2b_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "रोहन"
+          },
+          {
+            "w": "खाना"
+          },
+          {
+            "w": "खाता है।",
+            "t": true,
+            "audio": "vo_name_khata_hai"
+          }
+        ],
+        "auto": true,
+        "demo": [
+          {
+            "i": 2,
+            "audio": "vo_t2b_d1"
+          }
+        ],
+        "no_heading": true,
+        "scene_img": "scn_rohan_khana",
+        "scene_emoji": "🍛"
+      }
+    },
+    {
+      "id": "HUB",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "WORD_HUB",
+      "prompt_hi": "काम वाले शब्द",
+      "audio": {
+        "prompt": "vo_hub_prompt",
+        "summary": "vo_hub_summary"
+      },
+      "data": {
+        "center": "काम वाले शब्द",
+        "words": [
+          {
+            "word": "दौड़ना",
+            "img": "obj_daudna",
+            "emoji": "🏃",
+            "audio": "vo_hub_w1"
+          },
+          {
+            "word": "नाचना",
+            "img": "obj_nachna",
+            "emoji": "💃",
+            "audio": "vo_hub_w2"
+          },
+          {
+            "word": "लिखना",
+            "img": "obj_likhna",
+            "emoji": "✍️",
+            "audio": "vo_hub_w3"
+          },
+          {
+            "word": "जाती है",
+            "img": "scn_meena_jaati",
+            "emoji": "🎒",
+            "audio": "vo_hub_w4"
+          },
+          {
+            "word": "खाता है",
+            "img": "scn_rohan_khana",
+            "emoji": "🍛",
+            "audio": "vo_hub_w5"
+          }
+        ],
+        "no_heading": true
+      }
+    },
+    {
+      "id": "T3a",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में काम वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_t3a_line",
+        "line": "vo_t3a_line",
+        "summary": "vo_t3a_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "बंदर"
+          },
+          {
+            "w": "पेड़"
+          },
+          {
+            "w": "पर"
+          },
+          {
+            "w": "चढ़ता है।",
+            "t": true,
+            "audio": "vo_name_chadhta_hai"
+          }
+        ],
+        "steps": [
+          {
+            "i": 3,
+            "ask": "vo_t3a_ask1",
+            "early": "vo_t3a_early1",
+            "explain": "vo_t3a_d1"
+          }
+        ],
+        "after": [],
+        "no_heading": true,
+        "scene_img": "scn_bandar_ped",
+        "scene_emoji": "🐒"
+      }
+    },
+    {
+      "id": "T3b",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में काम वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_t3b_line",
+        "line": "vo_t3b_line",
+        "summary": "vo_t3b_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "बंदर"
+          },
+          {
+            "w": "केला"
+          },
+          {
+            "w": "खाता है।",
+            "t": true,
+            "audio": "vo_name_khata_hai"
+          }
+        ],
+        "steps": [
+          {
+            "i": 2,
+            "ask": "vo_t3b_ask1",
+            "early": "vo_t3b_early1",
+            "explain": "vo_t3b_d1"
+          }
+        ],
+        "after": [],
+        "no_heading": true,
+        "scene_img": "scn_bandar_baag",
+        "scene_emoji": "🍌"
+      }
+    },
+    {
+      "id": "G1",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "ROPE_TAP",
+      "prompt_hi": "काम वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g1_prompt",
+        "hint1": "vo_g1_hint1",
+        "hint2": "vo_g1_hint2",
+        "hint3": "vo_g1_hint3",
+        "correct": "vo_g1_correct"
+      },
+      "data": {
+        "hint3_hand": true,
+        "cards": [
+          {
+            "word": "पतंग",
+            "img": "obj_patang",
+            "emoji": "🪁",
+            "audio": "vo_name_patang",
+            "correct": false
+          },
+          {
+            "word": "पीना",
+            "img": "obj_peena",
+            "emoji": "🥛",
+            "audio": "vo_name_peena",
+            "correct": true
+          },
+          {
+            "word": "घर",
+            "img": "obj_ghar",
+            "emoji": "🏠",
+            "audio": "vo_name_ghar",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "G2",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "ROPE_TAP",
+      "prompt_hi": "काम वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g2_prompt",
+        "hint1": "vo_g2_hint1",
+        "hint2": "vo_g2_hint2",
+        "hint3": "vo_g2_hint3",
+        "correct": "vo_g2_correct"
+      },
+      "data": {
+        "hint3_hand": true,
+        "cards": [
+          {
+            "word": "किताब",
+            "img": "obj_kitab",
+            "emoji": "📕",
+            "audio": "vo_name_kitab",
+            "correct": false
+          },
+          {
+            "word": "कुर्सी",
+            "img": "obj_kursi",
+            "emoji": "🪑",
+            "audio": "vo_name_kursi",
+            "correct": false
+          },
+          {
+            "word": "झूलना",
+            "img": "obj_jhoolna",
+            "emoji": "🎠",
+            "audio": "vo_name_jhoolna",
+            "correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "G3",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में काम वाले शब्दों पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g3_prompt",
+        "hint1": "vo_g3_hint1",
+        "hint2": "vo_g3_hint2",
+        "correct": "vo_g3_correct",
+        "line": "vo_g3_line"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "दादी",
+            "why": "vo_why_dadi3"
+          },
+          {
+            "w": "चाय",
+            "why": "vo_why_chaay"
+          },
+          {
+            "w": "बनाती हैं",
+            "t": true,
+            "audio": "vo_name_banati_hain",
+            "reveal": "vo_rev_g3_banati_hain"
+          },
+          {
+            "w": "और",
+            "why": "vo_why_aur"
+          },
+          {
+            "w": "अख़बार",
+            "why": "vo_why_akhbaar"
+          },
+          {
+            "w": "पढ़ती हैं।",
+            "t": true,
+            "audio": "vo_name_padhti_hain",
+            "reveal": "vo_rev_g3_padhti_hain"
+          }
+        ],
+        "hint3_hand": true,
+        "no_heading": true,
+        "scene_img": "scn_dadi_chai",
+        "scene_emoji": "👵"
+      }
+    },
+    {
+      "id": "G4",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "ROPE_SORT",
+      "prompt_hi": "काम वाले शब्दों को रस्सी की क्लिप पर लगाइए।",
+      "audio": {
+        "prompt": "vo_g4_prompt",
+        "hint1": "vo_g4_hint1",
+        "hint2": "vo_g4_hint2"
+      },
+      "data": {
+        "hint3_hand": true,
+        "no_heading": false,
+        "clips": [
+          {
+            "key": "kaam",
+            "label": "",
+            "cap": 1
+          },
+          {
+            "key": "kaam",
+            "label": "",
+            "cap": 1
+          }
+        ],
+        "cards": [
+          {
+            "bin": null,
+            "word": "गेंद",
+            "img": "obj_gend",
+            "emoji": "⚽",
+            "audio": "vo_name_gend",
+            "keep": "vo_keep_g4_gend"
+          },
+          {
+            "bin": "kaam",
+            "word": "रोना",
+            "img": "obj_rona",
+            "emoji": "😢",
+            "audio": "vo_name_rona",
+            "reveal": "vo_rev_g4_rona",
+            "correct": "vo_ok_g4_rona"
+          },
+          {
+            "bin": null,
+            "word": "छाता",
+            "img": "obj_chhata",
+            "emoji": "☂️",
+            "audio": "vo_name_chhata",
+            "keep": "vo_keep_g4_chhata"
+          },
+          {
+            "bin": "kaam",
+            "word": "धोना",
+            "img": "obj_dhona",
+            "emoji": "🧼",
+            "audio": "vo_name_dhona",
+            "reveal": "vo_rev_g4_dhona",
+            "correct": "vo_ok_g4_dhona"
+          }
+        ],
+        "rope_label": "काम वाले शब्द"
+      }
+    },
+    {
+      "id": "G5",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "ROPE_SORT",
+      "prompt_hi": "कौन क्या करता है? हर काम को सही क्लिप पर लगाइए।",
+      "audio": {
+        "prompt": "vo_g5_prompt",
+        "hint1": "vo_g5_hint1",
+        "hint2": "vo_g5_hint2"
+      },
+      "data": {
+        "hint3_hand": true,
+        "no_heading": true,
+        "clips": [
+          {
+            "key": "kutta",
+            "label": "कुत्ता",
+            "cap": 1,
+            "img": "obj_kutta",
+            "emoji": "🐕"
+          },
+          {
+            "key": "murga",
+            "label": "मुर्गा",
+            "cap": 1,
+            "img": "obj_murga",
+            "emoji": "🐓"
+          },
+          {
+            "key": "gaay",
+            "label": "गाय",
+            "cap": 1,
+            "img": "obj_gaay",
+            "emoji": "🐄"
+          }
+        ],
+        "cards": [
+          {
+            "bin": "murga",
+            "word": "बाँग देता है",
+            "img": null,
+            "emoji": "",
+            "audio": "vo_name_baang_deta_hai",
+            "reveal": "vo_rev_g5_baang_deta_hai",
+            "correct": "vo_ok_g5_baang_deta_hai"
+          },
+          {
+            "bin": "gaay",
+            "word": "घास चरती है",
+            "img": null,
+            "emoji": "",
+            "audio": "vo_name_ghaas_charti_hai",
+            "reveal": "vo_rev_g5_ghaas_charti_hai",
+            "correct": "vo_ok_g5_ghaas_charti_hai"
+          },
+          {
+            "bin": "kutta",
+            "word": "भौंकता है",
+            "img": null,
+            "emoji": "",
+            "audio": "vo_name_bhaunkta_hai",
+            "reveal": "vo_rev_g5_bhaunkta_hai",
+            "correct": "vo_ok_g5_bhaunkta_hai"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "कहानी में काम वाले शब्दों पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g6_prompt",
+        "hint1": "vo_g6_hint1",
+        "hint2": "vo_g6_hint2",
+        "correct": "vo_g6_correct",
+        "line": "vo_g6_line"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "सोनू",
+            "why": "vo_why_sonu"
+          },
+          {
+            "w": "सुबह",
+            "why": "vo_why_subah"
+          },
+          {
+            "w": "जल्दी",
+            "why": "vo_why_jaldi"
+          },
+          {
+            "w": "उठता है।",
+            "t": true,
+            "audio": "vo_name_uthta_hai",
+            "reveal": "vo_rev_g6_uthta_hai"
+          },
+          {
+            "br": true
+          },
+          {
+            "w": "वह",
+            "why": "vo_why_vah2"
+          },
+          {
+            "w": "दाँत",
+            "why": "vo_why_daant"
+          },
+          {
+            "w": "साफ़ करता है",
+            "t": true,
+            "audio": "vo_name_saaf_karta_hai",
+            "reveal": "vo_rev_g6_saaf_karta_hai"
+          },
+          {
+            "w": "और",
+            "why": "vo_why_aur"
+          },
+          {
+            "w": "नहाता है।",
+            "t": true,
+            "audio": "vo_name_nahata_hai",
+            "reveal": "vo_rev_g6_nahata_hai"
+          },
+          {
+            "br": true
+          },
+          {
+            "w": "फिर",
+            "why": "vo_why_phir"
+          },
+          {
+            "w": "वह",
+            "why": "vo_why_vah2"
+          },
+          {
+            "w": "नाश्ता करता है।",
+            "t": true,
+            "audio": "vo_name_naashta_karta_hai",
+            "reveal": "vo_rev_g6_naashta_karta_hai"
+          }
+        ],
+        "hint3_hand": true,
+        "no_heading": true,
+        "scene_img": "scn_sonu_subah",
+        "scene_emoji": "🪥"
+      }
+    },
+    {
+      "id": "G7",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SENTENCE_COMPLETE",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g7_prompt",
+        "hint1": "vo_g7_hint1",
+        "hint2": "vo_g7_hint2",
+        "hint3": "vo_g7_hint3",
+        "correct": "vo_g7_correct",
+        "line_pre": "vo_g7_pre",
+        "line_post": "vo_g7_post"
+      },
+      "data": {
+        "sentence_pre": "चिड़िया आसमान में ",
+        "sentence_post": " है।",
+        "answer": "उड़ती",
+        "tap_fill": true,
+        "hint3_hand": false,
+        "scene_img": "scn_chidiya_aasman",
+        "scene_emoji": "🐦",
+        "options": [
+          {
+            "word": "पेड़",
+            "img": "obj_ped",
+            "emoji": "🌳",
+            "audio": "vo_name_ped",
+            "sent": "vo_sent_g7_ped"
+          },
+          {
+            "word": "उड़ती",
+            "img": "obj_chidiya",
+            "emoji": "🐦",
+            "audio": "vo_name_udti",
+            "sent": "vo_sent_g7_udti"
+          },
+          {
+            "word": "घोंसला",
+            "img": "obj_ghonsla",
+            "emoji": "🪺",
+            "audio": "vo_name_ghonsla",
+            "sent": "vo_sent_g7_ghonsla"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G8",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SENTENCE_COMPLETE",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g8_prompt",
+        "hint1": "vo_g8_hint1",
+        "hint2": "vo_g8_hint2",
+        "hint3": "vo_g8_hint3",
+        "correct": "vo_g8_correct",
+        "line_pre": "vo_g8_pre",
+        "line_post": "vo_g8_post"
+      },
+      "data": {
+        "sentence_pre": "बच्चे मैदान में ",
+        "sentence_post": " हैं।",
+        "answer": "खेलते",
+        "tap_fill": true,
+        "hint3_hand": false,
+        "scene_img": "scn_bachche_maidan",
+        "scene_emoji": "⚽",
+        "options": [
+          {
+            "word": "नाव",
+            "img": "obj_naav",
+            "emoji": "⛵",
+            "audio": "vo_name_naav",
+            "sent": "vo_sent_g8_naav"
+          },
+          {
+            "word": "खेलते",
+            "img": "obj_khelna",
+            "emoji": "🤸",
+            "audio": "vo_name_khelte",
+            "sent": "vo_sent_g8_khelte"
+          },
+          {
+            "word": "पत्थर",
+            "img": "obj_patthar",
+            "emoji": "🪨",
+            "audio": "vo_name_patthar",
+            "sent": "vo_sent_g8_patthar"
+          }
+        ]
+      }
+    },
+    {
+      "id": "GM",
+      "phase": "practice",
+      "eis": "enactive",
+      "type": "IFRAME_GAME",
+      "prompt_hi": "खेल: काम वाला शब्द चुनकर खज़ाने तक पहुँचिए।",
+      "audio": {
+        "prompt": "vo_gx_s1"
+      },
+      "data": {
+        "src": "Swiftee_Kriya_Quest_Enhanced.html",
+        "game": "external",
+        "no_heading": true,
+        "vo_map": {
+          "स्विफ्टी को आगे जाना है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q1.ogg",
+          "स्विफ्टी दौड़ता है।": "assets/Audio/vo_gx_ok1.ogg",
+          "काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q2.ogg",
+          "स्विफ्टी लकड़ी के ऊपर से कूदता है।": "assets/Audio/vo_gx_ok2.ogg",
+          "स्विफ्टी सीढ़ी चढ़ता है।": "assets/Audio/vo_gx_ok3.ogg",
+          "स्विफ्टी पानी में तैरता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q4.ogg",
+          "स्विफ्टी पानी में तैरता है।": "assets/Audio/vo_gx_ok4.ogg",
+          "स्विफ्टी चट्टान के ऊपर उड़ता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q5.ogg",
+          "स्विफ्टी चट्टान के ऊपर उड़ता है।": "assets/Audio/vo_gx_ok5.ogg",
+          "स्विफ्टी रस्सी खींचता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q6.ogg",
+          "स्विफ्टी रस्सी खींचता है।": "assets/Audio/vo_gx_ok6.ogg",
+          "स्विफ्टी किताब पढ़ता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q7.ogg",
+          "स्विफ्टी किताब पढ़ता है।": "assets/Audio/vo_gx_ok7.ogg",
+          "स्विफ्टी घंटी बजाता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q8.ogg",
+          "स्विफ्टी घंटी बजाता है।": "assets/Audio/vo_gx_ok8.ogg",
+          "स्विफ्टी संदूक खोलता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q9.ogg",
+          "स्विफ्टी संदूक खोलता है।": "assets/Audio/vo_gx_ok9.ogg",
+          "स्विफ्टी को खज़ाना ढूँढ़ना है। तीर दबाकर आगे बढ़िए।": "assets/Audio/vo_gx_s1.ogg",
+          "आगे बढ़िए।": "assets/Audio/vo_gx_s2.ogg",
+          "शाबाश! एक पड़ाव पूरा हुआ।": "assets/Audio/vo_gx_s3.ogg",
+          "शाबाश! आपने सभी नौ काम वाले शब्द पहचान लिए।": "assets/Audio/vo_gx_s4.ogg",
+          "तीन पड़ाव पार करके खज़ाना ढूँढ़िए। हर बार काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_s5.ogg",
+          "यह नाम वाला शब्द है।": "assets/Audio/vo_gx_wrong1.ogg",
+          "कौन सा शब्द काम बता रहा है?": "assets/Audio/vo_gx_wrong2.ogg"
+        }
+      }
+    },
+    {
+      "id": "CEL",
+      "phase": "independent",
+      "eis": "iconic",
+      "type": "CELEBRATION",
+      "prompt_hi": "बहुत बढ़िया, दोस्त! आपने काम वाले शब्द पहचानना सीख लिया!",
+      "audio": {
+        "prompt": "vo_cel_prompt"
+      },
+      "data": {}
+    }
+  ]
+}
