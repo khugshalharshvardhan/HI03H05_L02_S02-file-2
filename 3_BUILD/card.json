@@ -114,7 +114,8 @@
     "obj_naav": "⛵",
     "obj_khelna": "🤸",
     "obj_patthar": "🪨",
-    "scn_bachche_maidan": "⚽"
+    "scn_bachche_maidan": "⚽",
+    "scn_machli_paani": "🐟"
   },
   "assets": {
     "audio": {
@@ -288,7 +289,12 @@
       "sfx_correct": "assets/Audio/sfx_correct.ogg",
       "sfx_wrong": "assets/Audio/sfx_wrong.ogg",
       "sfx_tap": "assets/Audio/sfx_tap.ogg",
-      "sfx_pop": "assets/Audio/sfx_pop.ogg"
+      "sfx_pop": "assets/Audio/sfx_pop.ogg",
+      "vo_sentence_instruction": "assets/Audio/vo_sentence_instruction.wav",
+      "vo_g3_summary": "assets/Audio/vo_g3_summary.ogg",
+      "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
+      "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.ogg",
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.ogg"
     },
     "audio_text": {
       "vo_t1_w1": "यह है दौड़ना।",
@@ -456,7 +462,12 @@
       "vo_try_again": "एक बार फिर सुनिए।",
       "vo_pt_tutorial": "चलिए, शुरू करें!",
       "vo_pt_guided": "चलिए, साथ में करें!",
-      "vo_pt_practice": "अब आपकी बारी! खेल में काम वाले शब्द चुनकर खज़ाने तक पहुँचिए।"
+      "vo_pt_practice": "अब आपकी बारी! खेल में काम वाले शब्द चुनकर खज़ाने तक पहुँचिए।",
+      "vo_sentence_instruction": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g3_summary": "इस वाक्य में दो काम वाले शब्द हैं—बनाती हैं और पढ़ती हैं।",
+      "vo_g7_demo_intro": "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।",
+      "vo_g7_demo_question": "देखिए, मछली पानी में क्या करती है?",
+      "vo_g7_demo_recap": "मछली पानी में तैरती है।"
     },
     "image": {
       "obj_chhata": "assets/Images/obj_chhata.png",
@@ -492,7 +503,183 @@
       "scn_sonu_subah": "assets/Images/scn_sonu_subah.png"
     },
     "audio_ext": "ogg",
-    "img_ext": "png"
+    "img_ext": "png",
+    "audio_dur": {
+      "vo_cel_prompt": 4.131,
+      "vo_g1_correct": 2.811,
+      "vo_g1_hint1": 3.171,
+      "vo_g1_hint2": 4.171,
+      "vo_g1_hint3": 3.971,
+      "vo_g1_prompt": 2.171,
+      "vo_g2_correct": 2.771,
+      "vo_g2_hint1": 2.451,
+      "vo_g2_hint2": 4.171,
+      "vo_g2_hint3": 3.691,
+      "vo_g2_prompt": 2.171,
+      "vo_g3_correct": 3.731,
+      "vo_g3_hint1": 3.931,
+      "vo_g3_hint2": 3.691,
+      "vo_g3_line": 3.171,
+      "vo_g3_prompt": 2.891,
+      "vo_g4_hint1": 3.931,
+      "vo_g4_hint2": 2.611,
+      "vo_g4_prompt": 3.611,
+      "vo_g5_hint1": 2.811,
+      "vo_g5_hint2": 2.811,
+      "vo_g5_prompt": 3.891,
+      "vo_g6_correct": 4.171,
+      "vo_g6_hint1": 4.931,
+      "vo_g6_hint2": 3.171,
+      "vo_g6_line": 6.931,
+      "vo_g6_prompt": 3.371,
+      "vo_g7_correct": 3.371,
+      "vo_g7_hint1": 4.811,
+      "vo_g7_hint2": 3.691,
+      "vo_g7_hint3": 4.891,
+      "vo_g7_post": 0.731,
+      "vo_g7_pre": 2.011,
+      "vo_g7_prompt": 3.691,
+      "vo_g8_correct": 3.171,
+      "vo_g8_hint1": 4.811,
+      "vo_g8_hint2": 3.691,
+      "vo_g8_hint3": 4.771,
+      "vo_g8_post": 0.971,
+      "vo_g8_pre": 1.491,
+      "vo_g8_prompt": 3.691,
+      "vo_gx_ok1": 1.611,
+      "vo_gx_ok2": 2.771,
+      "vo_gx_ok3": 2.291,
+      "vo_gx_ok4": 2.171,
+      "vo_gx_ok5": 3.291,
+      "vo_gx_ok6": 1.931,
+      "vo_gx_ok7": 1.731,
+      "vo_gx_ok8": 1.771,
+      "vo_gx_ok9": 2.411,
+      "vo_gx_q1": 3.211,
+      "vo_gx_q2": 2.211,
+      "vo_gx_q4": 3.531,
+      "vo_gx_q5": 4.531,
+      "vo_gx_q6": 3.971,
+      "vo_gx_q7": 4.171,
+      "vo_gx_q8": 3.291,
+      "vo_gx_q9": 3.491,
+      "vo_gx_s1": 4.371,
+      "vo_gx_s2": 1.131,
+      "vo_gx_s3": 2.491,
+      "vo_gx_s4": 4.091,
+      "vo_gx_s5": 4.971,
+      "vo_gx_wrong1": 1.571,
+      "vo_gx_wrong2": 2.211,
+      "vo_hub_prompt": 3.131,
+      "vo_hub_summary": 5.651,
+      "vo_hub_w1": 0.891,
+      "vo_hub_w2": 1.291,
+      "vo_hub_w3": 0.971,
+      "vo_hub_w4": 1.171,
+      "vo_hub_w5": 1.291,
+      "vo_keep_g4_chhata": 4.371,
+      "vo_keep_g4_gend": 4.171,
+      "vo_landing": 5.251,
+      "vo_name_baang_deta_hai": 1.411,
+      "vo_name_banati_hain": 1.171,
+      "vo_name_bhaunkta_hai": 1.371,
+      "vo_name_chadhta_hai": 1.051,
+      "vo_name_chhata": 1.011,
+      "vo_name_dhona": 0.971,
+      "vo_name_gend": 0.931,
+      "vo_name_ghaas_charti_hai": 1.571,
+      "vo_name_ghar": 0.931,
+      "vo_name_ghonsla": 1.211,
+      "vo_name_jaati_hai": 1.211,
+      "vo_name_jhoolna": 0.971,
+      "vo_name_khata_hai": 1.171,
+      "vo_name_khelte": 0.971,
+      "vo_name_kitab": 1.051,
+      "vo_name_kursi": 0.931,
+      "vo_name_naashta_karta_hai": 1.531,
+      "vo_name_naav": 1.251,
+      "vo_name_nahata_hai": 1.251,
+      "vo_name_padhti_hain": 1.051,
+      "vo_name_patang": 1.091,
+      "vo_name_patthar": 1.011,
+      "vo_name_ped": 0.731,
+      "vo_name_peena": 1.051,
+      "vo_name_rona": 0.891,
+      "vo_name_saaf_karta_hai": 1.371,
+      "vo_name_udti": 0.811,
+      "vo_name_uthta_hai": 1.131,
+      "vo_ok_g4_dhona": 2.531,
+      "vo_ok_g4_rona": 2.811,
+      "vo_ok_g5_baang_deta_hai": 3.211,
+      "vo_ok_g5_bhaunkta_hai": 2.931,
+      "vo_ok_g5_ghaas_charti_hai": 2.851,
+      "vo_pt_guided": 1.92,
+      "vo_pt_practice": 4.531,
+      "vo_pt_tutorial": 1.8,
+      "vo_rev_g3_banati_hain": 5.571,
+      "vo_rev_g3_padhti_hain": 5.771,
+      "vo_rev_g4_dhona": 3.531,
+      "vo_rev_g4_rona": 3.771,
+      "vo_rev_g5_baang_deta_hai": 5.051,
+      "vo_rev_g5_bhaunkta_hai": 5.091,
+      "vo_rev_g5_ghaas_charti_hai": 4.731,
+      "vo_rev_g6_naashta_karta_hai": 6.891,
+      "vo_rev_g6_nahata_hai": 5.211,
+      "vo_rev_g6_saaf_karta_hai": 5.171,
+      "vo_rev_g6_uthta_hai": 5.611,
+      "vo_sent_g7_ghonsla": 2.531,
+      "vo_sent_g7_ped": 3.291,
+      "vo_sent_g7_udti": 2.731,
+      "vo_sent_g8_khelte": 2.211,
+      "vo_sent_g8_naav": 2.011,
+      "vo_sent_g8_patthar": 2.291,
+      "vo_t1_c1": 3.091,
+      "vo_t1_c2": 3.891,
+      "vo_t1_c3": 2.891,
+      "vo_t1_c4": 3.491,
+      "vo_t1_prompt": 3.051,
+      "vo_t1_w1": 1.971,
+      "vo_t1_w2": 1.691,
+      "vo_t1_w3": 1.491,
+      "vo_t1_w4": 2.131,
+      "vo_t2a_d1": 4.811,
+      "vo_t2a_line": 1.931,
+      "vo_t2a_prompt": 3.571,
+      "vo_t2a_summary": 3.731,
+      "vo_t2b_d1": 4.891,
+      "vo_t2b_line": 1.931,
+      "vo_t2b_prompt": 1.731,
+      "vo_t2b_summary": 4.051,
+      "vo_t3a_ask1": 1.811,
+      "vo_t3a_d1": 3.771,
+      "vo_t3a_early1": 2.131,
+      "vo_t3a_line": 2.091,
+      "vo_t3a_summary": 3.971,
+      "vo_t3b_ask1": 1.851,
+      "vo_t3b_d1": 3.491,
+      "vo_t3b_early1": 1.931,
+      "vo_t3b_line": 2.051,
+      "vo_t3b_summary": 3.331,
+      "vo_try_again": 1.371,
+      "vo_why_akhbaar": 3.051,
+      "vo_why_aur": 2.931,
+      "vo_why_chaay": 3.131,
+      "vo_why_daant": 2.971,
+      "vo_why_dadi3": 3.051,
+      "vo_why_jaldi": 2.811,
+      "vo_why_phir": 3.211,
+      "vo_why_sonu": 3.251,
+      "vo_why_subah": 2.931,
+      "vo_why_vah2": 2.931,
+      "sfx_celebrate": 1.09,
+      "sfx_correct": 0.85,
+      "sfx_wrong": 0.72,
+      "sfx_tap": 0.1,
+      "sfx_pop": 0.425,
+      "vo_sentence_instruction": 4.4,
+      "vo_g7_demo_intro": 4.44,
+      "sfx_bg_music": 17.162
+    }
   },
   "slides": [
     {
@@ -700,9 +887,10 @@
           }
         ],
         "after": [],
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_bandar_ped",
-        "scene_emoji": "🐒"
+        "scene_emoji": "🐒",
+        "gate_before": true
       }
     },
     {
@@ -739,7 +927,7 @@
           }
         ],
         "after": [],
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_bandar_baag",
         "scene_emoji": "🍌"
       }
@@ -835,7 +1023,8 @@
         "hint1": "vo_g3_hint1",
         "hint2": "vo_g3_hint2",
         "correct": "vo_g3_correct",
-        "line": "vo_g3_line"
+        "line": "vo_g3_line",
+        "summary": "vo_g3_summary"
       },
       "data": {
         "tokens": [
@@ -869,7 +1058,7 @@
           }
         ],
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_dadi_chai",
         "scene_emoji": "👵"
       }
@@ -935,8 +1124,7 @@
             "reveal": "vo_rev_g4_dhona",
             "correct": "vo_ok_g4_dhona"
           }
-        ],
-        "rope_label": "काम वाले शब्द"
+        ]
       }
     },
     {
@@ -952,7 +1140,7 @@
       },
       "data": {
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "clips": [
           {
             "key": "kutta",
@@ -1086,7 +1274,7 @@
           }
         ],
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_sonu_subah",
         "scene_emoji": "🪥"
       }
@@ -1096,9 +1284,9 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_g7_prompt",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g7_hint1",
         "hint2": "vo_g7_hint2",
         "hint3": "vo_g7_hint3",
@@ -1136,7 +1324,33 @@
             "audio": "vo_name_ghonsla",
             "sent": "vo_sent_g7_ghonsla"
           }
-        ]
+        ],
+        "demo": {
+          "pre": "मछली पानी में ",
+          "post": " है।",
+          "answer": "तैरती",
+          "img": "scn_machli_paani",
+          "intro": "vo_g7_demo_intro",
+          "question": "vo_g7_demo_question",
+          "recap": "vo_g7_demo_recap",
+          "replacements": {
+            "पेड़": {
+              "word": "तैरती",
+              "img": "obj_tairna",
+              "emoji": "🏊"
+            },
+            "उड़ती": {
+              "word": "किताब",
+              "img": "obj_kitab",
+              "emoji": "📕"
+            },
+            "घोंसला": {
+              "word": "गेंद",
+              "img": "obj_gend",
+              "emoji": "⚽"
+            }
+          }
+        }
       }
     },
     {
@@ -1144,9 +1358,9 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_g8_prompt",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g8_hint1",
         "hint2": "vo_g8_hint2",
         "hint3": "vo_g8_hint3",
@@ -1200,32 +1414,7 @@
         "src": "Swiftee_Kriya_Quest_Enhanced.html",
         "game": "external",
         "no_heading": true,
-        "vo_map": {
-          "स्विफ्टी को आगे जाना है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q1.ogg",
-          "स्विफ्टी दौड़ता है।": "assets/Audio/vo_gx_ok1.ogg",
-          "काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q2.ogg",
-          "स्विफ्टी लकड़ी के ऊपर से कूदता है।": "assets/Audio/vo_gx_ok2.ogg",
-          "स्विफ्टी सीढ़ी चढ़ता है।": "assets/Audio/vo_gx_ok3.ogg",
-          "स्विफ्टी पानी में तैरता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q4.ogg",
-          "स्विफ्टी पानी में तैरता है।": "assets/Audio/vo_gx_ok4.ogg",
-          "स्विफ्टी चट्टान के ऊपर उड़ता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q5.ogg",
-          "स्विफ्टी चट्टान के ऊपर उड़ता है।": "assets/Audio/vo_gx_ok5.ogg",
-          "स्विफ्टी रस्सी खींचता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q6.ogg",
-          "स्विफ्टी रस्सी खींचता है।": "assets/Audio/vo_gx_ok6.ogg",
-          "स्विफ्टी किताब पढ़ता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q7.ogg",
-          "स्विफ्टी किताब पढ़ता है।": "assets/Audio/vo_gx_ok7.ogg",
-          "स्विफ्टी घंटी बजाता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q8.ogg",
-          "स्विफ्टी घंटी बजाता है।": "assets/Audio/vo_gx_ok8.ogg",
-          "स्विफ्टी संदूक खोलता है। काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_q9.ogg",
-          "स्विफ्टी संदूक खोलता है।": "assets/Audio/vo_gx_ok9.ogg",
-          "स्विफ्टी को खज़ाना ढूँढ़ना है। तीर दबाकर आगे बढ़िए।": "assets/Audio/vo_gx_s1.ogg",
-          "आगे बढ़िए।": "assets/Audio/vo_gx_s2.ogg",
-          "शाबाश! एक पड़ाव पूरा हुआ।": "assets/Audio/vo_gx_s3.ogg",
-          "शाबाश! आपने सभी नौ काम वाले शब्द पहचान लिए।": "assets/Audio/vo_gx_s4.ogg",
-          "तीन पड़ाव पार करके खज़ाना ढूँढ़िए। हर बार काम वाला शब्द चुनिए।": "assets/Audio/vo_gx_s5.ogg",
-          "यह नाम वाला शब्द है।": "assets/Audio/vo_gx_wrong1.ogg",
-          "कौन सा शब्द काम बता रहा है?": "assets/Audio/vo_gx_wrong2.ogg"
-        }
+        "gate_before": true
       }
     },
     {
@@ -1239,5 +1428,154 @@
       },
       "data": {}
     }
-  ]
+  ],
+  "gate": {
+    "img": "assets/UI/gate_peek.webp",
+    "peek": "assets/UI/gate_peek.webp",
+    "talk": "assets/UI/gate_talk.webp",
+    "rest": "assets/UI/gate_rest.webp",
+    "peek_ms": 1520,
+    "hold_ms": 450,
+    "title_cue_ms": {
+      "tutorial": 290,
+      "guided": 300,
+      "practice": 290
+    },
+    "title_voice_ms": {
+      "tutorial": [
+        [
+          290,
+          600
+        ],
+        [
+          1010,
+          1480
+        ]
+      ],
+      "guided": [
+        [
+          300,
+          630
+        ],
+        [
+          930,
+          1550
+        ]
+      ],
+      "practice": [
+        [
+          290,
+          1100
+        ]
+      ]
+    }
+  },
+  "end_anim": {
+    "cols": 6,
+    "frames": 36,
+    "fw": 329,
+    "fh": 440,
+    "shabaash": {
+      "src": "cel_shabaash.webp",
+      "pre": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "word": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "post": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "talk": {
+      "src": "cel_talk.webp",
+      "open": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    "idle": {
+      "src": "cel_idle.webp",
+      "loop": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "bits": "00000000000000001110001110000011110000111100000111110000000000000000000111100000011110011111111111111001111111110000011000000001100000001111111111110000011100000011111110000000000000",
+    "step_ms": 25
+  },
+  "word_cues": {
+    "line": {},
+    "summary": {}
+  }
 }

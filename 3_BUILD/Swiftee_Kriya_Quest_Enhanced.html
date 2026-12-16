@@ -1,101 +1,1234 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>स्विफ्टी — क्रिया का खज़ाना</title><style>
-*{box-sizing:border-box}body{margin:0;background:#142c30;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',sans-serif}main{width:min(100vw,177.777dvh);aspect-ratio:16/9;position:relative;container-type:inline-size;overflow:hidden;background:#b6dfec;touch-action:none}canvas{width:100%;height:100%;display:block}button{font:800 2.1cqw 'Nirmala UI','Mangal',sans-serif;cursor:pointer;border:2px solid #fff7de;background:#fff9e9;color:#305448;border-radius:18px;box-shadow:0 5px 0 #315e5844;touch-action:none;padding:.5em .8em}button:active{transform:translateY(3px);box-shadow:none}button:focus-visible{outline:4px solid #2468a0}button:disabled{opacity:.45;cursor:default}.hud{position:absolute;top:3%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.hud>*{pointer-events:auto}.pill{padding:.55em 1em;background:#fff9e9;border:2px solid white;border-radius:30px;color:#315447;font-weight:900;font-size:2.1cqw;box-shadow:0 5px 0 #30544833}.controls{position:absolute;bottom:4%;left:3%;display:flex;gap:1cqw}.controls button{width:7cqw;height:7cqw;font-size:3.8cqw;border-radius:25px}.instruction{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);background:#fff9e9;color:#315447;border-radius:24px;padding:.55em 1.1em;font-size:2.15cqw;font-weight:800;white-space:nowrap;box-shadow:0 4px #31544833}.choices{position:absolute;top:27%;left:38%;right:5%;display:flex;justify-content:space-around;gap:1cqw}.balloon{position:relative;width:15cqw;height:15cqw;border-radius:50% 50% 48% 48%;border:3px solid #ffffffb0;box-shadow:inset -10px -12px 0 #00000012,0 8px 16px #30544822;animation:bob 2.4s ease-in-out infinite alternate;color:#23465b;font-size:2.6cqw;padding:0;display:grid;place-items:center}.balloon:before{content:'';position:absolute;top:12%;left:17%;width:12%;height:20%;background:#ffffff70;border-radius:50%;transform:rotate(25deg)}.balloon:after{content:'';position:absolute;top:100%;left:50%;height:3cqw;border-left:2px solid #74644d;transform:rotate(-7deg)}.balloon span{background:#fffdf2;border-radius:30px;padding:.35em .55em;white-space:nowrap;box-shadow:0 2px #00000011}.balloon.hint{outline:7px solid #ffe56b;box-shadow:0 0 30px #fff2a0}.balloon.wrong{animation:shake .35s}.balloon.pop{animation:pop .35s forwards}@keyframes bob{to{transform:translateY(-12px)}}@keyframes shake{25%,75%{transform:translateX(-12px)}50%{transform:translateX(12px)}}@keyframes pop{to{transform:scale(1.45);opacity:0}}.sentence{position:absolute;top:15%;left:30%;right:4%;text-align:center;color:#274b45;background:#fff9e9ed;border:2px solid white;border-radius:20px;padding:.55em;font-size:2.35cqw;font-weight:800;box-shadow:0 4px #31544822}.panel{position:absolute;inset:0;display:grid;place-items:center;background:#183b4866;backdrop-filter:blur(3px)}.panel[hidden], [hidden]{display:none!important}.card{background:linear-gradient(#fffdf1,#f6e5b7);border:5px solid #fff;border-radius:32px;padding:3%;width:53%;text-align:center;color:#284e43;box-shadow:0 18px 60px #142c3066;font-size:2.5cqw}.card h1{font-size:4cqw;margin:.2em}.primary{background:#ffcb55;color:#38543d;font-size:2.7cqw;padding:.65em 1.4em;border-radius:22px}.mapbar{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;gap:1cqw;align-items:center}.mapbar button{white-space:nowrap}.stars{color:#b67a25;letter-spacing:.2em}.toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#fff9e9;border-radius:20px;padding:.5em 1em;font-size:2.4cqw;font-weight:900;color:#315447;pointer-events:none}.mini{display:flex;gap:.4em;align-items:center}.mini i{display:block;width:1.2cqw;height:1.2cqw;border-radius:50%;background:#c6d2b9}.mini i.on{background:#e7a52c}.mini i.now{outline:3px solid #e7a52c;outline-offset:3px}
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>सुफ्टी की डुबकी</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b2f4a;--gold:#ffcf33;--ok:#2fb35a;--bad:#e2483d;--kriya:#ff7a1a}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  font-family:'Baloo 2','Noto Sans Devanagari','Mangal',sans-serif;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1333px;height:750px;transform-origin:0 0;overflow:hidden;touch-action:none;
+  background:#07375d}
 
-body{background:#142c30}main{box-shadow:0 0 70px #0007}.pill{border:2px solid #fff9;box-shadow:0 5px 0 #31544833,0 8px 24px #173d5920}.balloon{background-image:radial-gradient(ellipse at 30% 20%,#ffffff70,transparent 48%),linear-gradient(130deg,#ffffff22,#00000018)!important;box-shadow:inset -8px -10px 0 #00000013,0 12px 24px #30544835}.balloon span{font-size:2.45cqw}.choices{top:24%}.choices .balloon{width:14cqw;height:13cqw}.sentence{top:13%;left:31%;right:4%}.instruction{bottom:4%;box-shadow:0 5px 0 #31544833}.mini{gap:.55em}.mini i{width:1.3cqw;height:1.3cqw;border:2px solid #fff;box-shadow:0 1px 2px #25475a55}.mini i.on{background:#e5ac37}.primary{background:linear-gradient(#ffe58a,#ffc44b);border-color:#fff8d2;box-shadow:0 6px 0 #bd843c,0 10px 26px #38543d33}.card{background:linear-gradient(155deg,#fffdf1,#ffe9a9)}.hud button{min-width:4.8cqw}.toast{top:69%;color:#315447;border:3px solid white;box-shadow:0 5px 0 #31544833;z-index:2}.controls button{background:linear-gradient(#fffdf1,#f9e5a8)}
-</style></head><body><main><canvas width="1280" height="720"></canvas><div class="hud"><div class="pill" id="place">क्रिया का खज़ाना</div><div class="pill mini" id="mini"></div><div><button id="map" aria-label="नक्शा">🗺</button> <button id="audio" aria-label="फिर सुनें">🔊</button> <button id="pause" aria-label="रोकें">Ⅱ</button></div></div><div id="sentence" class="sentence" hidden></div><div class="choices" id="choices" hidden></div><div class="controls" id="controls" hidden><button id="left" aria-label="बाएँ">←</button><button id="right" aria-label="दाएँ">→</button></div><div id="instruction" class="instruction" hidden></div><div id="toast" class="toast" hidden></div><div id="mapbar" class="mapbar"><button class="primary" id="travel">चलें! →</button></div><div class="panel" id="modal" hidden><div class="card"><h1 id="modalTitle"></h1><p id="modalText"></p><button class="primary" id="modalBtn">चलें!</button></div></div></main><script>
-'use strict';const W=1280,H=720,GROUND=555;const $=s=>document.querySelector(s),g=$('canvas').getContext('2d');
-const D=[
-['दौड़ना','फूल','पेड़','run','स्विफ्टी को आगे जाना है। काम वाला शब्द चुनिए।','स्विफ्टी दौड़ता है।'],
-['कूदना','लकड़ी','पत्थर','jump','काम वाला शब्द चुनिए।','स्विफ्टी लकड़ी के ऊपर से कूदता है।'],
-['चढ़ना','सीढ़ी','पत्ता','climb','काम वाला शब्द चुनिए।','स्विफ्टी सीढ़ी चढ़ता है।'],
-['तैरता है','स्विफ्टी','पानी','swim','स्विफ्टी पानी में तैरता है।','स्विफ्टी पानी में तैरता है।'],
-['उड़ता है','स्विफ्टी','चट्टान','fly','स्विफ्टी चट्टान के ऊपर उड़ता है।','स्विफ्टी चट्टान के ऊपर उड़ता है।'],
-['खींचता है','स्विफ्टी','रस्सी','pull','स्विफ्टी रस्सी खींचता है।','स्विफ्टी रस्सी खींचता है।'],
-['पढ़ता है','स्विफ्टी','किताब','read','स्विफ्टी किताब पढ़ता है।','स्विफ्टी किताब पढ़ता है।'],
-['बजाता है','स्विफ्टी','घंटी','ring','स्विफ्टी घंटी बजाता है।','स्विफ्टी घंटी बजाता है।'],
-['खोलता है','स्विफ्टी','संदूक','open','स्विफ्टी संदूक खोलता है।','स्विफ्टी संदूक खोलता है।']];
-const names=['बगीचा','नदी','गाँव'], colors=['#ffae68','#7ed5e9','#c7a2ec'];let idx=0,mode='map',returnMode='',x=130,phase=0,clock=0,anim=0,attempt=0,errors=0,held=0,last=0,particles=[],paused=false,spoken='',modalAction=null,finished=false,mapFrom=0,mapTo=0,mapT=0,transition=0,visited=[];const EMBED=parent!==window;function post(event,data={}){if(EMBED)parent.postMessage({type:'swiftpal-game',event,...data},'*')}
-function say(s){spoken=s;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='hi-IN';u.rate=.88;speechSynthesis.speak(u)}catch(e){}}function sound(ok){try{const a=window.ac||(window.ac=new AudioContext());a.resume();[0,1].forEach((n)=>{let o=a.createOscillator(),v=a.createGain();o.connect(v);v.connect(a.destination);o.frequency.value=ok?660+n*330:220;let t=a.currentTime+n*.09;v.gain.setValueAtTime(.06,t);v.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.19)})}catch(e){}}
-function R(x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function E(x,y,a,b,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
-function P(pts,col){g.fillStyle=col;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
-function T(t,x,y,s,col='#173d59',w=800){g.font=`${w} ${s}px "Nirmala UI", Mangal, sans-serif`;g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
-function tree(x,y,s){g.save();g.translate(x,y);g.scale(s,s);R(-13,-115,26,120,10,'#95613d');E(-35,-120,51,53,'#4a9e70');E(34,-124,55,56,'#419265');E(0,-165,65,64,'#65b77b');g.restore()}
-function flower(x,y,col){g.strokeStyle='#4c9d58';g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-34);g.stroke();for(let i=0;i<5;i++){const a=i*1.256;E(x+Math.cos(a)*9,y-38+Math.sin(a)*9,7,7,col)}E(x,y-38,6,6,'#ffd54f')}
-function bird(x,y,o){
-  o=o||{};
-  g.save();g.translate(x,y);g.scale((o.face||1)*1.5,1.5);g.rotate(o.rot||0);   /* 1.5×: readable from the back of a classroom */
-  const walk=o.walk||0;
-  E(-13+walk,-4,13,6,'#e99b36');E(14-walk,-4,13,6,'#e99b36');
-  E(0,-37,28,30,'#e4a62c');E(2,-40,27,28,'#ffca46');R(-27,-52,53,9,4,'#e3a430');E(-23,-33,12,18,'#fff6dc');
-  if(o.wings){ const f=Math.sin(o.wings)*0.9; g.save();g.translate(-22,-46);g.rotate(-0.6-f);E(-26,0,30,11,'#ffd36a');g.restore(); g.save();g.translate(24,-46);g.rotate(0.6+f);E(26,0,30,11,'#ffd36a');g.restore(); }
-  E(0,-76,31,30,'#fdf9e9');P([[-13,-99],[-7,-116],[6,-101],[11,-111],[18,-99]],'#fdf9e9');
-  if(o.happy){ g.strokeStyle='#1c465c';g.lineWidth=3.5;g.beginPath();g.arc(7,-78,6,Math.PI*1.1,Math.PI*1.9);g.stroke();g.beginPath();g.arc(-15,-77,5,Math.PI*1.1,Math.PI*1.9);g.stroke(); }
-  else { E(5,-78,10,13,'#c6e8ef');E(7,-78+(o.look||0),7,10,'#1c465c');E(9,-82+(o.look||0),2.5,3,'white');E(-16,-77,8,11,'#c6e8ef');E(-15,-77+(o.look||0),5,8,'#1c465c'); }
-  E(-13,-63,6,3,'#f0b9a4');
-  if(o.open){ P([[12,-70],[40,-66],[16,-60]],'#ee9b27');P([[13,-58],[36,-54],[15,-50]],'#e2861b'); } else P([[12,-68],[39,-61],[15,-52]],'#ee9b27');
-  g.strokeStyle='#946031';g.lineWidth=7;g.beginPath();g.moveTo(-19,-54);g.lineTo(20,-15);g.stroke();R(9,-36,25,25,7,'#a9733c');
-  if(o.book){ R(14,-58,46,32,4,'#5b8def');R(37,-58,2,32,0,'#2d5fc4');R(17,-55,18,26,2,'#fff');R(40,-55,18,26,2,'#fff'); }
-  g.restore();
+#ocean{position:absolute;inset:0 auto 0 0;display:flex;width:3999px;pointer-events:none;will-change:transform}
+#ocean span{flex:0 0 1333px;background:var(--seascape,url("assets/kriya_mela/underwater-3d/ocean.jpg")) center/cover no-repeat}
+#ocean[data-area="wreck"]{--seascape:url("assets/kriya_mela/underwater-3d/wreck.jpg")}
+#ocean[data-area="cave"]{--seascape:url("assets/kriya_mela/underwater-3d/cave.jpg")}
+#ocean[data-area="deep"] span{filter:brightness(.55) saturate(1.35) hue-rotate(18deg)}
+#ocean span:nth-child(2){transform:scaleX(-1)}
+#current{position:absolute;inset:165px 0 62px;pointer-events:none;opacity:.45;
+  background-image:radial-gradient(circle at 14% 21%,#b6eaff 0 1px,transparent 2px),
+    radial-gradient(circle at 68% 73%,#b6eaff 0 1px,transparent 2px),
+    radial-gradient(circle at 41% 46%,#7dc8e9 0 1px,transparent 2px),
+    radial-gradient(circle at 87% 88%,#b6eaff 0 1px,transparent 2px);
+  background-size:510px 430px,510px 430px,700px 480px,700px 480px}
+.mini{position:absolute;border-radius:50%;border:1.5px solid rgba(235,252,255,.85);
+  background:radial-gradient(circle at 32% 30%,#ffffffd0 0 18%,#c9f4ff30 40%,#ffffff10 70%);pointer-events:none;z-index:9}
+
+/* area ambience */
+#decor{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.decor-fish{position:absolute;left:0;opacity:.5;filter:blur(.7px) saturate(.75);animation:swimBy linear infinite}
+.decor-fish img{display:block;width:100%;animation:finWag .7s ease-in-out infinite alternate}
+@keyframes swimBy{from{transform:translateX(1420px) scaleX(-1)}to{transform:translateX(-160px) scaleX(-1)}}
+@keyframes finWag{from{transform:translateY(-6px) rotate(-3deg)}to{transform:translateY(6px) rotate(3deg)}}
+.mote{position:absolute;border-radius:50%;background:#e8f6ff;animation:moteDrift ease-in-out infinite alternate}
+@keyframes moteDrift{to{transform:translate(var(--mx),var(--my))}}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--glow,#9ff6ff) 0 25%,transparent 70%);
+  animation:glowPulse ease-in-out infinite alternate}
+@keyframes glowPulse{from{opacity:.15;transform:scale(.7)}to{opacity:.9;transform:scale(1.15)}}
+.water-light{position:absolute;left:-110px;top:-95px;width:590px;height:490px;transform-origin:20% 0;
+  background:conic-gradient(from 126deg at 18% 0,transparent,#a4faff27 12deg,transparent 19deg,#a4faff1c 31deg,transparent 49deg);
+  mask-image:linear-gradient(#000,transparent 92%);animation:lightSweep 9s ease-in-out infinite alternate}
+@keyframes lightSweep{from{opacity:.32;transform:rotate(-8deg)}to{opacity:.75;transform:rotate(9deg)}}
+.reef-bubble{position:absolute;bottom:48px;border:1px solid #dcfbffd0;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#fff9,transparent 30%,#94e2f930 68%,#d9f6ff75);
+  animation:reefRise linear infinite}
+@keyframes reefRise{
+  0%{opacity:0;transform:translate(0,0) scale(.55)}
+  18%{opacity:.68;transform:translate(-11px,-24px) scale(.85)}
+  52%{opacity:.45;transform:translate(14px,-80px) scale(1)}
+  100%{opacity:0;transform:translate(-8px,-166px) scale(1.18)}
 }
 
-function grad(x,y,x2,y2,a,b){let q=g.createLinearGradient(x,y,x2,y2);q.addColorStop(0,a);q.addColorStop(1,b);return q}function line(points,col,w=4){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}function star(x,y,r,col='#ffd15b'){let p=[];for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr])}P(p,col)}function house(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);E(0,5,111,20,'#315c4933');R(-85,-110,170,110,8,'#ffe5ac');R(-85,-20,170,20,4,'#d5aa77');P([[-105,-104],[0,-190],[105,-104]],'#b96b50');line([[-94,-107],[0,-179],[94,-107]],'#e39669',8);R(-17,-63,34,63,6,'#896247');for(let z of [-60,35]){R(z,-84,27,33,4,'#7dc5db');line([[z+13,-84],[z+13,-51]],'#fff0c9',3);line([[z,-68],[z+27,-68]],'#fff0c9',3)}g.restore()}function chest(x,y,open=false){g.save();g.translate(x,y);E(0,5,76,13,'#4d422944');R(-65,-65,130,65,10,'#9c5d38');R(-59,-57,118,49,6,'#bd824c');if(open){P([[-65,-65],[-51,-110],[51,-110],[65,-65]],'#e3aa54');R(-54,-71,108,14,5,'#ffdf70');for(let j=0;j<6;j++)star(-43+j*17,-73-Math.sin(clock*3+j)*12,10)}else R(-65,-92,130,43,15,'#c88a46');for(let z of [-44,44])R(z-5,-64,10,64,3,'#f5c45e');R(-12,-65,24,25,5,'#ffd66b');E(0,-53,4,5,'#79542f');g.restore()}function duck(x,y){E(x,y,25,15,'#ffcf62');E(x+17,y-15,13,13,'#ffdf80');P([[x+26,y-16],[x+40,y-11],[x+26,y-6]],'#e99a39');E(x+20,y-18,3,3,'#28434a')}
-function leaf(x,y,a,col){g.save();g.translate(x,y);g.rotate(a);E(0,0,12,5,col);g.restore()}
-function bush(x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);E(0,0,57,18,'#416f4d44');for(let j=0;j<5;j++){E(-40+j*20,-12-Math.sin(j)*9,27,25,'#467e4c');E(-45+j*20,-23-Math.sin(j)*9,22,19,'#76b765')}g.restore()}
-function landscape(){let zone=Math.min(2,Math.floor(idx/3));g.fillStyle=grad(0,0,0,GROUND,'#82c9ea','#f4f5d5');g.fillRect(0,0,W,H);E(1120,120,65,65,'#fff1ad');for(let j=0;j<5;j++){let xx=(j*310+clock*6)%1550-100;E(xx,120+j%2*35,72,20,'#ffffff99');E(xx-21,101+j%2*35,35,28,'#ffffffaa');E(xx+21,98+j%2*35,40,31,'#ffffffaa')}for(let j=0;j<6;j++)E(j*280,430,300,210,j%2?'#a5d0a5':'#b9dbb1');for(let j=0;j<8;j++)tree(j*190-15,455,.55+(j%3)*.1);g.fillStyle=grad(0,410,0,720,'#91c86f','#538e56');g.fillRect(0,455,W,265);for(let j=0;j<30;j++){let xx=(j*117+30)%1280;E(xx,470+(j*53)%220,14,4,'#b5da7b55')}
-for(let j=0;j<9;j++)bush((j*169+idx*73)%1360-40,490,.65+(j%3)*.14);
-if(zone===0){for(let j=0;j<9;j++){let xx=110+j*135;flower(xx,495,['#f5a0af','#fff2a9','#b29be6'][j%3]);}for(let j=0;j<3;j++){let xx=320+j*300+Math.sin(clock*.8+j)*20,yy=315+Math.sin(clock*2+j)*14;g.save();g.translate(xx,yy);E(-6,0,8,11,'#f5ba65');E(6,0,8,11,'#f5d88c');R(-1,-9,2,17,1,'#926747');g.restore()}}
-if(zone===1){E(640,475,590,75,'#74bfd1');for(let j=0;j<13;j++)line([[90+j*90,472+Math.sin(clock*2+j)*5],[125+j*90,472+Math.sin(clock*2+j)*5]],'#d9f5ed',3);for(let j=0;j<6;j++){let xx=95+j*208;for(let k=0;k<4;k++){line([[xx+k*8,510],[xx+k*8-10,475-k*4]],'#698a52',4);E(xx+k*8-10,475-k*4,4,8,'#a87943')}}}
-if(zone===2){house(180,450,.85);house(1080,455,1.05);house(870,420,.65)}
-// continuous trail, with foreground edge and flowers
-P([[0,514],[1280,514],[1280,640],[0,640]],'#b48958');P([[0,519],[1280,519],[1280,606],[0,606]],'#e6c28a');line([[0,520],[1280,520]],'#f5dda3',7);line([[0,608],[1280,608]],'#886644',4);for(let j=0;j<19;j++){let xx=j*78;E(xx,580+(j%3)*9,12,3,'#be986a')}for(let j=0;j<14;j++)flower(j*99+15,650+(j%2)*22,['#ffd875','#f48b91','#f9f4dc'][j%3]);tree(30,600,1.05);tree(1245,602,.92);for(let j=0;j<20;j++)leaf((j*137+idx*31)%1280,668+(j*17)%43,j*.7,'#a3c879');
-// Trail markers show the continuous route through each region.
-R(44,460,12,87,4,'#876344');R(22,449,98,37,7,'#f6d899');T((idx+1)+'/9',71,475,22,'#604c37');
-for(let j=0;j<idx%3;j++){star(154+j*32,583,13,'#e5a735');}P([[1170,575],[1198,555],[1198,567],[1230,567],[1230,583],[1198,583],[1198,595]],'#b18a50');
+/* HUD: pearl → treasure progress */
+#hud{position:absolute;right:22px;top:20px;z-index:30}
+#trip{position:relative;width:330px;height:64px}
+#trip .track{position:absolute;left:43px;right:47px;top:28px;height:14px;border:2px solid #f6cd73;
+  border-radius:10px;background:#07324c;box-shadow:0 2px 6px #001b34a0;overflow:hidden}
+#trip .fill{height:100%;width:0;background:linear-gradient(#fff1a0,#ffbd32);border-radius:inherit;transition:width .4s}
+#trip .shell,#trip .chest{position:absolute;top:0;width:62px;height:62px;object-fit:contain}
+#trip .shell{left:0}
+#trip .chest{right:0}
+#trip.bump .chest{animation:chestBump .45s}
+@keyframes chestBump{50%{transform:scale(1.2) rotate(-6deg)}}
+.pearl{display:inline-block;width:30px;height:30px;vertical-align:middle;
+  background:radial-gradient(circle at 35% 28%,#fff 0%,#f8eedb 30%,#bab9e9 59%,#568da8 84%,#35718e 100%);
+  border-radius:50%;box-shadow:0 2px 5px #04273f70}
+.pearl.gold{background:radial-gradient(circle at 35% 28%,#fff 0%,#fff2b0 28%,#ffcf33 60%,#c98a12 100%);box-shadow:0 0 16px #ffd54a}
+.pearl.fly{position:absolute;z-index:45;pointer-events:none}
+.art-icon{display:inline-block;width:1.24em;height:1.24em;object-fit:contain;vertical-align:-.24em}
+
+/* instruction panel (sonar plaque) */
+#banner{position:absolute;left:590px;top:14px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:14px;
+  min-height:100px;padding:8px 34px 8px 10px;border-radius:58px;color:#fff;font-size:40px;font-weight:800;line-height:1.3;white-space:nowrap;
+  background:linear-gradient(180deg,#178aa3,#0b5a74 55%,#07405a);border:4px solid #f4cf7c;overflow:hidden;
+  box-shadow:0 6px 0 #042c40,0 12px 26px #00182e90,inset 0 3px 0 #a6f3ff66,inset 0 -8px 14px #00253a80;
+  text-shadow:0 3px 0 #04324a}
+#banner:empty{display:none}
+#banner::before{content:"";position:absolute;inset:6px 30px auto;height:24px;border-radius:20px;background:linear-gradient(#ffffff38,#ffffff00);pointer-events:none}
+#banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 45%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+#banner.show{animation:panelIn .62s cubic-bezier(.3,1.5,.5,1)}
+#banner.show::after{animation:shine 1.1s .45s ease-out}
+#banner.nudge{animation:panelNudge .5s ease-in-out}
+@keyframes panelIn{0%{transform:translate(-50%,-150%)}100%{transform:translate(-50%,0)}}
+@keyframes panelNudge{30%{transform:translate(-50%,0) scale(1.06)}60%{transform:translate(-50%,0) scale(.98)}}
+@keyframes shine{to{transform:translateX(120%)}}
+#banner .sw{width:82px;height:82px;border-radius:50%;border:3px solid #f4cf7c;background:#7fd3f5;flex:0 0 auto;object-fit:cover;
+  box-shadow:0 3px 8px #0006}
+#banner .sw.talk{animation:swBob .32s ease-in-out infinite alternate}
+@keyframes swBob{to{transform:translateY(-3px) rotate(-3deg)}}
+#banner .hl{color:#ffe27a}
+#banner .mb{position:relative;display:inline-block;width:58px;height:58px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 50% 47%,#062d50 42%,#105980 74%,#73d8ed 100%);border:2px solid #c9f7ff;
+  box-shadow:inset 0 0 9px #c9faff82,0 0 12px #8beaff88;animation:mbBob 1.6s ease-in-out infinite alternate}
+#banner .mb::before{content:"";position:absolute;top:12%;left:16%;width:30%;height:12%;border-radius:50%;transform:rotate(-37deg);background:#f0ffffd0}
+@keyframes mbBob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+#banner .scene{height:80px;width:auto;border-radius:16px;border:3px solid #fff;box-shadow:0 3px 8px #0005;flex:0 0 auto}
+#banner .emo{display:flex;font-size:58px;line-height:1}
+#banner .blank{display:inline-block;min-width:140px;border-bottom:5px dashed #ffe27a;text-align:center;color:#ffe27a}
+#banner .tag{font-size:28px;background:var(--kriya);border-radius:20px;padding:0 14px;text-shadow:none;border:2px solid #fff}
+
+/* submarine: body + separate periscope + 12-frame propeller sheet + claw */
+#sub{position:absolute;left:30px;width:322px;height:245px;z-index:10;pointer-events:none}
+.tilt,.inner,.shake{position:absolute;inset:0}
+.tilt{transform-origin:50% 50%;will-change:transform}
+.inner{animation:float 2.2s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-6px) rotate(-1.2deg)}to{transform:translateY(6px) rotate(1.2deg)}}
+.shake.hit{animation:hitShake .7s}
+@keyframes hitShake{10%,50%{transform:translateX(-12px) rotate(-7deg)}30%,70%{transform:translateX(12px) rotate(7deg)}85%{transform:translateX(-4px) rotate(-2deg)}}
+.shake.happy{animation:happyHop .8s ease-out}
+@keyframes happyHop{30%{transform:translateY(-34px) rotate(-8deg) scale(1.06)}60%{transform:translateY(4px) rotate(3deg)}}
+.shake.gulp{animation:gulp .4s ease-out}
+@keyframes gulp{40%{transform:scale(1.08,.94)}70%{transform:scale(.97,1.03)}}
+.sub-sprite{position:absolute;top:0;left:50%;height:100%;aspect-ratio:680/551;transform:translateX(-50%)}
+.sub-sprite .ship{position:absolute;inset:0;width:100%;height:100%;
+  /* interim 3D art: the periscope is cut out of the body image and drawn by .peri so it can move on its own */
+  clip-path:polygon(0 0,60% 0,60% 22.3%,86.5% 22.3%,86.5% 0,100% 0,100% 100%,0 100%)}
+.peri{position:absolute;inset:0;transform-origin:66.2% 22.3%;z-index:1}
+.peri img{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 13.5% 77.7% 60%)}
+.art2d .sub-sprite .ship,.art2d .peri img{clip-path:none}
+.peri.glitch{animation:periGlitch 1.05s linear}
+.peri.glitch img{animation:periRgb 1.05s steps(1)}
+@keyframes periGlitch{
+  0%{transform:none}
+  8%{transform:translate(2px,-3px) rotate(-40deg)}
+  14%{transform:translate(-3px,1px) rotate(-75deg)}
+  22%{transform:rotate(-130deg)}
+  30%{transform:translate(3px,0) rotate(-190deg)}
+  36%{transform:rotate(-170deg)}
+  44%{transform:translate(-2px,-2px) rotate(-250deg)}
+  56%{transform:rotate(-320deg)}
+  62%{transform:translate(2px,1px) rotate(-300deg)}
+  72%{transform:rotate(-360deg)}
+  82%{transform:rotate(-345deg)}
+  90%{transform:rotate(-362deg)}
+  100%{transform:rotate(-360deg)}}
+@keyframes periRgb{
+  0%,100%{filter:none;opacity:1}
+  10%{filter:drop-shadow(4px 0 0 #ff2f6dcc) drop-shadow(-4px 0 0 #2ff4ffcc)}
+  20%{filter:none;opacity:.55}
+  30%{filter:drop-shadow(-5px 1px 0 #ff2f6dcc) drop-shadow(5px -1px 0 #2ff4ffcc) brightness(1.4)}
+  42%{filter:none;opacity:1}
+  50%{filter:drop-shadow(3px 0 0 #ff2f6dcc) drop-shadow(-3px 0 0 #2ff4ffcc)}
+  64%{filter:none;opacity:.6}
+  74%{filter:drop-shadow(-3px 0 0 #ff2f6dcc) drop-shadow(3px 0 0 #2ff4ffcc)}
+  86%{filter:none;opacity:1}}
+.spark{position:absolute;width:4px;height:16px;border-radius:2px;background:#fff6a0;box-shadow:0 0 8px #ffe14a;z-index:3;
+  pointer-events:none;animation:spark .45s ease-out forwards}
+@keyframes spark{from{opacity:1;transform:rotate(var(--a)) translateY(0)}to{opacity:0;transform:rotate(var(--a)) translateY(-26px)}}
+.prop{position:absolute;left:0;top:41.74%;width:14.71%;height:48.09%;overflow:hidden}
+.prop img{display:block;height:100%;width:1200%;max-width:none;animation:spin .34s steps(12) infinite}
+@keyframes spin{to{transform:translateX(-100%)}}
+.wash{position:absolute;left:-13%;top:58%;width:17%;height:16%;border-radius:50%;
+  background:radial-gradient(ellipse at 100% 50%,#e6fbffb0,#9fe6ff40 45%,transparent 72%);
+  animation:wash .22s ease-in-out infinite alternate;transform-origin:100% 50%}
+@keyframes wash{from{transform:scaleX(.85);opacity:.65}to{transform:scaleX(1.15);opacity:1}}
+
+/* mechanical claw (lives in the sub so it follows the bob and tilt) */
+.claw{position:absolute;left:84%;top:84%;width:0;height:0;z-index:2;display:none}
+.claw.on{display:block}
+.claw .rig{position:absolute;left:0;top:0;transform-origin:0 0}
+.claw .arm{position:absolute;left:0;top:-9px;height:18px;width:0;border-radius:9px;
+  background:repeating-linear-gradient(90deg,#f6b52e 0 22px,#d98d12 22px 26px),#f6b52e;
+  border:2px solid #8a5a0c;box-shadow:inset 0 4px 0 #ffe08a,inset 0 -4px 0 #c27c0c}
+.claw .base{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#ffe6a0,#f2a51f 55%,#a76708);border:2px solid #7a4f08}
+.claw .head{position:absolute;left:0;top:0;width:0;height:0}
+.claw .head svg{position:absolute;left:-14px;top:-96px;width:120px;height:192px;overflow:visible;z-index:2;filter:drop-shadow(0 3px 3px #0006)}
+.claw .jaw{transition:transform .14s ease-in;transform-origin:22px 96px}
+.claw.open .jaw.up{transform:rotate(-24deg)}
+.claw.open .jaw.dn{transform:rotate(24deg)}
+.claw .held{position:absolute;left:82px;top:0;width:0;height:0;z-index:1}
+.claw .held .item{left:calc(var(--bubble-size)/-2);top:calc(var(--bubble-size)/-2)}
+
+/* word bubbles */
+.item{position:absolute;top:0;left:0;width:var(--bubble-size);height:var(--bubble-size);z-index:8;pointer-events:none}
+.item .body,.answer-bubble{border-radius:50%;
+  background:
+    radial-gradient(ellipse at 25% 14%,#dcfcff70,transparent 26%) padding-box,
+    radial-gradient(ellipse at 77% 98%,#b9a3f6a0,transparent 38%) padding-box,
+    radial-gradient(ellipse at 18% 83%,#51e6cb78,transparent 34%) padding-box,
+    radial-gradient(circle at 50% 47%,#062d50 42%,#105980 74%,#73d8ed 100%) padding-box,
+    conic-gradient(from 295deg,#eaffff,#8beaff 24%,#61b8e0 39%,#d5c7ff 57%,#91ffec 76%,#eaffff) border-box;
+  border:2px solid transparent;box-shadow:0 3px 13px #00325288,inset 0 0 11px #c9faff82;
+  display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;
+  text-shadow:0 2px 3px #00192b;line-height:1.2;padding:0 12px;text-align:center}
+.item .body{position:absolute;inset:0;animation:bubbleIn .54s ease-out var(--bubble-delay) both}
+.item .body::before{content:"";position:absolute;top:12%;left:15%;width:22%;height:7%;border-radius:50%;
+  transform:rotate(-37deg);background:linear-gradient(90deg,transparent,#f0ffffda 48%,transparent);pointer-events:none;
+  animation:bubbleGlint 3.2s ease-in-out var(--bubble-delay) infinite alternate}
+@keyframes bubbleGlint{from{opacity:.38;translate:-2px 3px}to{opacity:1;translate:4px -2px}}
+@keyframes bubbleIn{from{transform:scale(.72,.86);opacity:0}65%{transform:scale(1.03,.98)}to{transform:scale(1);opacity:1}}
+.bubble-trail{position:absolute;top:66%;left:99%;width:13px;height:13px;border:1px solid #c6f7ff;
+  border-radius:50%;background:#78dcf546;pointer-events:none;animation:trailUp 2.9s var(--bubble-delay) ease-out infinite}
+.bubble-trail::after{content:"";position:absolute;top:16px;left:-9px;width:7px;height:7px;border:1px solid #c6f7ff;border-radius:50%}
+@keyframes trailUp{
+  0%{opacity:0;transform:translate(-7px,12px) scale(.6)}
+  20%{opacity:.58}
+  46%{transform:translate(20px,-27px) scale(1)}
+  68%,100%{opacity:0;transform:translate(24px,-54px) scale(1.13)}
 }
-function obstacle(){let a=D[Math.min(idx,8)][3],p=mode==='act'?anim:mode==='exit'?1:0;switch(a){case 'run':for(let i=0;i<4;i++){star(560+i*140,485,13,p>i/4?'#fff1a0':'#f6c34c')}break;case 'jump':g.save();g.translate(750,535);g.rotate(-.06);R(-95,-24,190,56,23,'#875737');R(-84,-19,160,17,8,'#ac7549');line([[-70,9],[65,9]],'#603e28',4);E(87,4,26,28,'#e1b77f');E(87,4,16,18,'#b98a5b');E(87,4,9,11,'#e1b77f');g.restore();break;case 'climb':R(780,375,500,190,15,'#a47a4d');R(780,365,500,24,10,'#8fc76a');line([[705,555],[775,375]],'#815735',12);line([[766,555],[836,375]],'#815735',12);for(let j=0;j<6;j++)line([[710+j*12,541-j*30],[771+j*12,541-j*30]],'#d6ac6c',9);break;case 'swim':case 'fly':case 'pull':{let left=520,right=1030;R(left,510,right-left,130,24,'#3c9ec3');R(left+8,518,right-left-16,114,20,'#69c7dc');for(let j=0;j<8;j++)line([[left+25+j*60,535+Math.sin(clock*2+j)*8],[left+55+j*60,535+Math.sin(clock*2+j)*8]],'#d6f5ed',4);if(a==='fly'){P([[535,514],[610,385],[680,514]],'#718b8e');P([[850,514],[930,365],[1010,514]],'#718b8e');P([[590,418],[610,385],[630,420]],'#e8e9dc');P([[905,410],[930,365],[955,412]],'#e8e9dc')}if(a==='pull'){let rx=870-300*p;R(rx-55,550,110,23,8,'#98623c');for(let i=0;i<4;i++)line([[rx-50+i*28,550],[rx-50+i*28,573]],'#e2b477',3);duck(rx,538);line([[485,540],[rx-53,560]],'#9c743e',5)}break}case 'read':R(740,500,105,55,7,'#987046');R(758,450,70,53,5,'#f7e8bc');P([[759,451],[792,460],[827,451],[827,491],[792,500],[759,491]],'#fff9dc');line([[792,460],[792,500]],'#ba9c6b',3);if(p>.55)star(792,420,26);break;case 'ring':{let door=1-Math.min(1,p*1.5);R(780,365,20,195,5,'#805b3b');R(950,365,20,195,5,'#805b3b');R(770,350,210,24,5,'#c2864d');if(door>.05){R(800,420,150*door,137,5,'#be925c');for(let j=0;j<4;j++)line([[805+j*35*door,420],[805+j*35*door,555]],'#987046',3)}g.save();g.translate(755,390);g.rotate(p>0&&p<.7?Math.sin(p*35)*.32:0);P([[-20,0],[-15,-35],[15,-35],[20,0]],'#e9b53e');E(0,3,23,7,'#c98b26');E(0,10,6,6,'#e0a83e');g.restore();break}case 'open':chest(850,555,p>.55);break}}
-function player(){let yy=GROUND,xx=x,o={face:1};let a=D[Math.min(idx,8)][3];if(mode==='walk'||mode==='exit'){o.walk=Math.sin(clock*22)*9;o.face=held<0?-1:1;yy-=Math.abs(Math.sin(clock*22))*3}if(mode==='act'){let p=anim;switch(a){case 'run':xx=440+520*p;o.walk=Math.sin(p*90)*12;break;case 'jump':xx=440+550*p;yy-=Math.sin(Math.PI*p)*180;o.wings=p*35;break;case 'climb':xx=p<.4?440+300*(p/.4):740+90*((p-.4)/.6);yy-=180*Math.max(0,(p-.4)/.6);o.walk=Math.sin(p*70)*10;break;case 'swim':xx=440+610*p;yy+=35*Math.sin(Math.PI*p);o.wings=p*45;break;case 'fly':xx=440+630*p;yy-=Math.sin(Math.PI*p)*275;o.wings=p*65;break;case 'pull':xx=440+35*Math.min(1,p*4)-70*Math.max(0,(p-.25)/.75);o.rot=-.13*Math.sin(p*25);o.walk=Math.sin(p*45)*7;break;case 'read':xx=440+270*Math.min(1,p*3);o.book=p>.3;o.look=3;break;case 'ring':xx=440+270*Math.min(1,p*3);o.wings=p*30;break;case 'open':xx=440+330*Math.min(1,p*3);o.happy=p>.5;break}}if(mode==='exit'&&a==='climb')yy-=180;if(mode==='exit'&&a==='swim')yy=GROUND;E(xx,GROUND+4,35,9,'#35524444');bird(xx,yy,o);if(mode==='act'&&a==='swim'){R(xx-40,yy-16,80,25,12,'#69c7dcbb');for(let j=0;j<5;j++)E(xx-50+j*20,yy-15-Math.abs(Math.sin(anim*35+j))*26,4,6,'#e6faff')}}
-const nodes=[[205,405],[620,480],[1015,300],[1160,170]], segments=[[[205,405],[390,475],[620,480]],[[620,480],[800,430],[1015,300]],[[1015,300],[1090,238],[1160,170]]];function along(points,t){let lens=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1])),d=t*lens.reduce((a,b)=>a+b,0);for(let i=0;i<lens.length;i++){if(d<=lens[i]||i===lens.length-1){let q=Math.min(1,d/lens[i]);return [points[i][0]+(points[i+1][0]-points[i][0])*q,points[i][1]+(points[i+1][1]-points[i][1])*q]}d-=lens[i]}}function mapScene(){g.fillStyle=grad(0,0,0,H,'#cce6ae','#87b97a');g.fillRect(0,0,W,H);for(let i=0;i<12;i++)E(i*132,70+(i%3)*52,140,96,'#6daa79');for(let i=0;i<70;i++){let xx=(i*173+35)%1280,yy=140+(i*97)%540;if(nodes.every(n=>Math.hypot(n[0]-xx,n[1]-yy)>155))tree(xx,yy,.32+(i%3)*.09)}E(620,375,218,142,'#559e81');E(620,370,200,125,'#6bc6d9');for(let j=0;j<6;j++)line([[470+j*50,365+j%2*38],[493+j*50,365+j%2*38]],'#d6f6ee',4);duck(660,365);let path=[[60,570],[205,405],[390,475],[620,480],[800,430],[1015,300],[1160,170]];line(path,'#77975e',55);line(path,'#e9ce8b',43);g.setLineDash([9,16]);line(path,'#b59a60',3);g.setLineDash([]);for(let k=0;k<3;k++){if(k<Math.floor(idx/3)){line(segments[k],'#69a261',12)}for(let j=0;j<3;j++){let [sx,sy]=along(segments[k],(j+1)/4);E(sx,sy,14,14,'#fff5d7');star(sx,sy,10,idx>k*3+j?'#e4a331':'#bba97a')}}for(let j=0;j<7;j++)flower(130+j*26,330+(j%2)*35,['#f79095','#ffe176','#fff7df'][j%3]);house(970,250,.72);house(1070,270,.52);chest(1160,160,finished);let stage=Math.min(3,Math.floor(idx/3));for(let j=0;j<4;j++){let [xx,yy]=nodes[j];E(xx,yy,37,37,'#fff8df');E(xx,yy,30,30,j<stage?'#448f68':j===stage?'#e4a83d':'#819783');T(j<stage?'✓':j===3?'★':String(j+1),xx,yy+10,30,'#fff');R(xx-75,yy+43,150,40,18,'#fff9e9');T(j===3?'खज़ाना':names[j],xx,yy+72,24,'#315447')}let a=nodes[Math.min(3,mapFrom)],b=nodes[Math.min(3,mapTo)],q=mode==='travel'?mapT:1;let [xx,yy]=mode==='travel'?along(segments[mapFrom],q):b;bird(xx-55,yy-10,{walk:Math.sin(clock*20)*8,wings:mode==='travel'?clock*15:0});R(35,105,400,52,18,'#fff9e9');T('तीन पड़ाव • नौ काम वाले शब्द',235,140,26,'#315447')}
-function refresh(){let zone=Math.min(2,Math.floor(idx/3));$('#place').textContent=mode==='map'||mode==='travel'?'क्रिया का खज़ाना':names[zone]+'  •  '+idx+'/9';$('#mini').innerHTML=Array.from({length:9},(_,i)=>`<i class="${i<idx?'on':i===idx?'now':''}"></i>`).join('');$('#controls').hidden=mode!=='walk';$('#instruction').hidden=!['walk','question','act'].includes(mode);$('#instruction').textContent=mode==='walk'?'आगे बढ़िए →':mode==='question'?'काम वाला शब्द चुनिए।':'शाबाश!';$('#choices').hidden=mode!=='question';$('#sentence').hidden=mode!=='question'||idx<3;$('#mapbar').hidden=mode!=='map';$('#travel').textContent=returnMode?'खेल में लौटें →':idx===9?'खज़ाना देखें →':names[zone]+' चलें →';$('#map').disabled=['travel','act','exit','map','pop','transition'].includes(mode);$('#pause').disabled=['map','travel','pop','transition'].includes(mode);}
-function begin(){mode='walk';x=130;held=0;attempt=0;refresh();if(idx===0)say('स्विफ्टी को खज़ाना ढूँढ़ना है। तीर दबाकर आगे बढ़िए।');else say('आगे बढ़िए।')}
-function question(){mode='question';held=0;attempt=0;let d=D[idx],opts=[0,1,2].sort(()=>Math.random()-.5);$('#choices').replaceChildren(...opts.map((n,i)=>{let b=document.createElement('button');b.className='balloon';b.style.backgroundColor=colors[i];b.style.animationDelay=(-i*.6)+'s';let s=document.createElement('span');s.textContent=d[n];b.append(s);b.dataset.correct=n===0;b.onclick=()=>choose(b,n);return b}));$('#sentence').textContent=d[4];refresh();say(idx<3?d[4]:d[4]+' काम वाला शब्द चुनिए।')}
-function choose(b,n){if(mode!=='question'||paused)return;if(n!==0){errors++;attempt++;sound(false);b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say(attempt===1?'यह नाम वाला शब्द है।': 'कौन सा शब्द काम बता रहा है?');if(attempt>=3)$('#choices [data-correct="true"]').classList.add('hint');post('noun_tapped',{round:Math.floor(idx/3)+1,word:D[idx][n]});return}sound(true);b.classList.add('pop');let r=b.getBoundingClientRect(),c=$('canvas').getBoundingClientRect();for(let j=0;j<38;j++)particles.push({x:(r.left+r.width/2-c.left)*W/c.width,y:(r.top+r.height/2-c.top)*H/c.height,vx:(Math.random()-.5)*280,vy:-Math.random()*220,life:1+Math.random()*.5});post('verb_popped',{round:Math.floor(idx/3)+1,word:D[idx][0]});mode='pop';anim=0;$('#choices').querySelectorAll('button').forEach(el=>el.disabled=true);$('#sentence').hidden=true;$('#instruction').textContent='शाबाश!';say(D[idx][5])}
-function next(){idx++;if(idx%3===0){post('round_complete',{round:idx/3});mapFrom=idx/3-1;mapTo=idx/3;mapT=0;mode='travel';refresh();say('शाबाश! एक पड़ाव पूरा हुआ।')}else {mode='transition';transition=0;refresh();}}
-function modal(title,text,button,fn){$('#modalTitle').textContent=title;$('#modalText').textContent=text;$('#modalBtn').textContent=button;modalAction=fn;$('#modal').hidden=false}$('#modalBtn').onclick=()=>{$('#modal').hidden=true;modalAction?.()};$('#travel').onclick=()=>{if(returnMode){mode=returnMode;returnMode='';refresh();return}if(idx===9){finished=true;modal('खज़ाना मिल गया!','9 / 9 काम वाले शब्द • ★ ★ ★','फिर खेलें',()=>location.reload());post('complete',{words:9,rounds:3,errors});say('शाबाश! आपने सभी नौ काम वाले शब्द पहचान लिए।');return}if(idx===0){post('started');say('तीन पड़ाव पार करके खज़ाना ढूँढ़िए। हर बार काम वाला शब्द चुनिए।');}begin()};$('#map').onclick=()=>{if(!['walk','question'].includes(mode))return;returnMode=mode;mode='map';mapFrom=mapTo=Math.floor(idx/3);held=0;refresh()};$('#audio').onclick=()=>{if(spoken)say(spoken)};$('#pause').onclick=()=>{paused=true;held=0;try{speechSynthesis.pause()}catch(e){}modal('थोड़ा आराम','तैयार हों तो आगे बढ़ें।','▶',()=>{paused=false;try{speechSynthesis.resume()}catch(e){}})};function control(id,dir){let b=$(id);b.onpointerdown=e=>{if(mode!=='walk')return;b.setPointerCapture(e.pointerId);held=dir};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held=0;b.onclick=()=>{if(mode==='walk'){x=Math.max(100,Math.min(440,x+dir*50));if(x>=440)question()}}}control('#left',-1);control('#right',1);addEventListener('keydown',e=>{if(mode==='walk'&&['ArrowRight','ArrowLeft','d','a'].includes(e.key)){e.preventDefault();held=['ArrowRight','d'].includes(e.key)?1:-1}});addEventListener('keyup',()=>held=0);addEventListener('blur',()=>held=0);
-function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused){clock+=dt;if(mode==='walk'){x=Math.max(100,Math.min(440,x+held*280*dt));if(x>=440)question()}if(mode==='pop'){anim+=dt;if(anim>=.35){mode='act';anim=0;refresh()}}if(mode==='act'){anim=Math.min(1,anim+dt/2.8);if(anim===1){mode='exit';phase=0;x=({run:960,jump:990,climb:830,swim:1050,fly:1070,pull:400,read:710,ring:710,open:770})[D[idx][3]];refresh()}}if(mode==='exit'){phase+=dt;if(!['pull','open'].includes(D[idx][3]))x+=dt*220;if(phase>.75)next()}if(mode==='transition'){transition+=dt;if(transition>=.65){begin()}}if(mode==='travel'){mapT=Math.min(1,mapT+dt/1.65);if(mapT===1){mode='map';if(idx===9)finished=true;refresh()}}}if(mode==='map'||mode==='travel')mapScene();else{landscape();if(mode!=='transition'){obstacle();player()}}for(let p of particles){if(!paused){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt}g.globalAlpha=Math.max(0,p.life);star(p.x,p.y,7)}g.globalAlpha=1;if(mode==='transition'){g.fillStyle='rgba(255,249,229,'+Math.min(.95,transition/.65)+')';g.fillRect(0,0,W,H);star(640,340,48);T('आगे बढ़ें!',640,430,35,'#345645')}particles=particles.filter(p=>p.life>0);requestAnimationFrame(loop)}refresh();post('ready');requestAnimationFrame(loop);
-</script><script>
-/* ---- SwiftPAL lesson bridge (added 2026-12-04 for HI03H05_L02_S02; gameplay untouched) ----
-   The game speaks through say(text). Inside the lesson, the lesson sends a vo_map {text: clip};
-   opened alone, the map is read from card.json. A line found in the map plays as RECORDED Hindi
-   audio; a line not in the map falls back to the browser's speech, exactly as before. */
-(function(){
-  let MAP=null, cur=null;
-  window.addEventListener('message', function(e){ const d=e.data;
-    if(d && d.type==='swiftpal-game-config' && d.config && d.config.vo_map) MAP=d.config.vo_map; });
-  if(parent===window) fetch('card.json').then(function(r){return r.json();}).then(function(c){
-    const s=c.slides.find(function(x){return x.type==='IFRAME_GAME';}); if(s && s.data.vo_map) MAP=s.data.vo_map; }).catch(function(){});
-  const browserSay = say;
-  let startedAt = 0, queued = null;
-  function playNow(text, src){
-    try{ speechSynthesis.cancel(); }catch(e){}
-    if(cur){ try{ cur.pause(); }catch(e){} }
-    cur = new Audio(src); startedAt = Date.now();
-    cur.onended = function(){ if(queued){ const q = queued; queued = null; playNow(q.text, q.src); } };
-    const p = cur.play(); if(p && p.catch) p.catch(function(){ browserSay(text); });
-  }
-  say = function(text){
-    spoken = text;
-    const src = MAP && MAP[text];
-    if(!src) return browserSay(text);
-    /* A line asked for within half a second of the previous one WAITS for it instead of cutting
-       it off: the game says its intro and then, straight away, the first step's line — so the
-       intro «तीन पड़ाव पार करके…» was never heard. Later lines (taps, results) still replace. */
-    if(cur && !cur.ended && Date.now() - startedAt < 500){ queued = { text: text, src: src }; return; }
-    queued = null;
-    playNow(text, src);
-  };
-  /* pause / resume also hold the recorded clip */
-  document.getElementById('pause').addEventListener('click', function(){ if(cur) try{ cur.pause(); }catch(e){} });
-  document.getElementById('modalBtn').addEventListener('click', function(){ if(cur && !cur.ended && cur.currentTime>0) try{ cur.play(); }catch(e){} });
+.item .body.has-icon{flex-direction:column;font-size:25px;padding:6px 10px;line-height:1.1}
+.item .body img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 3px #0009);margin-bottom:2px}
+.item .label{max-width:100%}
+.item.hinted .body,.answer-bubble.hinted{border-color:#ffe486;outline:2px solid #ffe486;box-shadow:0 0 20px #ffd873,inset 0 0 14px #fff3b7a0}
+.item.disabled .body,.answer-bubble:disabled{opacity:.45;cursor:default}
+.item.disabled .body{animation:none}
+.item.disabled .body::before,.item.disabled .bubble-trail{display:none}
+.item.heard .body{animation:heard .5s}
+@keyframes heard{50%{transform:scale(1.12)}}
+.item.gone{transition:opacity .35s,filter .35s;opacity:0;filter:blur(4px)}
+.claw .held .bubble-trail{display:none}
+.claw.grip .held .body{animation:squish .25s ease-out}
+@keyframes squish{40%{transform:scale(.86,1.08)}75%{transform:scale(1.04,.97)}}
+@media (prefers-reduced-motion:reduce){
+  .item .body,.item.heard .body,.item .body::before{animation:none}
+  .bubble-trail,.reef-bubble,.water-light{display:none}
+}
+
+/* sonar ping when a new wave arrives */
+.sonar{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #a8f6ff;z-index:9;
+  pointer-events:none;animation:sonar 1.1s ease-out forwards}
+@keyframes sonar{from{transform:scale(.3);opacity:.9}to{transform:scale(9);opacity:0}}
+
+/* jellyfish */
+.jelly{position:absolute;width:100px;height:120px;z-index:7;pointer-events:none}
+.jelly svg{width:100%;height:100%;animation:jellySwim 1.1s ease-in-out infinite alternate;transform-origin:50% 30%;
+  filter:drop-shadow(0 0 10px #ff9cf0a0)}
+@keyframes jellySwim{from{transform:translateY(-9px) scale(.96,1.04)}to{transform:translateY(9px) scale(1.08,.92)}}
+.jelly.zapped{animation:zap .7s forwards}
+@keyframes zap{to{opacity:.2;transform:translateY(-30px)}}
+
+/* effects */
+.ring2{position:absolute;z-index:9;width:var(--bubble-size);height:var(--bubble-size);border-radius:50%;border:4px solid #e1faff;pointer-events:none;animation:ringOut .45s forwards}
+@keyframes ringOut{to{transform:scale(1.6);opacity:0}}
+.burst-dot{position:absolute;width:13px;height:13px;border:2px solid #cbf8ff;border-radius:50%;z-index:12;
+  pointer-events:none;animation:scatter .46s ease-out forwards}
+@keyframes scatter{to{transform:translate(var(--dx),var(--dy)) scale(.45);opacity:0}}
+.twinkle{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:12;pointer-events:none;
+  background:radial-gradient(circle,#fff 0 18%,transparent 22%),conic-gradient(from 45deg,transparent 0 10%,#fff6b0 12% 13%,transparent 15% 35%,#fff6b0 37% 38%,transparent 40% 60%,#fff6b0 62% 63%,transparent 65% 85%,#fff6b0 87% 88%,transparent 90%);
+  animation:twinkle .7s ease-out forwards}
+@keyframes twinkle{0%{transform:translate(0,0) scale(.2) rotate(0)}40%{transform:translate(calc(var(--dx)*.6),calc(var(--dy)*.6)) scale(1.3) rotate(60deg)}100%{transform:translate(var(--dx),var(--dy)) scale(0) rotate(120deg)}}
+
+/* tablet steering buttons */
+#pad{position:absolute;right:24px;bottom:34px;z-index:40;display:flex;flex-direction:column;gap:18px;transition:opacity .3s}
+.padbtn{width:118px;height:118px;border:0;padding:0;background:none;cursor:pointer;touch-action:none;
+  filter:drop-shadow(0 6px 0 #04314acc) drop-shadow(0 10px 14px #0008);transition:transform .08s,filter .08s}
+.padbtn img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.padbtn.on{transform:translateY(5px) scale(.93);filter:drop-shadow(0 1px 0 #04314acc) brightness(1.15)}
+.padbtn:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:50%}
+#stage.paused #pad{opacity:.4;pointer-events:none}
+#coach{position:absolute;right:150px;bottom:182px;width:78px;z-index:41;pointer-events:none;display:none;
+  filter:drop-shadow(0 4px 6px #0008)}
+#coach.on{display:block;animation:coachTap 1.3s ease-in-out infinite}
+@keyframes coachTap{0%,100%{transform:translate(-16px,0) rotate(78deg)}45%{transform:translate(10px,0) rotate(78deg) scale(.92)}}
+#coach.dn{bottom:46px}
+
+/* between-level dive: an iris closes, the sea rushes past, the next place opens up */
+#dive{position:absolute;inset:0;z-index:70;pointer-events:none;display:none;overflow:hidden}
+#dive.on{display:block}
+#dive .iris{position:absolute;left:50%;top:50%;width:1960px;height:1960px;border-radius:50%;transform:translate(-50%,-50%);
+  box-shadow:0 0 0 1600px #021a2d,inset 0 0 120px 60px #021a2d}
+#dive .rush{position:absolute;border-radius:50%;border:2px solid #d7f8ff;background:radial-gradient(circle at 32% 30%,#ffffffd0 0 18%,#c9f4ff30 40%,#ffffff10 70%)}
+
+/* treasure question */
+.ov{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(3,30,55,.6)}
+.card{width:920px;background:linear-gradient(#fff9e9,#f9edd1);border:3px solid #f2ca79;border-radius:38px;padding:22px 40px;text-align:center;box-shadow:0 14px 44px #001c39a0,inset 0 0 0 3px #fff9e5;animation:cardIn .45s}
+@keyframes cardIn{0%{transform:scale(.4)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+.card h2{margin:0;font-size:58px;color:var(--kriya);line-height:1.3}
+.treasure-card{background:#073555f0;color:#fff;border-color:#eac26c;box-shadow:0 14px 44px #001c3990}
+.treasure-card h2{color:#ffe292;font-size:48px}
+.treasure-card .prompt{font-size:44px;font-weight:800;margin:12px 0}
+.treasure-card .blank{display:inline-block;min-width:130px;border-bottom:4px dashed #ffe292}
+.treasure-card .answers{display:flex;justify-content:center;gap:44px;margin:12px 0}
+.answer-bubble{width:148px;height:148px;font:inherit;font-size:31px;font-weight:800;cursor:pointer}
+.answer-bubble:focus-visible{outline:4px solid #ffe581;outline-offset:5px}
+.treasure-art{display:flex;justify-content:center;align-items:center;gap:28px;height:184px;margin:8px 0}
+.treasure-art img{max-width:245px;height:100%;object-fit:contain}
+.treasure-art img.scene{max-width:330px;border-radius:18px;border:3px solid #eac26c;height:170px}
+.treasure-sub{position:relative;width:227px;height:184px;flex:0 0 auto}
+#stage.treasure-mode #sub,#stage.treasure-mode #pad,#stage.finale #sub,#stage.finale #pad{visibility:hidden}
+
+/* finale: the chest opens in the sea, no text box */
+#finale{position:absolute;inset:0;z-index:55;pointer-events:none;background:radial-gradient(circle at 50% 55%,#0a5d8000,#021a2dc0 75%);animation:fadeIn .6s}
+@keyframes fadeIn{from{opacity:0}}
+#finale .rays{position:absolute;left:50%;top:56%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
+  background:repeating-conic-gradient(#ffe9a033 0 8deg,transparent 8deg 20deg);mask-image:radial-gradient(circle,#000 20%,transparent 68%);
+  animation:raysSpin 14s linear infinite,raysIn .8s ease-out}
+@keyframes raysSpin{to{rotate:360deg}}
+@keyframes raysIn{from{transform:scale(.2);opacity:0}}
+#finale .chest{position:absolute;left:50%;top:56%;width:330px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 30px #ffbf4a);
+  animation:chestPop .8s cubic-bezier(.3,1.6,.5,1) .2s both}
+@keyframes chestPop{from{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}}
+#finale .wave{position:absolute;left:90px;top:300px;width:300px;animation:waveIn 1s cubic-bezier(.3,1.3,.5,1) .5s both,float 2.2s ease-in-out 1.5s infinite alternate}
+@keyframes waveIn{from{transform:translateX(-500px) rotate(-12deg)}}
+#again{position:absolute;right:50px;bottom:40px;width:130px;height:130px;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;
+  animation:cardIn .5s;display:none}
+#again img{width:100%;height:100%}
+#rotate{display:none;position:fixed;inset:0;background:#2a9fd6;color:#fff;z-index:99;align-items:center;justify-content:center;flex-direction:column;font-size:30px;font-weight:700}
+#rotate div{font-size:90px}
+@media (orientation:portrait){#rotate{display:flex}}
+.confetti{position:absolute;width:16px;height:24px;top:-30px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(820px) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="rotate"><div>🔄</div>कृपया टैबलेट को घुमाइए</div>
+<div id="stage" class="paused" data-design="1333x750">
+  <div id="ocean" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="decor" aria-hidden="true"></div>
+  <div id="current" aria-hidden="true"></div>
+  <div id="hud">
+    <div id="trip" role="progressbar" aria-label="खज़ाने तक की प्रगति" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <img class="shell" src="assets/kriya_mela/underwater-3d/pearl-shell.png" alt="">
+      <img class="chest" src="assets/kriya_mela/underwater-3d/chest.png" alt="">
+    </div>
+  </div>
+  <div id="banner" role="status"></div>
+
+  <div id="hazards"></div>
+  <div id="world"></div>
+  <div id="sub"></div>
+  <div id="pad">
+    <button class="padbtn" id="upBtn" aria-label="ऊपर"><img src="assets/kriya_mela/underwater-3d/arrow-up.png" alt=""></button>
+    <button class="padbtn" id="downBtn" aria-label="नीचे"><img src="assets/kriya_mela/underwater-3d/arrow-down.png" alt=""></button>
+  </div>
+  <img id="coach" src="assets/UI/nudge_hand_new.svg" alt="">
+  <div id="dive" aria-hidden="true"><div class="iris"></div></div>
+</div>
+
+<script>
+/* ===== 16:9 stage fit ===== */
+let K=1;
+function fitStage(){const s=document.getElementById('stage');
+  const vw=(window.visualViewport||{}).width||innerWidth, vh=(window.visualViewport||{}).height||innerHeight;
+  K=Math.min(vw/1333,vh/750);
+  s.style.transform=`translate(${(vw-1333*K)/2}px,${(vh-750*K)/2}px) scale(${K})`;
+  document.documentElement.style.setProperty('--k',K)}
+['load','resize','orientationchange'].forEach(e=>addEventListener(e,fitStage));
+window.visualViewport&&visualViewport.addEventListener('resize',fitStage);fitStage();
+
+/* ===== SwiftPAL lesson bridge: the lesson (HI03H05_L02_S02.html, IFRAME_GAME) waits for "complete" ===== */
+const EMBED=parent!==window;
+function post(event,data={}){if(EMBED)try{parent.postMessage({type:'swiftpal-game',event,...data},'*')}catch(e){}}
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),world=$('#world'),hazards=$('#hazards'),subEl=$('#sub'),ocean=$('#ocean'),current=$('#current'),decor=$('#decor');
+const oceanLoopWidth=stage.offsetWidth*2;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const easeOut=t=>1-Math.pow(1-t,3),easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function tween(ms,fn,ease=t=>t){return new Promise(r=>{const t0=performance.now();
+  (function f(now){const t=Math.min(1,(now-t0)/ms);fn(ease(t));t<1?requestAnimationFrame(f):r()})(t0)})}
+const ART='assets/kriya_mela/underwater-3d/';
+const PIC='assets/kriya_mela/img/';
+const UI='assets/UI/';
+const artIcon=(name, cls='')=>`<img class="art-icon ${cls}" src="${ART}${name}.png" alt="">`;
+
+/* ===== submarine art =====
+   Interim: the 3D sub (periscope clipped out of the body image).
+   When the 2D set from codex.md is in assets/kriya_mela/sub2d/, it is used automatically. */
+const SUB2D='assets/kriya_mela/sub2d/';
+let SHIP={normal:ART+'submarine-body.png',hint:ART+'submarine-worried-body.png'};
+let PERI=null,PROP=ART+'propeller-sheet.png',WAVE_ART=ART+'submarine-wave.png';
+const CLAW_SVG=`<svg viewBox="-14 -96 120 192" aria-hidden="true">
+  <g stroke="#7a4f08" stroke-width="3" stroke-linejoin="round">
+    <g class="jaw up"><path d="M2 -6 C0 -52 36 -92 88 -88 L98 -72 C56 -76 24 -48 22 -4 Z" fill="#f6b52e"/><path d="M11 -22 C16 -52 42 -78 78 -80" fill="none" stroke="#ffe7a3" stroke-width="5" stroke-linecap="round"/><path d="M88 -88 L104 -64 L92 -72 Z" fill="#f47b2a"/></g>
+    <g class="jaw dn"><path d="M2 6 C0 52 36 92 88 88 L98 72 C56 76 24 48 22 4 Z" fill="#e79a1c"/><path d="M88 88 L104 64 L92 72 Z" fill="#f47b2a"/></g>
+    <circle cx="8" cy="0" r="17" fill="#f2a51f"/><circle cx="8" cy="0" r="7" fill="#2bb5bd"/>
+  </g>
+</svg>`;
+const subSprite=()=>`<div class="tilt"><div class="inner"><div class="shake"><div class="sub-sprite">
+  <span class="wash"></span>
+  <div class="prop"><img src="${PROP}" alt=""></div>
+  <img class="ship" src="${SHIP.normal}" alt="सुफ्टी की पनडुब्बी">
+  <div class="peri"><img src="${PERI||SHIP.normal}" alt=""></div>
+  <div class="claw"><div class="rig"><div class="arm"></div><div class="base"></div><div class="head">${CLAW_SVG}<div class="held"></div></div></div></div>
+</div></div></div></div>`;
+let tiltEl,shakeEl,periEl,clawEl;
+function mountSub(){
+  subEl.innerHTML=subSprite();
+  tiltEl=subEl.querySelector('.tilt');shakeEl=subEl.querySelector('.shake');
+  periEl=subEl.querySelector('.peri');clawEl=subEl.querySelector('.claw');
+}
+mountSub();
+(async function probe2D(){
+  const has=name=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=SUB2D+name});
+  if(!await has('sub_body.png'))return;
+  const rest=await Promise.all(['sub_body_worried.png','sub_periscope.png','sub_wave.png'].map(has));
+  if(rest.includes(false)){console.warn('sub2d set is incomplete, keeping the current submarine');return}
+  if(await has('sub_propeller_sheet.png'))PROP=SUB2D+'sub_propeller_sheet.png';
+  while(clawBusy)await wait(100);
+  SHIP={normal:SUB2D+'sub_body.png',hint:SUB2D+'sub_body_worried.png'};
+  PERI=SUB2D+'sub_periscope.png';WAVE_ART=SUB2D+'sub_wave.png';
+  stage.classList.add('art2d');mountSub();
 })();
-</script></body></html>
+function propSpeed(rate){
+  const a=subEl.querySelector('.prop img')?.getAnimations?.()[0];
+  if(a)a.playbackRate=rate;
+}
+
+/* ===== sound ===== */
+let muted=false;
+const SFX={};['correct','wrong','celebrate','next','tap','burst','whoosh','level_done','play','word_fly'].forEach(n=>{SFX[n]=new Audio(`assets/kriya_mela/sfx/sfx_${n}.ogg`)});
+function sfx(n,v=.7){if(muted)return;try{const a=SFX[n].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(e){}}
+const bgm=new Audio('assets/kriya_mela/sfx/bgm_map.ogg');bgm.loop=true;bgm.volume=.2;
+
+/* Synthesised effects (no files): sonar, claw servo/clamp, glitch, gulp, boost, sparkle. */
+let AC=null;
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(AC.state==='suspended')AC.resume().catch(()=>{});
+  return AC;
+}
+function tone({type='sine',f0=440,f1=f0,dur=.2,vol=.15,delay=0,attack=.006}){
+  const c=ac();if(!c||muted)return;
+  const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);
+}
+let noiseBuf=null;
+function noise({dur=.3,vol=.15,f0=800,f1=f0,q=1,kind='bandpass',delay=0,attack=.01}){
+  const c=ac();if(!c||muted)return;
+  if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=c.currentTime+delay,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=noiseBuf;f.type=kind;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f).connect(g).connect(c.destination);s.start(t);s.stop(t+dur+.05);
+}
+const SYN={
+  ping(){tone({f0:1250,f1:1180,dur:.55,vol:.09});tone({f0:1250,f1:1180,dur:.45,vol:.035,delay:.24})},
+  servo(){tone({type:'sawtooth',f0:170,f1:430,dur:.26,vol:.035});tone({type:'square',f0:85,f1:210,dur:.26,vol:.02})},
+  clamp(){noise({dur:.07,vol:.3,f0:2600,q:3});tone({type:'square',f0:160,f1:70,dur:.09,vol:.07})},
+  retract(){tone({type:'sawtooth',f0:430,f1:150,dur:.36,vol:.03});tone({type:'square',f0:210,f1:80,dur:.36,vol:.015})},
+  gulp(){tone({f0:260,f1:820,dur:.13,vol:.16});tone({f0:700,f1:1500,dur:.1,vol:.1,delay:.1})},
+  sparkle(){[1568,2093,2637,3136].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.22,vol:.05,delay:i*.06}))},
+  glitch(){for(let i=0;i<9;i++)tone({type:'square',f0:180+Math.random()*900,f1:120+Math.random()*700,dur:.05,vol:.035,delay:i*.07});
+    noise({dur:.55,vol:.05,f0:3000,f1:900,kind:'highpass'})},
+  boing(){tone({type:'triangle',f0:520,f1:170,dur:.28,vol:.12})},
+  boost(){noise({dur:1.2,vol:.22,f0:250,f1:2400,q:.8});tone({type:'sawtooth',f0:90,f1:320,dur:1,vol:.025})},
+  open(){noise({dur:1,vol:.16,f0:2400,f1:300,q:.8});[523,659,784,1047].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.5,vol:.06,delay:.5+i*.09}))},
+  click(){tone({type:'square',f0:900,f1:600,dur:.04,vol:.04})},
+};
+
+let hiVoice=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();
+  hiVoice=v.find(x=>/^hi[-_]IN/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^hi/i.test(x.lang))||null}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}
+/* While Swiftee speaks, the head in the instruction panel bobs and opens its beak. */
+let talkTimer=null;
+function talking(on){
+  const sw=$('#banner .sw');clearInterval(talkTimer);
+  if(!sw)return;
+  sw.classList.toggle('talk',on);
+  if(on){let open=false;talkTimer=setInterval(()=>{open=!open;sw.src=UI+(open?'sw_head_talking.webp':'sw_head_neutral.webp')},170)}
+  else sw.src=UI+'sw_head_neutral.webp';
+}
+/* queue:true lets an announcement wait for the praise that is still being spoken. */
+function speak(text,{queue=false}={}){
+  if(muted||!text||!('speechSynthesis' in window))return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='hi-IN';
+  if(hiVoice)u.voice=hiVoice;
+  u.rate=.88;u.pitch=1.1;
+  u.onstart=()=>talking(true);u.onend=u.onerror=()=>{if(!speechSynthesis.speaking)talking(false)};
+  if(!queue)speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+let started=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){bgm.pause();window.speechSynthesis?.cancel()}
+  else if(started&&!muted)bgm.play().catch(()=>{});
+});
+/* No cover page: music starts straight away when the browser allows it, otherwise on the first touch. */
+function unlockAudio(){
+  ac();
+  if(started&&!muted&&bgm.paused)bgm.play().catch(()=>{});
+  Object.values(SFX).forEach(a=>{a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})});
+  removeEventListener('pointerdown',unlockAudio,true);
+}
+addEventListener('pointerdown',unlockAudio,true);
+
+function confetti(n=70){const c=['#ff5fa2','#3a86ff','#ffcf33','#2fb35a','#ff7a1a','#ffffff'];
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*1333+'px';d.style.background=c[i%6];
+    d.style.borderRadius=i%2?'50%':'3px';d.style.animationDuration=1.8+Math.random()*1.8+'s';d.style.animationDelay=Math.random()*.5+'s';stage.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+function toStage(rect){const s=stage.getBoundingClientRect();return{x:(rect.left+rect.width/2-s.left)/K,y:(rect.top+rect.height/2-s.top)/K}}
+
+/* ===== content ===== */
+const VERBS=[['तैरना','swim'],['दौड़ना','run'],['लिखना','write'],['नाचना','dance'],['पढ़ना','read'],['हँसना','laugh'],['पीना','drink'],['बोलना','speak'],['चलना','walk']];
+const VERB_FORMS=[['पढ़ता है','read'],['लिखती है','write'],['दौड़ता है','run'],['नाचती है','dance'],['पीता है','drink'],['हँसती है','laugh'],['बोलता है','speak'],['तैरती है','swim'],['चलता है','walk']];
+const NOUNS=[['किताब','book'],['गेंद','ball'],['आम','mango'],['बंदर','monkey'],['गाय','cow'],['घोड़ा','horse'],['मेंढक','frog'],['पेड़','tree'],['मछली','fish'],['चिड़िया','bird']];
+const ICON=Object.fromEntries([...VERBS,...VERB_FORMS,...NOUNS]);
+const NOUN_SET=new Set(NOUNS.map(n=>n[0]));
+
+/* Fresh distractors every question, never repeating the previous pair, so children cannot win by avoiding two words. */
+function nounPicker(){let last=[];return n=>{const pick=shuffle(NOUNS.map(x=>x[0]).filter(w=>!last.includes(w))).slice(0,n);last=pick;return pick}}
+
+function buildLevels(){
+  const nouns=nounPicker();
+  return [
+    {name:'मूँगे की चट्टान',area:'reef',speed:118,icons:true,
+      intro:'क्रिया का बुलबुला पकड़ो! जो शब्द काम बताए, वही क्रिया है।',
+      questions:shuffle(VERBS).slice(0,5).map(([answer])=>({answer,wrong:nouns(2)}))},
+    {name:'डूबा हुआ जहाज़',area:'wreck',speed:122,icons:true,
+      intro:'लड़का पढ़ता है, लड़की पढ़ती है। ध्यान से सही क्रिया पकड़ो!',
+      questions:[
+        ...shuffle(VERB_FORMS).slice(0,3).map(([answer])=>({answer,wrong:nouns(2)})),
+        {before:'लड़की गाना',pic:'pic_ladki_gaana',answer:'गाती है',wrong:['गाता है',nouns(1)[0]],
+          why:{'गाता है':'लड़की के लिए "गाती है" बोलते हैं।'}},
+        {before:'कुत्ता गेंद से',pic:'pic_kutta_gend',answer:'खेलता है',wrong:['खेलती है',nouns(1)[0]],
+          why:{'खेलती है':'कुत्ते के लिए "खेलता है" बोलते हैं।'}},
+      ]},
+    {name:'मोतियों की गुफा',area:'cave',speed:112,
+      intro:'तस्वीर देखो। वाक्य पूरा करने वाली क्रिया पकड़ो।',
+      questions:[
+        {before:'चिड़िया आसमान में',pic:'pic_chidiya_udna',answer:'उड़ती है',wrong:['तैरती है','पढ़ती है']},
+        {before:'सीता किताब',pic:'pic_ladki_kitab',answer:'पढ़ती है',wrong:['उड़ती है','नाचती है']},
+        {before:'बच्चे मैदान में',pic:'pic_bachche_maidan',answer:'खेलते हैं',wrong:['सोते हैं','उड़ते हैं']},
+        {before:'मछली पानी में',icon:'fish',answer:'तैरती है',wrong:['उड़ती है','पढ़ती है']},
+      ]},
+    {name:'गहरा समुद्र',area:'deep',speed:108,
+      intro:'पहले पकड़ो "कौन?", फिर पकड़ो "क्या करता है?"। आख़िरी सही उत्तर से खज़ाना खुलेगा!',
+      questions:[
+        {after:'घास चरती है',pic:'pic_gaay_ghaas',tag:'कौन?',role:'karta',answer:'गाय',wrong:['बिल्ली','चिड़िया']},
+        {before:'गाय घास',pic:'pic_gaay_ghaas',tag:'क्या करती है?',answer:'चरती है',wrong:['सोती है','उड़ती है']},
+        {after:'टोकरी में सोती है',pic:'pic_billi_tokri',tag:'कौन?',role:'karta',answer:'बिल्ली',wrong:['गाय','बकरी']},
+        {before:'बिल्ली टोकरी में',pic:'pic_billi_tokri',tag:'क्या करती है?',answer:'सोती है',wrong:['तैरती है','गाती है']},
+        {before:'बकरी पत्ते',pic:'pic_bakri_patte',answer:'खाती है',wrong:['उड़ती है','पढ़ती है'],treasure:true},
+      ]},
+  ];
+}
+let LEVELS=buildLevels();
+const isSentence=q=>q&&('before' in q||'after' in q);
+const sentenceOf=(q,word)=>[q.before,word,q.after].filter(Boolean).join(' ')+'।';
+function whyWrong(q,word){
+  if(q.why?.[word])return q.why[word];
+  if(q.role==='karta')return 'तस्वीर को ध्यान से देखो — इसमें कौन है?';
+  if(NOUN_SET.has(word))return `"${word}" एक नाम है, काम नहीं। क्रिया काम बताती है।`;
+  return `"${sentenceOf(q,word)}" — क्या यह ठीक है? तस्वीर देखो।`;
+}
+function praiseFor(q){return isSentence(q)?sentenceOf(q,q.answer):`${q.answer}। यह क्रिया है!`}
+
+/* ===== state ===== */
+const LANES=[330,470,610];
+const BUBBLE_SIZE=136;
+stage.style.setProperty('--bubble-size',BUBBLE_SIZE+'px');
+const BUBBLE_FORMATIONS=[
+  [0,232,116],
+  [122,0,248],
+  [0,112,239],
+  [116,240,0],
+];
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const SURFACE_Y=136;
+const DEEPEST_Y=LANES[LANES.length-1];
+const DEPTHS=[SURFACE_Y,...LANES];
+const START_Y=LANES[1];
+const SUB_START_X=30;
+const HIT_MIN=250,HIT_MAX=450; // Bubble center relative to the left edge of the submarine: just in front of the nose, in claw reach.
+const DWELL=.14;               // Seconds the sub must stay in a lane, so racing past a lane does not catch its bubble.
+const CLAW_ANCHOR={x:264,y:93}; // claw shoulder relative to (subX, subY)
+let targetY=START_Y,subY=START_Y,running=false,level=0,completed=0,pearls=0,lastT=0;
+let items=[],jellies=[],questionOptions=[],incorrectAttempts=0,nextWaveIn=0,announcePrompt=false,streak=0;
+let travelX=0,subX=SUB_START_X,cameraX=0,tilt=0,wakeAcc=0,clawBusy=false;
+let dragPointer=null,lastDragY=0,tapStart=null,padDir=0,padT=0,padFrom=0;
+const learned=new Set();
+
+function setHUD(){
+  const p=completed/LEVELS[level].questions.length;
+  const percent=Math.round(p*100);
+  $('#fill').style.width=percent+'%';
+  $('#trip').setAttribute('aria-valuenow',percent);
+}
+
+/* ===== input: drag anywhere, ▲▼ buttons, arrow keys ===== */
+stage.addEventListener('pointerdown',e=>{
+  if(!running||dragPointer!==null||e.button!==0||e.target.closest('button'))return;
+  dragPointer=e.pointerId;
+  lastDragY=e.clientY;
+  tapStart={x:e.clientX,y:e.clientY,t:performance.now()};
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!running||e.pointerId!==dragPointer)return;
+  const deltaY=(e.clientY-lastDragY)/K;
+  lastDragY=e.clientY;
+  if(Math.abs(deltaY)>0)coach(false);
+  targetY=clamp(targetY+deltaY,SURFACE_Y,DEEPEST_Y);
+});
+function endDrag(e){
+  if(e.pointerId!==dragPointer)return;
+  dragPointer=null;
+  // A short tap on a bubble reads its word aloud.
+  if(e.type==='pointerup'&&tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)<12&&performance.now()-tapStart.t<350){
+    const s=stage.getBoundingClientRect(),x=(e.clientX-s.left)/K,y=(e.clientY-s.top)/K;
+    const hit=items.find(o=>Math.hypot(o.x-x,o.y-y)<BUBBLE_SIZE/2+8);
+    if(hit){speak(hit.word);hit.el.classList.remove('heard');void hit.el.offsetWidth;hit.el.classList.add('heard')}
+  }
+  tapStart=null;
+}
+stage.addEventListener('pointerup',endDrag);
+stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('lostpointercapture',endDrag);
+const stepDepth=(from,dir)=>dir<0?[...DEPTHS].reverse().find(y=>y<from-1)??SURFACE_Y:DEPTHS.find(y=>y>from+1)??DEEPEST_Y;
+addEventListener('keydown',e=>{
+  if(!running||dragPointer!==null)return;
+  if(e.key==='ArrowUp')targetY=stepDepth(targetY,-1);
+  else if(e.key==='ArrowDown')targetY=stepDepth(targetY,1);
+  else return;
+  coach(false);
+  e.preventDefault();
+});
+/* A tap moves one lane; holding the button keeps the sub moving. */
+const HOLD_MS=220,HOLD_SPEED=420;
+[['#upBtn',-1],['#downBtn',1]].forEach(([sel,dir])=>{
+  const b=$(sel);
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(!running)return;
+    try{b.setPointerCapture(e.pointerId)}catch(_){}
+    padDir=dir;padT=performance.now();padFrom=targetY;
+    b.classList.add('on');SYN.click();coach(false);
+  });
+  const up=()=>{
+    if(!padDir||padDir!==dir){b.classList.remove('on');return}
+    if(performance.now()-padT<HOLD_MS&&running)targetY=stepDepth(padFrom,dir);
+    padDir=0;b.classList.remove('on');
+  };
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('click',e=>{if(e.detail===0&&running){targetY=stepDepth(targetY,dir);coach(false)}}); // keyboard Enter/Space
+});
+let coachTimer;
+function coach(on){
+  const c=$('#coach');clearTimeout(coachTimer);
+  if(!on){c.classList.remove('on','dn');return}
+  c.classList.add('on');
+  // point at ▲ then ▼, then hide by itself
+  coachTimer=setTimeout(()=>{c.classList.add('dn');coachTimer=setTimeout(()=>coach(false),2600)},2600);
+}
+
+/* ===== instruction panel ===== */
+const SW_HEAD=`<img class="sw" src="${UI}sw_head_neutral.webp" alt="">`;
+let bannerKey='';
+function setBanner(html,key=html){
+  const b=$('#banner');
+  if(key===bannerKey){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');return}
+  bannerKey=key;b.innerHTML=html;
+  b.classList.remove('show','nudge');void b.offsetWidth;if(html)b.classList.add('show');
+}
+function clearBanner(){bannerKey='';$('#banner').innerHTML=''}
+const CATCH_PANEL=`${SW_HEAD}<span>क्रिया का <span class="hl">बुलबुला</span> पकड़ो!</span><span class="mb" aria-hidden="true"></span>`;
+function bannerFor(q){
+  const art=q.pic?`<img class="scene" src="${PIC}${q.pic}.webp" alt="">`:q.icon?`<span class="emo">${artIcon(q.icon)}</span>`:'';
+  const tag=q.tag?`<span class="tag">${q.tag}</span>`:'';
+  return `${SW_HEAD}${art}${tag}<span>${[q.before,'<span class="blank">?</span>',q.after].filter(Boolean).join(' ')}।</span>`;
+}
+
+/* ===== waves ===== */
+function currentQuestion(){return LEVELS[level].questions[completed]}
+function supportFor(question,option,attempts){
+  const sentence=isSentence(question);
+  return {
+    hidden:!sentence&&!option.correct&&attempts>=2,
+    disabled:sentence&&!option.correct&&attempts>=2,
+    highlighted:sentence&&option.correct&&attempts>=1,
+  };
+}
+function sonar(){
+  const s=document.createElement('div');s.className='sonar';
+  s.style.left=(subX+CLAW_ANCHOR.x+20)+'px';s.style.top=(subY-10)+'px';
+  stage.appendChild(s);setTimeout(()=>s.remove(),1150);
+  SYN.ping();
+}
+function spawnWave(){
+  const question=currentQuestion();
+  if(announcePrompt){
+    setBanner(bannerFor(question));
+    speak(`${[question.before,'खाली जगह',question.after].filter(Boolean).join(' ')}। ${question.tag?question.tag:'सही क्रिया चुनो।'}`,{queue:true});
+    announcePrompt=false;
+  }
+  sonar();
+  const formation=BUBBLE_FORMATIONS[(completed+level)%BUBBLE_FORMATIONS.length];
+  const leadX=Math.min(1180,subX+(incorrectAttempts?765:1000));
+  for(const option of questionOptions){
+    const support=supportFor(question,option,incorrectAttempts);
+    if(support.hidden)continue;
+    const stagger=!isSentence(question)&&incorrectAttempts>=2?0:formation[option.lane];
+    const entersFromAbove=incorrectAttempts===0&&option.lane===0&&stagger===0;
+    const el=document.createElement('div');
+    el.className='item';
+    el.classList.toggle('hinted',support.highlighted);
+    el.classList.toggle('disabled',support.disabled);
+    if(support.disabled)el.setAttribute('aria-disabled','true');
+    el.style.setProperty('--bubble-delay',stagger*.002+'s');
+    const icon=option.icon?`<img src="${ART}${option.icon}.png" alt="">`:'';
+    el.innerHTML=`<div class="body${icon?' has-icon':''}">${icon}<span class="label">${option.word}</span></div><span class="bubble-trail" aria-hidden="true"></span>`;
+    const item={...option,el,worldX:cameraX+leadX+stagger,launchedAt:travelX,entersFromAbove,
+      disabled:support.disabled,dwell:0};
+    placeBubble(item);
+    world.appendChild(el);
+    items.push(item);
+  }
+}
+function placeBubble(option){
+  option.x=option.worldX-cameraX;
+  option.y=LANES[option.lane];
+  if(!reducedMotion.matches){
+    const flown=travelX-option.launchedAt;
+    const phase=option.lane*1.8;
+    const rise=27-54*clamp(flown/1060,0,1);
+    const swell=Math.sin(flown/91)*31;
+    const flutter=Math.sin(flown/61+phase)*8;
+    option.y+=clamp(rise+swell+flutter,-51,38);
+    option.x+=14*(Math.sin(flown/105+phase)-Math.sin(phase));
+    if(option.entersFromAbove){
+      const entry=clamp(flown/345,0,1);
+      const blend=entry*entry*(3-2*entry);
+      const aboveScreen=-BUBBLE_SIZE/2-12;
+      option.y=aboveScreen+(option.y-aboveScreen)*blend;
+      option.x+=32*Math.sin(Math.PI*entry);
+    }
+  }
+  option.el.style.transform=`translate3d(${option.x-BUBBLE_SIZE/2}px,${option.y-BUBBLE_SIZE/2}px,0)`;
+}
+
+/* ===== jellyfish (gentle obstacle from level 2 on) ===== */
+const JELLY_SVG=`<svg viewBox="0 0 100 120" aria-hidden="true"><defs><radialGradient id="jg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff0fd"/><stop offset=".55" stop-color="#f7a6ea"/><stop offset="1" stop-color="#b95ddb"/></radialGradient></defs>
+<g stroke="#f0a0e4" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"><path d="M24 56q-7 13 0 26t0 26"/><path d="M40 58q6 12 0 24t0 22"/><path d="M60 58q-6 12 0 24t0 22"/><path d="M76 56q7 13 0 26t0 26"/></g>
+<path d="M8 56Q8 8 50 8t42 48q-10 8-21 0-10 8-21 0-10 8-21 0-11 8-21 0z" fill="url(#jg)" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+<ellipse cx="34" cy="24" rx="10" ry="6" fill="#fff" opacity=".55"/>
+<circle cx="38" cy="38" r="4.5" fill="#4b2152"/><circle cx="62" cy="38" r="4.5" fill="#4b2152"/>
+<path d="M43 47q7 6 14 0" stroke="#4b2152" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+function spawnJelly(){
+  const lane=Math.random()*LANES.length|0,x=1333+70;
+  const el=document.createElement('div');el.className='jelly';el.innerHTML=JELLY_SVG;
+  el.style.top=(LANES[lane]-60)+'px';el.style.left=(x-50)+'px';
+  hazards.appendChild(el);
+  jellies.push({lane,el,x,worldX:cameraX+x,hit:false});
+}
+function clearJellies(){jellies.forEach(j=>j.el.remove());jellies=[]}
+
+/* ===== effects ===== */
+function burstAt(x,y,dots=7){
+  const ring=document.createElement('div');
+  ring.className='ring2';
+  ring.style.left=(x-BUBBLE_SIZE/2)+'px';
+  ring.style.top=(y-BUBBLE_SIZE/2)+'px';
+  stage.appendChild(ring);
+  setTimeout(()=>ring.remove(),460);
+  for(let i=0;i<dots;i++){
+    const angle=i*2*Math.PI/dots;
+    const dot=document.createElement('span');
+    dot.className='burst-dot';
+    dot.style.left=(x+Math.cos(angle)*52)+'px';
+    dot.style.top=(y+Math.sin(angle)*52)+'px';
+    dot.style.setProperty('--dx',Math.cos(angle)*40+'px');
+    dot.style.setProperty('--dy',Math.sin(angle)*40+'px');
+    stage.appendChild(dot);
+    setTimeout(()=>dot.remove(),460);
+  }
+}
+function twinkles(x,y,n=8,spread=90){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,r=spread*(.5+Math.random()*.5);
+    const t=document.createElement('span');t.className='twinkle';
+    t.style.left=x+'px';t.style.top=y+'px';
+    t.style.setProperty('--dx',Math.cos(a)*r+'px');t.style.setProperty('--dy',Math.sin(a)*r+'px');
+    t.style.animationDelay=Math.random()*.12+'s';
+    stage.appendChild(t);setTimeout(()=>t.remove(),900);
+  }
+}
+/* Pearl flies from the submarine into the progress bar; the bar fills when it lands. */
+function flyPearl(x,y,gold=false){
+  const total=LEVELS[level].questions.length;
+  const track=$('#trip .track').getBoundingClientRect();
+  const s=stage.getBoundingClientRect();
+  const tx=(track.left-s.left)/K+Math.min(1,completed/total)*(track.width/K);
+  const ty=(track.top+track.height/2-s.top)/K;
+  const p=document.createElement('span');
+  p.className='pearl fly'+(gold?' gold':'');
+  p.style.left=(x-15)+'px';p.style.top=(y-15)+'px';
+  stage.appendChild(p);
+  const dx=tx-x,dy=ty-y;
+  const anim=p.animate([
+    {transform:'translate(0,0) scale(1.5)'},
+    {transform:`translate(${dx*.45}px,${dy*.45-110}px) scale(1.2)`,offset:.5},
+    {transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:.9}],{duration:720,easing:'ease-in'});
+  anim.onfinish=()=>{p.remove();setHUD();const t=$('#trip');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');SYN.sparkle()};
+}
+function wiggle(element,cls='hit'){
+  if(!element)return;
+  element.classList.remove('hit','happy','gulp');
+  void element.offsetWidth;
+  element.classList.add(cls);
+  element.addEventListener('animationend',()=>element.classList.remove(cls),{once:true});
+}
+/* Wrong: the sub wobbles and its periscope spins round like a glitch, with sparks. */
+function glitch(root=subEl){
+  const shake=root.querySelector('.shake'),peri=root.querySelector('.peri');
+  wiggle(shake,'hit');
+  if(peri){
+    peri.classList.remove('glitch');void peri.offsetWidth;peri.classList.add('glitch');
+    peri.addEventListener('animationend',e=>{if(e.target===peri)peri.classList.remove('glitch')});
+    for(let i=0;i<6;i++){
+      const s=document.createElement('span');s.className='spark';
+      s.style.left='70%';s.style.top=(4+Math.random()*10)+'%';
+      s.style.setProperty('--a',(i*60+Math.random()*30)+'deg');s.style.animationDelay=(i*.08)+'s';
+      root.querySelector('.sub-sprite').appendChild(s);setTimeout(()=>s.remove(),1000);
+    }
+  }
+  SYN.glitch();
+}
+['wreck.jpg','cave.jpg','chest-open.png','submarine-wave.png','submarine-worried-body.png'].forEach(file=>{const image=new Image();image.src=ART+file});
+['sw_head_talking.webp','sw_head_neutral.webp','btn-play-round.svg'].forEach(file=>{const image=new Image();image.src=UI+file});
+let faceTimer;
+function face(kind='normal',duration=0){
+  clearTimeout(faceTimer);
+  const src=SHIP[kind]||SHIP.normal;
+  subEl.querySelector('.ship').src=src;
+  if(!PERI)subEl.querySelector('.peri img').src=src;
+  if(duration)faceTimer=setTimeout(()=>face(),duration);
+}
+/* Propeller wake: bubbles leave the spinning blades, get pushed back and drift up as the sea scrolls past. */
+function spawnWake(speed){
+  const th=tilt*Math.PI/180,dx=-129,dy=39.5;
+  const px=subX+161+dx*Math.cos(th)-dy*Math.sin(th);
+  const py=subY-123+122.5+dx*Math.sin(th)+dy*Math.cos(th);
+  const r=4+Math.random()*10;
+  const b=document.createElement('div');b.className='mini';
+  b.style.width=b.style.height=r+'px';
+  b.style.left=(px-r/2)+'px';b.style.top=(py-r/2+(Math.random()-.5)*30)+'px';
+  stage.appendChild(b);
+  const dur=900+Math.random()*800,drift=speed*dur/1000,jet=40+Math.random()*100;
+  const rise=-(25+Math.random()*80),wob=(Math.random()-.5)*26;
+  b.animate([
+    {transform:'translate(0,0) scale(.4)',opacity:.95},
+    {transform:`translate(${-(drift+jet)*.4}px,${rise*.25+wob}px) scale(1)`,opacity:.85,offset:.3},
+    {transform:`translate(${-(drift+jet)*.75}px,${rise*.7-wob}px) scale(1.1)`,opacity:.5,offset:.7},
+    {transform:`translate(${-(drift+jet)}px,${rise}px) scale(1.2)`,opacity:0}],
+    {duration:dur,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>b.remove();
+}
+function setArea(area){
+  ocean.dataset.area=area;
+  decor.innerHTML='';
+  const add=(cls,style,html='')=>{const d=document.createElement('div');d.className=cls;Object.assign(d.style,style);d.innerHTML=html;decor.appendChild(d)};
+  add('water-light',{});
+  [84,1198].forEach((edge,side)=>{
+    for(let i=0;i<5;i++){
+      const size=5+(i*3)%10;
+      add('reef-bubble',{
+        left:(edge+i*14)+'px',width:size+'px',height:size+'px',
+        animationDuration:(5.5+i*.46)+'s',animationDelay:(-i*1.31-side*.8)+'s',
+      });
+    }
+  });
+  if(area==='reef'){
+    for(let i=0;i<5;i++){const s=38+Math.random()*40,dur=16+Math.random()*12;
+      add('decor-fish',{top:180+Math.random()*470+'px',width:s+'px',animationDuration:dur+'s',animationDelay:-Math.random()*dur+'s'},
+        `<img src="${ART}fish.png" alt="" style="animation-delay:${-Math.random()}s">`)}
+  }else if(area==='wreck'){
+    for(let i=0;i<30;i++){const s=2+Math.random()*4;
+      add('mote',{left:Math.random()*1333+'px',top:Math.random()*750+'px',width:s+'px',height:s+'px',opacity:.25+Math.random()*.4,
+        animationDuration:5+Math.random()*6+'s','--mx':(Math.random()-.5)*80+'px','--my':-(20+Math.random()*60)+'px'})}
+  }else{
+    const color=area==='cave'?'#9ff6ff':'#c7a0ff';
+    for(let i=0;i<22;i++){const s=10+Math.random()*22;
+      add('glow',{left:Math.random()*1333+'px',top:150+Math.random()*600+'px',width:s+'px',height:s+'px','--glow':color,
+        animationDuration:1.6+Math.random()*2.4+'s',animationDelay:-Math.random()*3+'s'})}
+  }
+}
+
+/* ===== mechanical claw: reaches out, grabs the right word, pulls it into the sub ===== */
+async function clawGrab(option){
+  clawBusy=true;
+  const el=option.el;
+  const ax=subX+CLAW_ANCHOR.x,ay=subY+CLAW_ANCHOR.y;
+  const dx=option.x-ax,dy=option.y-ay;
+  const dist=Math.hypot(dx,dy),reach=Math.max(40,dist-82);
+  const angle=Math.atan2(dy,dx)*180/Math.PI-tilt;
+  const rig=clawEl.querySelector('.rig'),arm=clawEl.querySelector('.arm'),head=clawEl.querySelector('.head'),held=clawEl.querySelector('.held');
+  const set=len=>{arm.style.width=len+'px';head.style.transform=`translateX(${len}px) scale(${size})`};
+  let size=1;
+  rig.style.transform=`rotate(${angle}deg)`;
+  set(0);clawEl.classList.add('on','open');
+  // the bubble stops where it is while the claw reaches for it
+  el.style.zIndex=9;
+  SYN.servo();
+  await tween(300,t=>set(reach*t),easeOut);
+  clawEl.classList.remove('open');clawEl.classList.add('grip');
+  SYN.clamp();sfx('burst',.3);
+  // hand the bubble to the claw head (counter-rotate so the word stays upright)
+  el.style.transform='none';held.replaceChildren(el);held.style.transform=`rotate(${-angle}deg)`;
+  await wait(200);
+  SYN.retract();
+  await tween(480,t=>{size=1-.68*t;set(reach*(1-t))},easeInOut);
+  clawEl.classList.remove('on','grip');
+  held.innerHTML='';
+  wiggle(shakeEl,'gulp');SYN.gulp();
+  const px=subX+CLAW_ANCHOR.x-30,py=subY+40;
+  twinkles(px,py,7,70);
+  clawBusy=false;
+  return {x:px,y:py};
+}
+/* Wrong word: it bonks off the nose and drifts away greyed out. */
+function bonk(option){
+  const el=option.el;
+  el.style.zIndex=11;
+  SYN.boing();
+  el.animate([
+    {transform:el.style.transform},
+    {transform:`translate3d(${option.x-BUBBLE_SIZE/2+90}px,${option.y-BUBBLE_SIZE/2-30}px,0) rotate(18deg) scale(.9)`,opacity:.8,offset:.4},
+    {transform:`translate3d(${option.x-BUBBLE_SIZE/2+170}px,${option.y-BUBBLE_SIZE/2-70}px,0) rotate(30deg) scale(.6)`,opacity:0,filter:'grayscale(1)'}],
+    {duration:700,easing:'ease-out',fill:'forwards'}).onfinish=()=>el.remove();
+}
+function fadeOthers(except){
+  items.forEach(o=>{if(o!==except){o.el.classList.add('gone');setTimeout(()=>o.el.remove(),380)}});
+  items=[];
+}
+
+/* ===== answers ===== */
+function incorrect(root){
+  post('wrong',{level:level+1});
+  incorrectAttempts++;
+  streak=0;
+  sfx('wrong',.35);
+  glitch(root);
+}
+function correct(q){
+  window.speechSynthesis?.cancel();
+  sfx('correct',.6);
+  completed++;
+  pearls++;
+  if(q.role!=='karta')learned.add(q.answer);
+  post('correct',{level:level+1,word:q.answer});
+  speak(praiseFor(q));
+}
+/* Three first-try answers in a row earn a golden bonus pearl. */
+function rewardStreak(firstTry,x,y){
+  if(!firstTry){streak=0;return}
+  streak++;
+  if(streak%3)return;
+  pearls++;
+  setTimeout(()=>{
+    flyPearl(x,y,true);
+    twinkles(x,y,12,120);
+    sfx('celebrate',.4);
+    wiggle(shakeEl,'happy');
+    propSpeed(2.6);setTimeout(()=>propSpeed(1),1200);
+  },420);
+}
+async function collect(option){
+  if(option.disabled)return;
+  const question=currentQuestion();
+  if(option.correct){
+    const firstTry=incorrectAttempts===0;
+    fadeOthers(option);
+    const next=LEVELS[level].questions[completed+1];
+    nextWaveIn=1.2;
+    if(next&&next.treasure)running=false;
+    const at=await clawGrab(option);
+    correct(question);
+    flyPearl(at.x,at.y);
+    rewardStreak(firstTry,at.x,at.y);
+    prepareQuestion();
+    const nq=currentQuestion();
+    if(running&&level>=1&&nq&&!nq.treasure&&Math.random()<.4){spawnJelly();nextWaveIn=2.4}
+    return;
+  }
+  bonk(option);
+  fadeOthers(option);
+  incorrect(subEl);
+  face('hint',1000);
+  nextWaveIn=1;
+  speak(whyWrong(question,option.word));
+}
+function prepareQuestion(){
+  const question=currentQuestion();
+  incorrectAttempts=0;
+  announcePrompt=false;
+  if(!question){
+    levelDone();
+    return;
+  }
+  const icons=LEVELS[level].icons;
+  questionOptions=shuffle([question.answer,...question.wrong]).map((word,lane)=>({
+    word,lane,correct:word===question.answer,icon:icons?ICON[word]:null,
+  }));
+  if(question.treasure){
+    running=false;
+    clearBanner();
+    void openTreasure(question);
+  }else if(isSentence(question)){
+    announcePrompt=true;
+  }else{
+    setBanner(CATCH_PANEL,'catch');
+  }
+}
+
+/* ===== loop ===== */
+function renderTravel(){
+  // The submarine pulls ahead at launch. The camera catches up and follows with a gentle lead.
+  subX=SUB_START_X+190*(1-Math.exp(-travelX/270))+26*Math.sin(travelX/180);
+  cameraX=travelX-(subX-SUB_START_X);
+  subEl.style.left=subX+'px';
+  // The middle panel is mirrored so both joins stay seamless as the seabed scrolls.
+  const oceanOffset=cameraX*.52%oceanLoopWidth;
+  ocean.style.transform=`translateX(${-oceanOffset}px)`;
+  const foreground=-cameraX*.6,background=-cameraX*.28;
+  current.style.backgroundPosition=`${foreground}px 0,${foreground}px 0,${background}px 0,${background}px 0`;
+}
+
+function tick(t){
+  if(!running){lastT=0;return}
+  if(!lastT)lastT=t;
+  const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
+  const L=LEVELS[level];
+  const speed=L.speed*(1+.05*completed); // a little faster with every pearl
+  travelX+=speed*dt;
+  renderTravel();
+  if(padDir&&performance.now()-padT>=HOLD_MS)targetY=clamp(targetY+padDir*HOLD_SPEED*dt,SURFACE_Y,DEEPEST_Y);
+  // Steering changes depth; the nose pitches toward where the sub is heading.
+  subY+=(targetY-subY)*Math.min(1,dt*10);
+  subEl.style.top=(subY-123)+'px';
+  tilt+=(clamp((targetY-subY)*.09,-14,14)-tilt)*Math.min(1,dt*8);
+  tiltEl.style.transform=`rotate(${tilt.toFixed(2)}deg)`;
+  wakeAcc+=dt*20;
+  while(wakeAcc>=1){wakeAcc--;spawnWake(speed)}
+  if(items.length===0&&!clawBusy){
+    nextWaveIn-=dt;
+    if(nextWaveIn<=0)spawnWave();
+  }
+  for(const option of items){
+    placeBubble(option);
+    const distance=option.x-subX;
+    const inReach=!option.disabled&&Math.abs(subY-option.y)<58&&distance<HIT_MAX&&distance>HIT_MIN;
+    option.dwell=inReach?option.dwell+dt:0;
+    if(option.dwell>=DWELL){
+      collect(option);
+      break;
+    }
+  }
+  for(const j of jellies){
+    j.x=j.worldX-cameraX;
+    j.el.style.left=(j.x-50)+'px';
+    const d=j.x-subX;
+    if(!j.hit&&Math.abs(subY-LANES[j.lane])<56&&d>70&&d<300){
+      j.hit=true;j.el.classList.add('zapped');
+      glitch();face('hint',700);sfx('wrong',.25);
+    }
+  }
+  jellies=jellies.filter(j=>{if(j.x<-120){j.el.remove();return false}return true});
+  // A wave that passes the submarine returns with the same help and attempt count.
+  if(items.length&&items.every(option=>option.x-subX<=HIT_MIN)){
+    clearWorld();
+    nextWaveIn=.5;
+  }
+  if(running)requestAnimationFrame(tick);
+}
+function clearWorld(){items=[];world.innerHTML=''}
+function startLevel(i){
+  level=i;
+  completed=0;
+  streak=0;
+  nextWaveIn=1.2;
+  travelX=0;tilt=0;
+  targetY=subY=START_Y;
+  dragPointer=null;padDir=0;
+  clearWorld();clearJellies();
+  setHUD();
+  face();
+  setArea(LEVELS[i].area);
+  subEl.style.top=(subY-123)+'px';
+  renderTravel();
+  stage.classList.remove('paused');
+  running=true;
+  lastT=0;
+  prepareQuestion();
+  speak(LEVELS[i].intro,{queue:true});
+  if(i===0)coach(true);
+  requestAnimationFrame(tick);
+}
+
+/* ===== treasure ===== */
+async function openTreasure(question){
+  await wait(900);
+  clearJellies();
+  stage.classList.add('treasure-mode','paused');
+  const panel=document.createElement('div');
+  panel.className='ov';
+  panel.innerHTML=`<div class="card treasure-card" role="dialog" aria-modal="true" aria-label="खज़ाने का आख़िरी सवाल">
+    <h2>खज़ाने का आख़िरी सवाल</h2>
+    <div class="treasure-art">
+      <div class="treasure-sub">${subSprite()}</div>
+      ${question.pic?`<img class="scene" src="${PIC}${question.pic}.webp" alt="">`:''}
+      <img src="${ART}chest.png" alt="बंद खज़ाना">
+    </div>
+    <p class="prompt">${[question.before,'<span class="blank"></span>',question.after].filter(Boolean).join(' ')}।</p>
+    <div class="answers">${questionOptions.map(option=>`<button class="answer-bubble">${option.word}</button>`).join('')}</div>
+  </div>`;
+  stage.appendChild(panel);
+  const buttons=[...panel.querySelectorAll('.answer-bubble')];
+  speak(`${question.before} खाली जगह। सही क्रिया चुनो।`,{queue:true});
+  await new Promise(resolve=>{
+    buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+      if(button.disabled)return;
+      if(questionOptions[index].correct){
+        buttons.forEach(choice=>{choice.disabled=true});
+        const {x,y}=toStage(button.getBoundingClientRect());
+        button.style.visibility='hidden';
+        panel.querySelector('.blank').textContent=question.answer;
+        burstAt(x,y);twinkles(x,y,10,110);sfx('burst',.4);
+        correct(question);
+        flyPearl(x,y);
+        wait(1500).then(resolve);
+        return;
+      }
+      incorrect(panel.querySelector('.treasure-sub'));
+      speak(whyWrong(question,questionOptions[index].word));
+      buttons.forEach((choice,i)=>{
+        const support=supportFor(question,questionOptions[i],incorrectAttempts);
+        choice.classList.toggle('hinted',support.highlighted);
+        choice.disabled=support.disabled;
+      });
+      panel.querySelector('.hinted')?.focus({preventScroll:true});
+    }));
+    buttons[0].focus({preventScroll:true});
+  });
+  panel.remove();
+  stage.classList.remove('treasure-mode');
+  await levelDone();
+}
+
+/* ===== level flow: no boxes, the sub dives straight on to the next place ===== */
+async function irisTo(scale,ms){
+  const iris=$('#dive .iris'),from=parseFloat(iris.dataset.s||'1');
+  iris.dataset.s=scale;
+  await tween(ms,t=>{const s=from+(scale-from)*t;iris.style.width=iris.style.height=(1960*s)+'px'},easeInOut);
+}
+function rushBubbles(ms){
+  const dive=$('#dive');
+  for(let i=0;i<46;i++){
+    const b=document.createElement('span');b.className='rush';
+    const r=6+Math.random()*26;b.style.width=b.style.height=r+'px';
+    b.style.left=Math.random()*1333+'px';b.style.top=760+'px';
+    dive.appendChild(b);
+    b.animate([{transform:'translateY(0)',opacity:0},{opacity:.9,offset:.2},{transform:`translate(${(Math.random()-.5)*160}px,-${820+Math.random()*200}px)`,opacity:0}],
+      {duration:ms*(.6+Math.random()*.6),delay:Math.random()*ms*.5,easing:'ease-in'}).onfinish=()=>b.remove();
+  }
+}
+/* TODO(level transitions): interim dive — iris closes, bubbles rush, next area opens.
+   Swap in the chosen transition art (see ../codex.md, part B). */
+async function levelTransition(next){
+  stage.classList.add('paused');
+  const dive=$('#dive');
+  SYN.boost();sfx('whoosh',.5);
+  propSpeed(3.2);
+  const x0=subX;
+  const sub=tween(1100,t=>{subEl.style.left=(x0+1300*t*t)+'px';tiltEl.style.transform=`rotate(${-6*t}deg)`},t=>t);
+  dive.classList.add('on');rushBubbles(1400);
+  await irisTo(0,1000);await sub;
+  clearBanner();
+  setArea(LEVELS[next].area);
+  await wait(250);
+  propSpeed(1);
+  startLevel(next);
+  await irisTo(1,900);
+  dive.classList.remove('on');
+}
+async function levelDone(){
+  running=false;
+  sfx('level_done',.6);
+  await wait(500);
+  clearWorld();clearJellies();
+  post('level_complete',{level:level+1});
+  if(level===LEVELS.length-1)return finale();
+  await levelTransition(level+1);
+}
+async function finale(){
+  post('complete',{levels:LEVELS.length,pearls,words:learned.size});
+  clearBanner();
+  stage.classList.add('finale','paused');
+  const f=document.createElement('div');f.id='finale';
+  f.innerHTML=`<div class="rays"></div><img class="wave" src="${WAVE_ART}" alt="हाथ हिलाता सुफ्टी">
+    <img class="chest" src="${ART}chest-open.png" alt="मोतियों से भरा खज़ाना">
+    <button id="again" aria-label="फिर से खेलो"><img src="${UI}btn-play-round.svg" alt=""></button>`;
+  stage.appendChild(f);
+  SYN.open();sfx('celebrate');confetti(60);
+  setTimeout(()=>{
+    for(let i=0;i<14;i++)setTimeout(()=>{
+      const a=-Math.PI/2+(Math.random()-.5)*2.2,r=160+Math.random()*180;
+      const p=document.createElement('span');p.className='pearl fly'+(i%4?'':' gold');
+      p.style.left='651px';p.style.top='380px';stage.appendChild(p);
+      p.animate([{transform:'scale(.4)'},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.3)`,offset:.6},{transform:`translate(${Math.cos(a)*r*1.1}px,${Math.sin(a)*r+220}px) scale(.8)`,opacity:0}],
+        {duration:1500,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>p.remove();
+      if(i%3===0)SYN.sparkle();
+    },i*70);
+    twinkles(666,420,16,220);
+  },700);
+  speak(`शाबाश! खज़ाना खुल गया! आज तुमने ${learned.size} क्रियाएँ पहचानीं।`);
+  if(!EMBED){
+    await wait(4200);
+    const again=$('#again');again.style.display='block';
+    again.onclick=()=>{sfx('next');f.remove();stage.classList.remove('finale');pearls=0;learned.clear();LEVELS=buildLevels();
+      $('#dive .iris').dataset.s=1;levelTransition(0)};
+  }
+}
+
+/* ===== start: straight into the sea (no cover page) ===== */
+async function begin(){
+  started=true;
+  pickVoice();
+  bgm.play().catch(()=>{});
+  post('started');
+  setArea('reef');
+  const dive=$('#dive'),iris=$('#dive .iris');
+  iris.dataset.s=0;iris.style.width=iris.style.height='0px';dive.classList.add('on');
+  startLevel(0);
+  SYN.boost();
+  await irisTo(1,1100);
+  dive.classList.remove('on');
+}
+setHUD();subEl.style.top=(subY-123)+'px';
+post('ready');
+begin();
+</script>
+</body>
+</html>
