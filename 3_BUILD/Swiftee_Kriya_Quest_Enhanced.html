@@ -158,22 +158,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
   animation:wash .22s ease-in-out infinite alternate;transform-origin:100% 50%}
 @keyframes wash{from{transform:scaleX(.85);opacity:.65}to{transform:scaleX(1.15);opacity:1}}
 
-/* mechanical claw (lives in the sub so it follows the bob and tilt) */
-.claw{position:absolute;left:84%;top:84%;width:0;height:0;z-index:2;display:none}
-.claw.on{display:block}
-.claw .rig{position:absolute;left:0;top:0;transform-origin:0 0}
-.claw .arm{position:absolute;left:0;top:-9px;height:18px;width:0;border-radius:9px;
-  background:repeating-linear-gradient(90deg,#f6b52e 0 22px,#d98d12 22px 26px),#f6b52e;
-  border:2px solid #8a5a0c;box-shadow:inset 0 4px 0 #ffe08a,inset 0 -4px 0 #c27c0c}
-.claw .base{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;
-  background:radial-gradient(circle at 38% 34%,#ffe6a0,#f2a51f 55%,#a76708);border:2px solid #7a4f08}
-.claw .head{position:absolute;left:0;top:0;width:0;height:0}
-.claw .head svg{position:absolute;left:-14px;top:-96px;width:120px;height:192px;overflow:visible;z-index:2;filter:drop-shadow(0 3px 3px #0006)}
-.claw .jaw{transition:transform .14s ease-in;transform-origin:22px 96px}
+/* The socket stays on the hull while the telescoping arm pivots underneath it. */
+.claw{position:absolute;left:84%;top:84%;width:1px;height:1px;overflow:visible;z-index:2;
+  --claw-edge:#75460f;--claw-gold:#f4b638;--claw-shade:#d88720;--claw-light:#ffdc80}
+.art2d .claw{--claw-edge:#593214;--claw-gold:#f9b82a;--claw-shade:#db8418}
+.claw .rig{visibility:hidden}
+.claw.on .rig{visibility:visible}
+.claw .jaw{transform-origin:0 0;transition:transform .15s ease-in-out}
 .claw.open .jaw.up{transform:rotate(-24deg)}
 .claw.open .jaw.dn{transform:rotate(24deg)}
-.claw .held{position:absolute;left:82px;top:0;width:0;height:0;z-index:1}
-.claw .held .item{left:calc(var(--bubble-size)/-2);top:calc(var(--bubble-size)/-2)}
+.claw .socket-core{fill:#684625;transition:fill .16s ease}
+.claw.on .socket-core{fill:#268692}
 
 /* word bubbles */
 .item{position:absolute;top:0;left:0;width:var(--bubble-size);height:var(--bubble-size);z-index:8;pointer-events:none}
@@ -212,11 +207,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 .item.heard .body{animation:heard .5s}
 @keyframes heard{50%{transform:scale(1.12)}}
 .item.gone{transition:opacity .35s,filter .35s;opacity:0;filter:blur(4px)}
-.claw .held .bubble-trail{display:none}
-.claw.grip .held .body{animation:squish .25s ease-out}
+.item.gripped .bubble-trail{display:none}
+.item.gripped .body{animation:squish .25s ease-out}
 @keyframes squish{40%{transform:scale(.86,1.08)}75%{transform:scale(1.04,.97)}}
 @media (prefers-reduced-motion:reduce){
   .item .body,.item.heard .body,.item .body::before{animation:none}
+  .claw .jaw{transition-duration:.08s}
   .bubble-trail,.reef-bubble,.water-light{display:none}
 }
 
@@ -368,11 +364,28 @@ const artIcon=(name, cls='')=>`<img class="art-icon ${cls}" src="${ART}${name}.p
 const SUB2D='assets/kriya_mela/sub2d/';
 let SHIP={normal:ART+'submarine-body.png',hint:ART+'submarine-worried-body.png'};
 let PERI=null,PROP=ART+'propeller-sheet.png',WAVE_ART=ART+'submarine-wave.png';
-const CLAW_SVG=`<svg viewBox="-14 -96 120 192" aria-hidden="true">
-  <g stroke="#7a4f08" stroke-width="3" stroke-linejoin="round">
-    <g class="jaw up"><path d="M2 -6 C0 -52 36 -92 88 -88 L98 -72 C56 -76 24 -48 22 -4 Z" fill="#f6b52e"/><path d="M11 -22 C16 -52 42 -78 78 -80" fill="none" stroke="#ffe7a3" stroke-width="5" stroke-linecap="round"/><path d="M88 -88 L104 -64 L92 -72 Z" fill="#f47b2a"/></g>
-    <g class="jaw dn"><path d="M2 6 C0 52 36 92 88 88 L98 72 C56 76 24 48 22 4 Z" fill="#e79a1c"/><path d="M88 88 L104 64 L92 72 Z" fill="#f47b2a"/></g>
-    <circle cx="8" cy="0" r="17" fill="#f2a51f"/><circle cx="8" cy="0" r="7" fill="#2bb5bd"/>
+const CLAW_SVG=`<svg class="claw" aria-hidden="true">
+  <g class="rig" stroke-linejoin="round" stroke="var(--claw-edge)">
+    <g stroke-linecap="round">
+      <line class="rod" stroke-width="12"/>
+      <line class="rod" stroke="#e5e1d6" stroke-width="8"/>
+      <line class="sleeve" stroke-width="19"/>
+      <line class="sleeve" stroke="var(--claw-shade)" stroke-width="15"/>
+      <line class="sleeve" y1="-3" y2="-3" stroke="var(--claw-light)" stroke-width="3"/>
+    </g>
+    <g class="head" stroke-width="2">
+      <path class="jaw up" d="M-3 -4 Q3 -17 17 -24 L34 -22 38 -14 28 -16 20 -16 Q10 -12 6 -3Z" fill="var(--claw-gold)"/>
+      <path class="jaw dn" d="M-3 4 Q3 17 17 24 L34 22 38 14 28 16 20 16 Q10 12 6 3Z" fill="var(--claw-shade)"/>
+      <circle r="9" fill="var(--claw-gold)"/>
+      <circle r="3.5" fill="#448b94"/>
+    </g>
+  </g>
+  <g stroke="var(--claw-edge)" stroke-width="2">
+    <rect x="-16" y="-10" width="29" height="20" rx="8" fill="var(--claw-shade)"/>
+    <path d="M-11 -5H1" stroke="var(--claw-light)" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="-10" cy="3" r="2" fill="var(--claw-light)" stroke-width="1"/>
+    <circle r="7" fill="var(--claw-gold)"/>
+    <circle class="socket-core" r="3.5" stroke-width="1"/>
   </g>
 </svg>`;
 const subSprite=()=>`<div class="tilt"><div class="inner"><div class="shake"><div class="sub-sprite">
@@ -380,7 +393,7 @@ const subSprite=()=>`<div class="tilt"><div class="inner"><div class="shake"><di
   <div class="prop"><img src="${PROP}" alt=""></div>
   <img class="ship" src="${SHIP.normal}" alt="सुफ्टी की पनडुब्बी">
   <div class="peri"><img src="${PERI||SHIP.normal}" alt=""></div>
-  <div class="claw"><div class="rig"><div class="arm"></div><div class="base"></div><div class="head">${CLAW_SVG}<div class="held"></div></div></div></div>
+  ${CLAW_SVG}
 </div></div></div></div>`;
 let tiltEl,shakeEl,periEl,clawEl;
 function mountSub(){
@@ -565,7 +578,6 @@ const START_Y=LANES[1];
 const SUB_START_X=30;
 const HIT_MIN=250,HIT_MAX=450; // Bubble center relative to the left edge of the submarine: just in front of the nose, in claw reach.
 const DWELL=.14;               // Seconds the sub must stay in a lane, so racing past a lane does not catch its bubble.
-const CLAW_ANCHOR={x:264,y:93}; // claw shoulder relative to (subX, subY)
 let targetY=START_Y,subY=START_Y,running=false,level=0,completed=0,pearls=0,lastT=0;
 let items=[],jellies=[],questionOptions=[],incorrectAttempts=0,nextWaveIn=0,announcePrompt=false,streak=0;
 let travelX=0,subX=SUB_START_X,cameraX=0,tilt=0,wakeAcc=0,clawBusy=false;
@@ -674,7 +686,7 @@ function supportFor(question,option,attempts){
 }
 function sonar(){
   const s=document.createElement('div');s.className='sonar';
-  s.style.left=(subX+CLAW_ANCHOR.x+20)+'px';s.style.top=(subY-10)+'px';
+  s.style.left=(subX+284)+'px';s.style.top=(subY-10)+'px';
   stage.appendChild(s);setTimeout(()=>s.remove(),1150);
   SYN.ping();
 }
@@ -880,33 +892,58 @@ function setArea(area){
 async function clawGrab(option){
   clawBusy=true;
   const el=option.el;
-  const ax=subX+CLAW_ANCHOR.x,ay=subY+CLAW_ANCHOR.y;
-  const dx=option.x-ax,dy=option.y-ay;
-  const dist=Math.hypot(dx,dy),reach=Math.max(40,dist-82);
-  const angle=Math.atan2(dy,dx)*180/Math.PI-tilt;
-  const rig=clawEl.querySelector('.rig'),arm=clawEl.querySelector('.arm'),head=clawEl.querySelector('.head'),held=clawEl.querySelector('.held');
-  const set=len=>{arm.style.width=len+'px';head.style.transform=`translateX(${len}px) scale(${size})`};
-  let size=1;
-  rig.style.transform=`rotate(${angle}deg)`;
-  set(0);clawEl.classList.add('on','open');
-  // the bubble stops where it is while the claw reaches for it
+  const rig=clawEl.querySelector('.rig'),head=clawEl.querySelector('.head');
+  const rods=clawEl.querySelectorAll('.rod'),sleeves=clawEl.querySelectorAll('.sleeve');
+  let angle=0,distance=0,reach=0;
+
+  function pose(length,extension){
+    rig.setAttribute('transform',`rotate(${angle*180/Math.PI})`);
+    const sleeveLength=Math.min(length,12+length*.42);
+    for(const rod of rods)rod.setAttribute('x2',length);
+    for(const sleeve of sleeves)sleeve.setAttribute('x2',sleeveLength);
+    head.setAttribute('transform',`translate(${length} 0) scale(${.48+.52*extension})`);
+    rig.style.opacity=Math.min(1,extension*4);
+  }
+
+  function aim(extension){
+    // Convert the stationary bubble to the moving socket's coordinates each frame.
+    const bounds=stage.getBoundingClientRect();
+    const target=new DOMPoint(bounds.left+option.x*K,bounds.top+option.y*K)
+      .matrixTransform(clawEl.getScreenCTM().inverse());
+    angle=Math.atan2(target.y,target.x);
+    distance=Math.hypot(target.x,target.y);
+    reach=Math.max(0,distance-(BUBBLE_SIZE/2+8));
+    pose(reach*extension,extension);
+  }
+
+  aim(0);
+  clawEl.classList.add('on','open');
   el.style.zIndex=9;
   SYN.servo();
-  await tween(300,t=>set(reach*t),easeOut);
-  clawEl.classList.remove('open');clawEl.classList.add('grip');
+  await tween(reducedMotion.matches?160:360,aim,easeInOut);
+  clawEl.classList.remove('open');
   SYN.clamp();sfx('burst',.3);
-  // hand the bubble to the claw head (counter-rotate so the word stays upright)
-  el.style.transform='none';held.replaceChildren(el);held.style.transform=`rotate(${-angle}deg)`;
-  await wait(200);
+  await tween(reducedMotion.matches?80:150,()=>aim(1));
+  el.classList.add('gripped');
   SYN.retract();
-  await tween(480,t=>{size=1-.68*t;set(reach*(1-t))},easeInOut);
-  clawEl.classList.remove('on','grip');
-  held.innerHTML='';
+  let at;
+  await tween(reducedMotion.matches?200:490,t=>{
+    const remaining=1-t;
+    const offset=distance*remaining;
+    const point=new DOMPoint(offset*Math.cos(angle),offset*Math.sin(angle))
+      .matrixTransform(clawEl.getScreenCTM());
+    at=toStage({left:point.x,top:point.y,width:0,height:0});
+    pose(reach*remaining,remaining);
+    // The bubble follows the grip while its word stays upright.
+    el.style.transform=`translate3d(${at.x-BUBBLE_SIZE/2}px,${at.y-BUBBLE_SIZE/2}px,0) scale(${remaining})`;
+    el.style.opacity=Math.min(1,remaining*3);
+  },easeInOut);
+  clawEl.classList.remove('on');
+  el.remove();
   wiggle(shakeEl,'gulp');SYN.gulp();
-  const px=subX+CLAW_ANCHOR.x-30,py=subY+40;
-  twinkles(px,py,7,70);
+  twinkles(at.x,at.y,7,70);
   clawBusy=false;
-  return {x:px,y:py};
+  return at;
 }
 /* Wrong word: it bonks off the nose and drifts away greyed out. */
 function bonk(option){

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/3_BUILD/HI03H05_L02_S02.html" },
+    { "source": "/Swiftee_Kriya_Quest_Enhanced.html", "destination": "/3_BUILD/Swiftee_Kriya_Quest_Enhanced.html" },
+    { "source": "/card.json", "destination": "/3_BUILD/card.json" },
+    { "source": "/assets/:path*", "destination": "/3_BUILD/assets/:path*" }
+  ]
+}
