@@ -294,7 +294,9 @@
       "vo_g3_summary": "assets/Audio/vo_g3_summary.ogg",
       "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
       "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.ogg",
-      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.ogg"
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.ogg",
+      "vo_shabash": "assets/Audio/vo_shabash.wav",
+      "vo_g7_demo_nudge": "assets/Audio/vo_g7_demo_nudge.ogg"
     },
     "audio_text": {
       "vo_t1_w1": "यह है दौड़ना।",
@@ -467,7 +469,9 @@
       "vo_g3_summary": "इस वाक्य में दो काम वाले शब्द हैं—बनाती हैं और पढ़ती हैं।",
       "vo_g7_demo_intro": "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।",
       "vo_g7_demo_question": "देखिए, मछली पानी में क्या करती है?",
-      "vo_g7_demo_recap": "मछली पानी में तैरती है।"
+      "vo_g7_demo_recap": "मछली पानी में तैरती है।",
+      "vo_shabash": "शाबाश!",
+      "vo_g7_demo_nudge": "तैरती पर टैप कीजिए।"
     },
     "image": {
       "obj_chhata": "assets/Images/obj_chhata.png",
@@ -500,7 +504,8 @@
       "scn_dadi_chai": "assets/Images/scn_dadi_chai.png",
       "scn_meena_jaati": "assets/Images/scn_meena_jaati.png",
       "scn_rohan_khana": "assets/Images/scn_rohan_khana.png",
-      "scn_sonu_subah": "assets/Images/scn_sonu_subah.png"
+      "scn_sonu_subah": "assets/Images/scn_sonu_subah.png",
+      "scn_machli_paani": "assets/kriya_mela/underwater-3d/fish.png"
     },
     "audio_ext": "ogg",
     "img_ext": "png",
@@ -678,6 +683,7 @@
       "sfx_pop": 0.425,
       "vo_sentence_instruction": 4.4,
       "vo_g7_demo_intro": 4.44,
+      "vo_shabash": 1.53,
       "sfx_bg_music": 17.162
     }
   },
@@ -726,7 +732,13 @@
             "audio": "vo_t1_c4"
           }
         ],
-        "no_heading": true
+        "no_heading": true,
+        "word_onsets": [
+          1.16,
+          0.78,
+          0.76,
+          1.24
+        ]
       }
     },
     {
@@ -1023,8 +1035,7 @@
         "hint1": "vo_g3_hint1",
         "hint2": "vo_g3_hint2",
         "correct": "vo_g3_correct",
-        "line": "vo_g3_line",
-        "summary": "vo_g3_summary"
+        "line": "vo_g3_line"
       },
       "data": {
         "tokens": [
@@ -1290,7 +1301,7 @@
         "hint1": "vo_g7_hint1",
         "hint2": "vo_g7_hint2",
         "hint3": "vo_g7_hint3",
-        "correct": "vo_g7_correct",
+        "correct": "vo_shabash",
         "line_pre": "vo_g7_pre",
         "line_post": "vo_g7_post"
       },
@@ -1333,6 +1344,8 @@
           "intro": "vo_g7_demo_intro",
           "question": "vo_g7_demo_question",
           "recap": "vo_g7_demo_recap",
+          "nudge": "vo_g7_demo_nudge",
+          "instruction_hi": "सही काम वाला शब्द चुनकर वाक्य पूरा कीजिए।",
           "replacements": {
             "पेड़": {
               "word": "तैरती",
@@ -1349,7 +1362,14 @@
               "img": "obj_gend",
               "emoji": "⚽"
             }
-          }
+          },
+          "cues": [
+            0,
+            0.45,
+            0.95,
+            1.2,
+            1.75
+          ]
         }
       }
     },
@@ -1364,7 +1384,7 @@
         "hint1": "vo_g8_hint1",
         "hint2": "vo_g8_hint2",
         "hint3": "vo_g8_hint3",
-        "correct": "vo_g8_correct",
+        "correct": "vo_shabash",
         "line_pre": "vo_g8_pre",
         "line_post": "vo_g8_post"
       },
@@ -1575,7 +1595,127 @@
     "step_ms": 25
   },
   "word_cues": {
-    "line": {},
-    "summary": {}
+    "line": {
+      "vo_t2a_line": [
+        0.22,
+        0.66,
+        1.1,
+        1.62
+      ],
+      "vo_t2b_line": [
+        0.26,
+        0.7,
+        1.17,
+        1.7
+      ],
+      "vo_t3a_line": [
+        0.16,
+        0.88,
+        1.15,
+        1.33,
+        1.85
+      ],
+      "vo_t3b_line": [
+        0.26,
+        0.85,
+        1.23,
+        1.83
+      ],
+      "vo_g3_line": [
+        0.25,
+        0.7,
+        0.98,
+        1.81,
+        1.96,
+        2.41,
+        2.88
+      ],
+      "vo_g6_line": [
+        0.29,
+        0.76,
+        1.13,
+        1.56,
+        2.04,
+        2.54,
+        2.68,
+        2.99,
+        4.02,
+        4.16,
+        4.74,
+        5.43,
+        5.62,
+        5.74,
+        6.63
+      ]
+    },
+    "summary": {
+      "vo_t2a_summary": [
+        2.76,
+        3.47
+      ],
+      "vo_t2b_summary": [
+        3.18,
+        3.83
+      ],
+      "vo_t3a_summary": [
+        3.05,
+        3.71
+      ],
+      "vo_t3b_summary": [
+        2.51,
+        3.09
+      ]
+    },
+    "sentence": {
+      "G7": [
+        0.26,
+        0.85,
+        1.48,
+        1.78,
+        2.2
+      ],
+      "G8": [
+        0.24,
+        0.7,
+        1.24,
+        1.42,
+        1.8
+      ]
+    },
+    "labels": {},
+    "cat": {
+      "vo_t1_c1": [
+        0.26,
+        0.76,
+        1.79,
+        2.28,
+        2.7,
+        2.85
+      ],
+      "vo_t1_c2": [
+        0.25,
+        1.09,
+        2.2,
+        2.85,
+        3.46,
+        3.6
+      ],
+      "vo_t1_c3": [
+        0.26,
+        0.72,
+        1.74,
+        2.18,
+        2.58,
+        2.7
+      ],
+      "vo_t1_c4": [
+        0.29,
+        0.78,
+        2.07,
+        2.63,
+        3.08,
+        3.25
+      ]
+    }
   }
 }

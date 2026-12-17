@@ -12,8 +12,9 @@ and behave exactly the same, so this script takes S01's HTML as it is and change
        - WORD_HUB (page 5, the «काम वाले शब्द» circle) and its styles,
        - picture clip labels on ROPE_SORT (page 12: कुत्ता / मुर्गा / गाय) and text-only cards,
        - IFRAME_GAME (page 16: the submarine game in Swiftee_Kriya_Quest_Enhanced.html);
-  3. S01's word-timing tables, which belong to S01's recordings, now come from the card
-     (CARD.word_cues / data.word_onsets), so S02 highlights nothing until its own clips are timed.
+  3. S01's word-timing tables belong to S01's recordings. S02's own live in 4_SOURCE/word_cues.json
+     (made by time_words.py) and reach the engine through the card: CARD.word_cues / data.word_onsets;
+  4. S02's pictures have many shapes, so every picture frame shows the whole picture (S01 crops to fill).
 
 Clip lengths (assets.audio_dur) are measured from the files on every run, so run it again after
 new voice-overs are generated:   python3 4_SOURCE/scripts/port_s01_engine.py
@@ -27,6 +28,7 @@ S01_HTML = os.path.join(S01, "3_BUILD", "HI03H05_L02_S01.html")
 S02_BUILD = os.path.join(S02, "3_BUILD")
 OUT_HTML = os.path.join(S02_BUILD, "HI03H05_L02_S02.html")
 CARD_JSON = os.path.join(S02_BUILD, "card.json")
+WORD_CUES = os.path.join(S02, "4_SOURCE", "word_cues.json")
 OLD_ENGINE = os.path.join(S02, "4_SOURCE", "engine_local", "s02_engine_before_port.html")
 
 
@@ -100,7 +102,16 @@ def build_card(s01_card):
         by[sid]["prompt_hi"] = text[instr]
         by[sid]["audio"]["prompt"] = instr
     # S01 review: a summary after the free hunt on the first practice sentence
-    by["G3"]["audio"]["summary"] = vo("vo_g3_summary", "इस वाक्य में दो काम वाले शब्द हैं—बनाती हैं और पढ़ती हैं।")
+    # (until it is recorded the page ends on its own praise line, vo_g3_correct)
+    g3 = vo("vo_g3_summary", "इस वाक्य में दो काम वाले शब्द हैं—बनाती हैं और पढ़ती हैं।")
+    by["G3"]["audio"].pop("summary", None)
+    if os.path.exists(os.path.join(S02_BUILD, audio[g3])):
+        by["G3"]["audio"]["summary"] = g3
+    # S01 review (15 Dec): sort and sentence pages praise with one plain «शाबाश!»; the sentence page
+    # then reads the finished sentence word by word
+    praise = vo("vo_shabash", "शाबाश!", "wav")
+    for sid in ("G7", "G8"):
+        by[sid]["audio"]["correct"] = praise
     # S01 review: a worked example before the first sentence page. The example's answer sits in a
     # distractor's place, so the demo never shows where उड़ती is.
     by["G7"]["data"]["demo"] = {
@@ -109,6 +120,9 @@ def build_card(s01_card):
         "intro": vo("vo_g7_demo_intro", "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।", "wav"),
         "question": vo("vo_g7_demo_question", "देखिए, मछली पानी में क्या करती है?"),
         "recap": vo("vo_g7_demo_recap", "मछली पानी में तैरती है।"),
+        # S01 review (15 Dec): the child taps the example's answer; the hand only points at it
+        "nudge": vo("vo_g7_demo_nudge", "तैरती पर टैप कीजिए।"),
+        "instruction_hi": "सही काम वाला शब्द चुनकर वाक्य पूरा कीजिए।",
         "replacements": {
             "पेड़": {"word": "तैरती", "img": "obj_tairna", "emoji": "🏊"},
             "उड़ती": {"word": "किताब", "img": "obj_kitab", "emoji": "📕"},
@@ -116,11 +130,19 @@ def build_card(s01_card):
         },
     }
     card["_emoji_fallback"]["scn_machli_paani"] = "🐟"
+    # until that scene is drawn, the game's fish stands in for it
+    A.setdefault("image", {})["scn_machli_paani"] = (
+        "assets/Images/scn_machli_paani.png"
+        if os.path.exists(os.path.join(S02_BUILD, "assets", "Images", "scn_machli_paani.png"))
+        else "assets/kriya_mela/underwater-3d/fish.png")
     # the submarine game speaks its own lines; the old map game's VO table no longer applies
     by["GM"]["data"].pop("vo_map", None)
     by["GM"]["data"]["src"] = "Swiftee_Kriya_Quest_Enhanced.html"
-    # word timings: S01's belong to S01's recordings; S02's are filled after its VO is final
-    card.setdefault("word_cues", {"line": {}, "summary": {}})
+    # word timings, measured on S02's own recordings
+    cues = json.load(open(WORD_CUES, encoding="utf-8"))
+    card["word_cues"] = {k: cues[k] for k in ("line", "summary", "sentence", "labels", "cat")}
+    by["T1"]["data"]["word_onsets"] = [cues["word"][c["audio_word"]] for c in by["T1"]["data"]["cards"]]
+    by["G7"]["data"]["demo"]["cues"] = cues["demo"]["vo_g7_demo_recap"]
     # every clip's real length, for the engine's audio nets
     dur = {}
     for vid, rel in audio.items():
@@ -151,10 +173,22 @@ S02_CSS = r"""
 .rs-stage .rp-sort.rp-piclabels{ margin-top:150px; }
 .rp-piclabels .rs-pt{ min-width:206px; min-height:70px; }
 .rp-sort.rp-piclabels .rs-pt:empty{ min-height:70px; }
-.rs-cell:has(.rs-card.no-pic){ width:208px; min-width:0; height:auto; }
+/* the cell keeps its size after its card leaves, so the rope above never moves */
+.rs-stage:has(.rp-piclabels) .rs-cell{ width:208px; min-width:0; height:100px; }
 .rs-card.no-pic, .rs-n3 .rs-card.no-pic{ width:200px !important; min-width:0; padding:16px 10px; margin:0 7px; }
 .rs-card.no-pic .rp-word{ font-size:34px; white-space:nowrap; }
 .nm-card .rp-cat{ font-size:17px; white-space:nowrap; padding:0 9px; }
+/* --- the whole picture always shows: never cropped by its frame --- */
+.rp-pic{ box-sizing:border-box; padding:12px 10px 2px; }
+.rp-card .rp-img{ object-fit:contain; object-position:center; }
+.sc-optpic{ box-sizing:border-box; padding:8px 8px 0; object-fit:contain; object-position:center; }
+.wh-simg{ object-fit:contain; }
+/* --- reading: each word lights as it is spoken; the action word stays lit (T1, tutorial sentences) --- */
+.wh-w .wh-txt.wh-main, .wh-w.wh-hit .wh-txt.wh-main{ color:#FF8A00; }
+.nm-card .cat-w{ display:inline-block; transition:scale 140ms ease-out, color 140ms ease-out; }
+.nm-card .cat-w.wh-spoken{ scale:1.16; color:#FFE27A; }
+.nm-card .cat-w.wh-main{ color:#FFE27A; }
+.hb-center .ink-glyph{ display:block; width:130px; font-size:36px !important; line-height:1.25; white-space:normal !important; }
 /* --- WORD_HUB (page 5): «काम वाले शब्द» circle + arrows to the words met so far --- */
 .hb-stage{ position:relative; width:1000px; height:480px; margin:0 auto; flex:0 0 auto; }
 .hb-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
@@ -167,12 +201,13 @@ S02_CSS = r"""
   background:radial-gradient(circle at 35% 30%,#E6FBF6,#BDEDE2 70%); border:6px solid #2E9E8F;
   box-shadow:0 10px 24px rgba(20,90,80,.18); font-family:var(--font-hi); font-size:34px; font-weight:800; color:#13574E; line-height:1.25; }
 .hb-center.is-on{ box-shadow:0 0 0 10px rgba(46,158,143,.25),0 10px 24px rgba(20,90,80,.18); }
-.hb-card{ position:absolute; transform:translate(-50%,-50%); width:150px; padding:8px; }
-.hb-card .rp-img{ width:86px; height:86px; }
+/* centred with `translate`, so the swing animation (which owns `transform`) cannot move the card */
+.hb-card{ position:absolute; translate:-50% -50%; width:150px; --rope-photo-height:92px; }
+.hb-card.rp-swing{ transform-origin:50% 0; }
 .hb-card .rp-word{ font-size:28px; }
 .hb-card.hb-seq-hidden{ visibility:hidden; }
 .hb-card.is-on{ border-color:#2E9E8F; box-shadow:0 0 0 6px rgba(46,158,143,.28),0 6px 14px rgba(90,60,20,.12); }
-.stage.tut .hb-stage{ transform:scale(.88); transform-origin:top center; margin-bottom:-58px; }
+.stage.tut .hb-stage{ transform:scale(.88); transform-origin:top center; margin-bottom:-140px; }
 @media (prefers-reduced-motion:reduce){ .hb-arrow.hb-draw{ animation:none; } }
 /* --- IFRAME_GAME (page 16): the submarine game fills the stage --- */
 body:has(.pg-box.pg-iframe){ background:#06324f; }
@@ -274,6 +309,7 @@ def port_engine(html, card):
         """          const target = [...demo.querySelectorAll(".sc-opt")].find(el => el.dataset.word === d.demo.answer);
           if(!target){ readPractice(); return; }
           const box = demo.querySelector(".sc-blank");
+          const demoCard = demo.querySelector(".sc-card");
           demo.inert = true;
           demo.classList.add("sc-demo");
           demo.querySelectorAll(".sc-opt").forEach(option=>{
@@ -293,6 +329,7 @@ def port_engine(html, card):
           const target = [...demo.querySelectorAll(".sc-opt")].find(el => el.dataset.word === d.demo.answer);
           if(!target){ readPractice(); return; }
           const box = demo.querySelector(".sc-blank");
+          const demoCard = demo.querySelector(".sc-card");
           demo.inert = true;
           demo.classList.add("sc-demo");""",
         "SENTENCE_COMPLETE demo order")
@@ -311,12 +348,105 @@ def port_engine(html, card):
         "  const WORD_HUNT_LINE_CUES = (CARD.word_cues && CARD.word_cues.line) || {};\n"
         "  const WORD_HUNT_SUMMARY_CUES = (CARD.word_cues && CARD.word_cues.summary) || {};\n") + html[m.end():]
 
+    m = re.search(r"  const SENTENCE_ANSWER_CUES = \{.*?\n  \};\n", html, re.S)
+    if not m:
+        sys.exit("X  sentence cue table not found")
+    html = html[:m.start()] + (
+        "  const SENTENCE_ANSWER_CUES = (CARD.word_cues && CARD.word_cues.sentence) || {};\n") + html[m.end():]
+    html = edit(html, "const LABEL_CUES = { vo_g5_prompt: [3.14, 3.98, 5.00] };",
+                "const LABEL_CUES = (CARD.word_cues && CARD.word_cues.labels) || {};", "label cues")
+
+    # 6b. reading: the action word can stay lit once it has been read, and a line whose recording does
+    #     not exist yet is still walked word by word
+    html = edit(html,
+        """  function sayHighlighted(src, words, cues, next){
+    const anchor = words.find(Boolean);
+    if(!anchor || !cues){ say(src, next); return; }
+
+    let active, frame = 0;""",
+        """  function sayHighlighted(src, words, cues, next, keep){
+    const anchor = words.find(Boolean);
+    if(!anchor || !cues){ say(src, next); return; }
+
+    let active, frame = 0;
+    const A_ = CARD.assets || {};
+    const unrecorded = Object.keys(A_.audio || {}).some(id => A_.audio[id] === src && !(A_.audio_dur || {})[id]);
+    if(unrecorded){
+      let k = 0;
+      const mine = state.idx;
+      (function walk(){
+        if(!anchor.isConnected || state.idx !== mine) return;
+        show(words[k]);
+        if(k >= cues.length){ if(next) next(); return; }
+        const wait = ((cues[k + 1] ?? cues[k] + 0.5) - cues[k]) * 1000;
+        k++; setTimeout(walk, wait);
+      })();
+      return;
+    }""", "sayHighlighted signature")
+    html = edit(html,
+        """    const show = (word)=>{
+      if(word === active) return;
+      active?.classList.remove("wh-spoken");
+      word?.classList.add("wh-spoken");
+      active = word;
+    };
+""",
+        """    function show(word){
+      if(word === active) return;
+      active?.classList.remove("wh-spoken");
+      word?.classList.add("wh-spoken");
+      if(word && keep && keep.includes(word)) word.classList.add("wh-main");
+      active = word;
+    }
+""", "sayHighlighted show")
+    html = edit(html, "sayHighlighted(src, words, WORD_HUNT_LINE_CUES[a.line], next);",
+        """/* the action word stays lit only where it is being taught, or once the child has found it */
+        sayHighlighted(src, words, WORD_HUNT_LINE_CUES[a.line], next,
+          words.filter((w, i)=> w && d.tokens[i].t && (d.auto || isFound(i))));""", "readLine keeps the action word")
+
+    # 6c. T1: the card's sentence («राजू दौड़ता है») is read word by word, and its action word stays lit
+    html = edit(html, """      state.ownsAudio = true; state.demoRunning = true; setNavActive(false);
+      if(typeof setSwMood === "function") setSwMood("teach");
+      const onsets = """,
+        """      /* vo_t1_cN says «दौड़ना एक काम है। राजू दौड़ता है।»: the word, a gap, then the sentence */
+      const sayCat = (i, next)=>{
+        const c = d.cards[i], cat = cards[i].querySelector(".rp-cat");
+        if(cat && !cat.querySelector(".cat-w"))
+          cat.innerHTML = c.cat.split(" ").map(w => '<span class="cat-w">' + w + "</span>").join(" ");
+        const w = cat ? [...cat.querySelectorAll(".cat-w")] : [];
+        sayHighlighted(clip(c.audio), [cards[i].querySelector(".rp-word"), null, ...w],
+          ((CARD.word_cues || {}).cat || {})[c.audio], next, w.slice(1));
+      };
+      state.ownsAudio = true; state.demoRunning = true; setNavActive(false);
+      if(typeof setSwMood === "function") setSwMood("teach");
+      const onsets = """, "NAAM_MEET sentence reader")
+    html = edit(html, """        state.replayAudio = ()=> liveSeq(d.cards.flatMap((c, i) => [
+          { clip:clip(c.audio_word), el:cards[i], onset:onsets[i] }, { clip:clip(c.audio) }
+        ]));""",
+        """        state.replayAudio = ()=>{
+          let i = 0;
+          (function go(){
+            if(!live() || i >= n) return;
+            const j = i++;
+            sayCardWord(clip(d.cards[j].audio_word), cards[j], ()=> sayCat(j, ()=> setTimeout(go, 220)), onsets[j]);
+          })();
+        };""", "NAAM_MEET replay")
+    html = edit(html, """            f.classList.remove("nm-seq-hidden-c");
+            say(clip(c.audio), ()=>{""", """            f.classList.remove("nm-seq-hidden-c");
+            sayCat(i, ()=>{""", "NAAM_MEET live sentence")
+
     # 7. the hub and the iframe game
     hub = open(OLD_ENGINE, encoding="utf-8").read().replace("\r", "")
     hm = re.search(r"  /\* =+ WORD_HUB \(S02.*?\n  SlideModules\.WORD_HUB = \{.*?\n  \};\n", hub, re.S)
     if not hm:
         sys.exit("X  WORD_HUB not found in the pre-port S02 engine")
     hub_js = hm.group(0).replace("      _glyphs(wrap);\n", "")
+    # the word lights as it is spoken, like every other card; the hub's replay lights them in turn
+    hub_js = edit(hub_js, "say(clip(d.words[i].audio), ()=> setTimeout(step, 350));",
+                  "sayCardWord(clip(d.words[i].audio), cards[i], ()=> setTimeout(step, 350));", "hub word")
+    hub_js = edit(hub_js, "sayAll(d.words.map(w => clip(w.audio)).concat([A(slide, \"summary\")]), ()=>{});",
+                  "liveSeq(d.words.map((w, i) => ({ clip: clip(w.audio), el: cards[i] })), null, ()=> say(A(slide, \"summary\")));",
+                  "hub replay")
     html = edit(html, "  /* ================================================================ the rope LANDING */",
                 hub_js + IFRAME_MODULE + "  /* ================================================================ the rope LANDING */",
                 "modules")
