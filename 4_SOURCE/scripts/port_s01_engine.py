@@ -14,7 +14,7 @@ and behave exactly the same, so this script takes S01's HTML as it is and change
        - IFRAME_GAME (page 16: the submarine game in Swiftee_Kriya_Quest_Enhanced.html);
   3. S01's word-timing tables belong to S01's recordings. S02's own live in 4_SOURCE/word_cues.json
      (made by time_words.py) and reach the engine through the card: CARD.word_cues / data.word_onsets;
-  4. S02's pictures have many shapes, so every picture frame shows the whole picture (S01 crops to fill).
+  4. S02 fits the whole picture to each frame, including when the picture and frame have different shapes.
 
 Clip lengths (assets.audio_dur) are measured from the files on every run, so run it again after
 new voice-overs are generated:   python3 4_SOURCE/scripts/port_s01_engine.py
@@ -29,7 +29,6 @@ S02_BUILD = os.path.join(S02, "3_BUILD")
 OUT_HTML = os.path.join(S02_BUILD, "HI03H05_L02_S02.html")
 CARD_JSON = os.path.join(S02_BUILD, "card.json")
 WORD_CUES = os.path.join(S02, "4_SOURCE", "word_cues.json")
-OLD_ENGINE = os.path.join(S02, "4_SOURCE", "engine_local", "s02_engine_before_port.html")
 
 
 # ------------------------------------------------------------------ clip lengths
@@ -178,42 +177,90 @@ S02_CSS = r"""
 .rs-card.no-pic, .rs-n3 .rs-card.no-pic{ width:200px !important; min-width:0; padding:16px 10px; margin:0 7px; }
 .rs-card.no-pic .rp-word{ font-size:34px; white-space:nowrap; }
 .nm-card .rp-cat{ font-size:17px; white-space:nowrap; padding:0 9px; }
-/* --- the whole picture always shows: never cropped by its frame --- */
-.rp-pic{ box-sizing:border-box; padding:12px 10px 2px; }
-.rp-card .rp-img{ object-fit:contain; object-position:center; }
-.sc-optpic{ box-sizing:border-box; padding:8px 8px 0; object-fit:contain; object-position:center; }
-.wh-simg{ object-fit:contain; }
+/* --- picture frames: the entire illustration fills the available area --- */
+.lesson-photo{ position:relative; display:grid; place-items:center; overflow:hidden;
+  line-height:0; }
+.lesson-photo > img:is(.rp-img,.rp-climg,.wh-simg,.sc-img,.sc-optpic){ object-fit:fill; }
+.lr-card.has-pic{ --rope-photo-height:154px; gap:2px; padding-bottom:4px; }
+.rp-clpic.lesson-photo{ border-radius:8px; }
+.sc-opt:has(> .sc-option-photo){ padding:0 0 8px; overflow:hidden; }
+.sc-option-photo{ width:100%; }
+.lesson-scene-photo{ border-radius:20px; }
+.wh-scene .lesson-scene-photo{ box-shadow:0 8px 18px rgba(11,61,140,.12); }
+.lesson-scene-photo :is(.wh-simg,.sc-img){ display:block; border-radius:0; box-shadow:none; }
 /* --- reading: each word lights as it is spoken; the action word stays lit (T1, tutorial sentences) --- */
 .wh-w .wh-txt.wh-main, .wh-w.wh-hit .wh-txt.wh-main{ color:#FF8A00; }
 .nm-card .cat-w{ display:inline-block; transition:scale 140ms ease-out, color 140ms ease-out; }
 .nm-card .cat-w.wh-spoken{ scale:1.16; color:#FFE27A; }
 .nm-card .cat-w.wh-main{ color:#FFE27A; }
-.hb-center .ink-glyph{ display:block; width:130px; font-size:36px !important; line-height:1.25; white-space:normal !important; }
-/* --- WORD_HUB (page 5): «काम वाले शब्द» circle + arrows to the words met so far --- */
+/* --- WORD_HUB (page 5): painted carousel --- */
 .hb-stage{ position:relative; width:1000px; height:480px; margin:0 auto; flex:0 0 auto; }
-.hb-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.hb-arrow{ stroke:#2E9E8F; stroke-width:5; stroke-linecap:round; fill:none; stroke-dasharray:100; stroke-dashoffset:0; }
-.hb-arrow.hb-seq-hidden{ opacity:0; }
-.hb-arrow.hb-draw{ animation:hbDraw .45s ease-out both; }
-@keyframes hbDraw{ from{ stroke-dashoffset:100; } to{ stroke-dashoffset:0; } }
-.hb-center{ position:absolute; left:50%; top:62.5%; width:192px; height:192px; margin:-96px 0 0 -96px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; text-align:center; padding:18px;
-  background:radial-gradient(circle at 35% 30%,#E6FBF6,#BDEDE2 70%); border:6px solid #2E9E8F;
-  box-shadow:0 10px 24px rgba(20,90,80,.18); font-family:var(--font-hi); font-size:34px; font-weight:800; color:#13574E; line-height:1.25; }
-.hb-center.is-on{ box-shadow:0 0 0 10px rgba(46,158,143,.25),0 10px 24px rgba(20,90,80,.18); }
-/* centred with `translate`, so the swing animation (which owns `transform`) cannot move the card */
-.hb-card{ position:absolute; translate:-50% -50%; width:150px; --rope-photo-height:92px; }
-.hb-card.rp-swing{ transform-origin:50% 0; }
+.hb-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.hb-line{ stroke:#689A92; stroke-width:3; stroke-linecap:round; opacity:.75; transition:opacity .25s ease; }
+.hb-line.hb-seq-hidden{ opacity:0; }
+.hb-wheel{ position:absolute; z-index:2; left:50%; width:280px; aspect-ratio:1;
+  display:grid; place-items:center; border:6px solid #987052; border-radius:50%; background:#FFF2CE;
+  transform:translate(-50%,-50%) scale(var(--hb-scale,1));
+  transition:transform .59s cubic-bezier(.22,.75,.24,1);
+  box-shadow:0 0 0 3px #FFF0C9,0 0 0 6px #D4A86D,0 14px 27px #10294338; }
+.hb-wheel::after{ content:""; position:absolute; z-index:1; inset:3%; border:1px solid #FFFFFFB8;
+  border-radius:50%; pointer-events:none; }
+.hb-rotor{ position:absolute; inset:0; transform:rotate(var(--hb-turn,0deg));
+  transition:transform var(--hb-turn-duration,.68s) cubic-bezier(.25,.66,.26,1); }
+.hb-rotor::before{ content:""; position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle,transparent 64%,#FFF2CE77 64.1% 65.25%,transparent 65.5%),
+    conic-gradient(from -36deg,#6EB6AC 0 71deg,#FFF0CD 71deg 73deg,#E9B761 73deg 143deg,#FFF0CD 143deg 145deg,
+    #E58B74 145deg 215deg,#FFF0CD 215deg 217deg,#88ABC9 217deg 287deg,#FFF0CD 287deg 289deg,#A9B879 289deg 359deg,#FFF0CD 359deg); }
+.hb-thumb{ position:absolute; width:21%; height:21%; display:grid; place-items:center; padding:2px;
+  background:#FFF8EC; border:2px solid #FFF9E8; border-radius:8px; box-shadow:0 3px 7px #17221C64;
+  transform:translate(-50%,-50%) rotate(calc(0deg - var(--hb-turn,0deg)));
+  transition:transform var(--hb-turn-duration,.68s) cubic-bezier(.25,.66,.26,1); }
+.hb-thumb.hb-seq-hidden, .hb-card.hb-seq-hidden{ visibility:hidden; }
+.hb-mini-img, .hb-flight-img{ width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; }
+.hb-mini-emoji{ font-size:24px; }
+.hb-center{ position:relative; z-index:2; width:40%; aspect-ratio:1; display:grid; place-items:center;
+  border:2px solid #987052; border-radius:50%; padding:7px; background:#FFF4D6; color:#184763;
+  text-align:center; font:800 25px/1.18 var(--font-hi);
+  box-shadow:0 2px 0 #FFF0C9,inset 0 0 0 4px #F0DEAE; }
+.hb-center.is-on{ box-shadow:0 0 0 8px #FFF0C9A0,inset 0 0 0 4px #F0DEAE; }
+.hb-card{ position:absolute; z-index:1; translate:-50% -50%; width:150px; --rope-photo-height:110px; }
 .hb-card .rp-word{ font-size:28px; }
-.hb-card.hb-seq-hidden{ visibility:hidden; }
 .hb-card.is-on{ border-color:#2E9E8F; box-shadow:0 0 0 6px rgba(46,158,143,.28),0 6px 14px rgba(90,60,20,.12); }
+.hb-flight{ position:absolute; z-index:4; display:grid; place-items:center; padding:4px; border-radius:10px;
+  background:#FFF8EC; box-shadow:0 8px 22px #184A5150; pointer-events:none; }
 .stage.tut .hb-stage{ transform:scale(.88); transform-origin:top center; margin-bottom:-140px; }
-@media (prefers-reduced-motion:reduce){ .hb-arrow.hb-draw{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .hb-wheel, .hb-rotor, .hb-thumb, .hb-line{ transition:none; } }
 /* --- IFRAME_GAME (page 16): the submarine game fills the stage --- */
 body:has(.pg-box.pg-iframe){ background:#06324f; }
 .pg-box.pg-iframe{ background:#06324f; }
 .pg-frame{ width:100%; height:100%; border:0; display:block; animation:gameSessionArrive .38s ease-out both; }
 @keyframes gameSessionArrive{ from{opacity:0} to{opacity:1} }
+/* ═══ CALM UNDERWATER THEME (whole lesson) ═══════════════════════════════════
+   The lesson ends in the submarine game under the sea, so every page now lives there too: a soft
+   aqua water gradient with bubbles at the edges. The learning board uses a pale aqua wash
+   with a teal rim. The landing card shares the water palette. */
+body.guided-page{ background-color:#A9E5E8; }
+.stage, .stage.thm-toybox, body.guided-page .stage, .sg-card:has(.rp-landing){
+  background:
+    radial-gradient(circle at 4% 82%, rgba(255,255,255,.6) 0 10px, transparent 11px),
+    radial-gradient(circle at 7% 72%, rgba(255,255,255,.6) 0 6px, transparent 7px),
+    radial-gradient(circle at 5% 63%, rgba(255,255,255,.6) 0 4px, transparent 5px),
+    radial-gradient(circle at 96% 28%, rgba(255,255,255,.6) 0 9px, transparent 10px),
+    radial-gradient(circle at 93% 19%, rgba(255,255,255,.6) 0 5px, transparent 6px),
+    radial-gradient(circle at 97% 12%, rgba(255,255,255,.6) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 90%, rgba(255,255,255,.6) 0 7px, transparent 8px),
+    linear-gradient(180deg, #BFEFF0 0%, #8FDCE0 100%);
+}
+body:has(.stage.game-on){ background:#06324F; }
+body:has(.stage.game-on) .stage.game-on{ background:transparent; }
+.tut-card{
+  border-color:#27B5B9;
+  background-color:#EAF8F8;
+  background-image:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,.9), transparent 70%),
+                   linear-gradient(180deg, #F3FCFC 0%, #E2F6F6 100%);
+  background-size:auto;
+  box-shadow:0 6px 18px rgba(14,110,120,.16);
+}
 /* == S02 ADDITIONS :: END == */
 """
 
@@ -271,6 +318,32 @@ IFRAME_MODULE = r"""
 """
 
 
+def apply_lesson_photos(html):
+    anchor = "function letterCell(letter){"
+    helper = """function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
+  const foreground = imgOrEmoji(img, emoji, imageClass, emojiClass);
+  if(!img) return frameClass === "rp-pic" ? '<span class="rp-pic">' + foreground + "</span>" : foreground;
+  return '<span class="lesson-photo ' + frameClass + '">' + foreground + "</span>";
+}
+"""
+    html = edit(html, anchor, helper + anchor, "shared lesson photo frame")
+    html = edit(html,
+        """'<span class="rp-pic">' + imgOrEmoji(o.img, o.emoji, "rp-img", "rp-emoji") + "</span>" """.strip(),
+        'lessonPhoto(o.img, o.emoji, "rp-img", "rp-emoji", "rp-pic")', "rope card photo")
+    html = edit(html,
+        """'<span class="rp-clpic">' + imgOrEmoji(cl.img, cl.emoji, "rp-climg", "rp-clemoji") + "</span>" """.strip(),
+        'lessonPhoto(cl.img, cl.emoji, "rp-climg", "rp-clemoji", "rp-clpic")', "rope clip photo")
+    for args, frame in (
+        ('d.scene_img, d.scene_emoji, "wh-simg", "wh-semoji"', "lesson-scene-photo"),
+        ('d.scene_img, d.scene_emoji, "sc-img", "sc-emoji"', "lesson-scene-photo"),
+        ('d.demo.img, null, "sc-img", "sc-emoji"', "lesson-scene-photo"),
+        ('o.img, o.emoji, "sc-optpic", "sc-optemoji"', "sc-option-photo"),
+        ('replacement.img, replacement.emoji, "sc-optpic", "sc-optemoji"', "sc-option-photo"),
+    ):
+        html = edit(html, f"imgOrEmoji({args})", f'lessonPhoto({args}, "{frame}")', frame)
+    return html
+
+
 def port_engine(html, card):
     # 1. title + card
     html = edit(html, "<title>SwiftPAL · HI03H05_L02_S01 · नाम वाले शब्द</title>",
@@ -284,6 +357,8 @@ def port_engine(html, card):
     # 2. S02 styles
     html = edit(html, "/* == TRAIN STYLES :: END == */", S02_CSS + "\n/* == TRAIN STYLES :: END == */", "css")
 
+    # 2b. S02 look: calm underwater page colour (the stage and the board are painted in S02_CSS)
+    html = edit(html, '  --bg:#F2F7FA;   /* THE ONE page/stage background — off-white (whisper-warm so white cards stay visible). Change it HERE and it changes everywhere; no theme may override the stage background. Pure white = #FFFFFF. */', '  --bg:#A9E5E8;   /* page colour around the stage: calm underwater (see CALM UNDERWATER THEME at the end of the main stylesheet, which paints the stage itself). Was #F2F7FA. */', "bg colour")
     # 3. buildRope: a clip label may carry a picture (page 12)
     html = edit(html,
         """      s.innerHTML = (opts.clipLabels && opts.clipLabels[i]
@@ -436,30 +511,18 @@ def port_engine(html, card):
             sayCat(i, ()=>{""", "NAAM_MEET live sentence")
 
     # 7. the hub and the iframe game
-    hub = open(OLD_ENGINE, encoding="utf-8").read().replace("\r", "")
-    hm = re.search(r"  /\* =+ WORD_HUB \(S02.*?\n  SlideModules\.WORD_HUB = \{.*?\n  \};\n", hub, re.S)
-    if not hm:
-        sys.exit("X  WORD_HUB not found in the pre-port S02 engine")
-    hub_js = hm.group(0).replace("      _glyphs(wrap);\n", "")
-    # the word lights as it is spoken, like every other card; the hub's replay lights them in turn
-    hub_js = edit(hub_js, "say(clip(d.words[i].audio), ()=> setTimeout(step, 350));",
-                  "sayCardWord(clip(d.words[i].audio), cards[i], ()=> setTimeout(step, 350));", "hub word")
-    hub_js = edit(hub_js, "sayAll(d.words.map(w => clip(w.audio)).concat([A(slide, \"summary\")]), ()=>{});",
-                  "liveSeq(d.words.map((w, i) => ({ clip: clip(w.audio), el: cards[i] })), null, ()=> say(A(slide, \"summary\")));",
-                  "hub replay")
+    with open(os.path.join(S02, "4_SOURCE", "engine_local", "hub_carousel.js"), encoding="utf-8") as source:
+        hub_js = source.read()
     html = edit(html, "  /* ================================================================ the rope LANDING */",
                 hub_js + IFRAME_MODULE + "  /* ================================================================ the rope LANDING */",
                 "modules")
-    return html
+    return apply_lesson_photos(html)
 
 
 def main():
     s01_html = open(S01_HTML, encoding="utf-8").read()
     m = re.search(r'<script type="application/json" id="cardData">(.*?)</script>', s01_html, re.S)
     s01_card = json.loads(m.group(1))
-    if not os.path.exists(OLD_ENGINE):
-        os.makedirs(os.path.dirname(OLD_ENGINE), exist_ok=True)
-        open(OLD_ENGINE, "w", encoding="utf-8").write(open(OUT_HTML, encoding="utf-8").read())
     card = build_card(s01_card)
     html = port_engine(s01_html, card)
     open(OUT_HTML, "w", encoding="utf-8").write(html)
