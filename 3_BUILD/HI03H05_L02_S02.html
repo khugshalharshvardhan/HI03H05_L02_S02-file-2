@@ -1196,7 +1196,7 @@ body.gating .stage-wrap{background:transparent;}
    Routed by mountSlide when slide.phase==='tutorial' (type-agnostic). Header hidden; prompt lives IN
    the card; the full standing Swiftie straddles the bottom-left corner with a shoulder audio chip. */
 .stage.tut{background:#FFFFFF;}
-body.tut-page{background:#FFFFFF;}
+body.tut-page:not(.is-start){background:#FFFFFF;}
 .stage.tut .header-row{display:none;}
 .stage.tut .mascot-wrap{display:none;}          /* header avatar off — the tut-mascot is the only Swiftie */
 .stage.tut .slide-stage{padding:96px 100px 92px;}
@@ -4335,6 +4335,7 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
 .sc-option-photo{ width:100%; }
 .lesson-scene-photo{ border-radius:20px; }
 .wh-scene .lesson-scene-photo{ box-shadow:0 8px 18px rgba(11,61,140,.12); }
+.wh-stage.wh-guided-example .wh-simg{ width:312px; height:312px; }
 .lesson-scene-photo :is(.wh-simg,.sc-img){ display:block; border-radius:0; box-shadow:none; }
 /* --- reading: each word lights as it is spoken; the action word stays lit (T1, tutorial sentences) --- */
 .wh-w .wh-txt.wh-main, .wh-w.wh-hit .wh-txt.wh-main{ color:#FF8A00; }
@@ -4346,7 +4347,7 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
 .hb-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .hb-line{ stroke:#689A92; stroke-width:3; stroke-linecap:round; opacity:.75; transition:opacity .25s ease; }
 .hb-line.hb-seq-hidden{ opacity:0; }
-.hb-wheel{ position:absolute; z-index:2; left:50%; width:280px; aspect-ratio:1;
+.hb-wheel{ position:absolute; z-index:2; left:50%; width:312px; aspect-ratio:1;
   display:grid; place-items:center; border:6px solid #987052; border-radius:50%; background:#FFF2CE;
   transform:translate(-50%,-50%) scale(var(--hb-scale,1));
   transition:transform .59s cubic-bezier(.22,.75,.24,1);
@@ -4376,19 +4377,21 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
 .hb-card.is-on{ border-color:#2E9E8F; box-shadow:0 0 0 6px rgba(46,158,143,.28),0 6px 14px rgba(90,60,20,.12); }
 .hb-flight{ position:absolute; z-index:4; display:grid; place-items:center; padding:4px; border-radius:10px;
   background:#FFF8EC; box-shadow:0 8px 22px #184A5150; pointer-events:none; }
+.stage.tut.no-head:has(.hb-stage) .slide-stage{ padding:var(--activity-frame-inset); }
+.tut-card:has(.hb-stage) .tut-mascot{ left:-24px; bottom:-12px; }
+.tut-card:has(.hb-stage) .tut-audio{ left:88px; bottom:-14px; }
 .stage.tut .hb-stage{ transform:scale(.88); transform-origin:top center; margin-bottom:-140px; }
 @media (prefers-reduced-motion:reduce){ .hb-wheel, .hb-rotor, .hb-thumb, .hb-line{ transition:none; } }
-/* --- IFRAME_GAME (page 16): the submarine game fills the stage --- */
+/* --- IFRAME_GAME (page 16): the submarine game fills the viewport --- */
 body:has(.pg-box.pg-iframe){ background:#06324f; }
-.pg-box.pg-iframe{ background:#06324f; }
+.pg-box.pg-iframe{ position:fixed; inset:0; background:#06324f; }
 .pg-frame{ width:100%; height:100%; border:0; display:block; animation:gameSessionArrive .38s ease-out both; }
 @keyframes gameSessionArrive{ from{opacity:0} to{opacity:1} }
-/* ═══ CALM UNDERWATER THEME (whole lesson) ═══════════════════════════════════
-   The lesson ends in the submarine game under the sea, so every page now lives there too: a soft
-   aqua water gradient with bubbles at the edges. The learning board uses a pale aqua wash
-   with a teal rim. The landing card shares the water palette. */
-body.guided-page{ background-color:#A9E5E8; }
-.stage, .stage.thm-toybox, body.guided-page .stage, .sg-card:has(.rp-landing){
+/* ═══ CALM UNDERWATER THEME ═════════════════════════════════════════════════
+   Tutorial slides use the shared white stage and blue grid-paper teaching board. */
+:root{ --s02-water:linear-gradient(180deg, #BFEFF0 0%, #8FDCE0 100%); }
+body:not(.is-start,.is-end,.bal-page,.tut-page){ background:var(--s02-water); }
+.stage:not(.tut), body.guided-page .stage:not(.tut), .sg-card:has(.rp-landing){
   background:
     radial-gradient(circle at 4% 82%, rgba(255,255,255,.6) 0 10px, transparent 11px),
     radial-gradient(circle at 7% 72%, rgba(255,255,255,.6) 0 6px, transparent 7px),
@@ -4397,46 +4400,13 @@ body.guided-page{ background-color:#A9E5E8; }
     radial-gradient(circle at 93% 19%, rgba(255,255,255,.6) 0 5px, transparent 6px),
     radial-gradient(circle at 97% 12%, rgba(255,255,255,.6) 0 3px, transparent 4px),
     radial-gradient(circle at 92% 90%, rgba(255,255,255,.6) 0 7px, transparent 8px),
-    linear-gradient(180deg, #BFEFF0 0%, #8FDCE0 100%);
+    var(--s02-water);
 }
 body:has(.stage.game-on){ background:#06324F; }
 body:has(.stage.game-on) .stage.game-on{ background:transparent; }
-.tut-card{
-  border-color:#27B5B9;
-  background-color:#EAF8F8;
-  background-image:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,.9), transparent 70%),
-                   linear-gradient(180deg, #F3FCFC 0%, #E2F6F6 100%);
-  background-size:auto;
-  box-shadow:0 6px 18px rgba(14,110,120,.16);
-}
 /* == S02 ADDITIONS :: END == */
 
 /* == TRAIN STYLES :: END == */
-/* ═══ CALM UNDERWATER THEME (whole lesson) ═══════════════════════════════════
-   The lesson ends in the submarine game under the sea, so every page now lives there too: a soft
-   aqua water gradient with a few bubbles kept to the corners (never behind the content), and the
-   board becomes pale aqua glass with a teal rim. No !important, so the start and end screens
-   (body.is-start / body.is-end .stage{transparent !important}) still show their own art. */
-body.guided-page{ background-color:#A9E5E8; }   /* guided pages had S01's mint watercolour paper */
-.stage, .stage.thm-toybox, body.guided-page .stage{
-  background:
-    radial-gradient(circle at 4% 82%, rgba(255,255,255,.6) 0 10px, transparent 11px),
-    radial-gradient(circle at 7% 72%, rgba(255,255,255,.6) 0 6px, transparent 7px),
-    radial-gradient(circle at 5% 63%, rgba(255,255,255,.6) 0 4px, transparent 5px),
-    radial-gradient(circle at 96% 28%, rgba(255,255,255,.6) 0 9px, transparent 10px),
-    radial-gradient(circle at 93% 19%, rgba(255,255,255,.6) 0 5px, transparent 6px),
-    radial-gradient(circle at 97% 12%, rgba(255,255,255,.6) 0 3px, transparent 4px),
-    radial-gradient(circle at 92% 90%, rgba(255,255,255,.6) 0 7px, transparent 8px),
-    linear-gradient(180deg, #BFEFF0 0%, #8FDCE0 100%);
-}
-.tut-card{
-  border-color:#27B5B9;
-  background-color:#EAF8F8;
-  background-image:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,.9), transparent 70%),
-                   linear-gradient(180deg, #F3FCFC 0%, #E2F6F6 100%);
-  background-size:auto;
-  box-shadow:0 6px 18px rgba(14,110,120,.16);
-}
 </style>
 </head>
 <body class="is-start">
@@ -19098,6 +19068,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       wrap.classList.toggle("wh-large", slide.id !== "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
+      wrap.classList.toggle("wh-guided-example", slide.id === "T3a" || slide.id === "T3b");
       host.appendChild(wrap);
       const targets = d.tokens.map((t, i) => (t.t ? i : -1)).filter(i => i >= 0);
       const nT = targets.length;
@@ -19710,7 +19681,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     mount(host, slide){
       noHeadSync(state.idx);
       const d = slide.data, mine = state.idx;
-      const width = 1000, height = 480, cx = 500, cy = 322;
+      const width = 1000, height = 480, cx = 500, cy = 358;
       const spots = [[130,130], [130,390], [500,72], [870,130], [870,390], [500,439]];
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
       const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -19723,7 +19694,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       wheel.style.top = cy + "px";
       const track = wrap.querySelector(".hb-svg"), center = wrap.querySelector(".hb-center");
       const live = () => wrap.isConnected && state.idx === mine;
-      const finalScale = .66;
+      const finalScale = .72;
       let turn = 0, finished = false;
       const entries = d.words.map((word, i) => {
         const [x, y] = spots[i];
@@ -19877,7 +19848,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       fr.src = d.src + "?embed=1";
       box.appendChild(fr);
       stage.classList.add("game-on");
-      stage.appendChild(box);
+      document.body.appendChild(box);
       const send = ()=>{ try { fr.contentWindow.postMessage({ type: "swiftpal-game-config", config: d }, "*"); } catch(e){} };
       if(window.__pgMsg) window.removeEventListener("message", window.__pgMsg);
       window.__pgMsg = (e)=>{
@@ -21021,7 +20992,7 @@ function buildDevNav(){
   const sync = ()=>{ const i = cur(); const s = CARD.slides[i]; if(document.activeElement !== sel) sel.value = i;
     lbl.textContent = (i+1) + "/" + CARD.slides.length + (s ? " · " + s.id : ""); };
   const go = (i)=>{ i = Math.max(0, Math.min(i, CARD.slides.length - 1)); leaveStart(); mountSlide(i); sync(); };
-  land.onclick = ()=>{ const sg = $("startGate"); if(sg){ sg.classList.remove("hidden"); document.body.classList.add("is-start"); } if(window.__armStartNudge) window.__armStartNudge(); };
+  land.onclick = ()=>{ gameTeardown(); const sg = $("startGate"); if(sg){ sg.classList.remove("hidden"); document.body.classList.add("is-start"); } if(window.__armStartNudge) window.__armStartNudge(); };
   first.onclick = ()=> go(0); prev.onclick = ()=> go(cur() - 1); next.onclick = ()=> go(cur() + 1); last.onclick = ()=> go(CARD.slides.length - 1);
   sel.onchange = ()=> go(parseInt(sel.value, 10));
   bar.append(land, first, prev, sel, lbl, next, last);

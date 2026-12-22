@@ -4,20 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>क्रिया की खोज: सबमरीन रे शूटर</title>
+<link rel="preload" as="image" href="assets/kriya_mela/underwater-3d/wreck.jpg">
+<link rel="preload" as="image" href="assets/kriya_mela/underwater-3d/cave.jpg">
+<link rel="preload" as="image" href="assets/kriya_mela/bubbles/shell-cradle-coral.png">
+<link rel="preload" as="image" href="assets/kriya_mela/bubbles/shell-cradle-lavender.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;touch-action:none;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
   font-family:'Baloo 2','Noto Sans Devanagari','Mangal',sans-serif}
-#stage{position:absolute;left:0;top:0;width:1333px;height:750px;transform-origin:0 0;overflow:hidden;background:#07375d;touch-action:none}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#07375d;touch-action:none}
 
 /* ===== background: same art and layers as the current game ===== */
-#ocean{position:absolute;inset:0 auto 0 0;display:flex;width:3999px;pointer-events:none;will-change:transform}
-#ocean span{flex:0 0 1333px;background:var(--seascape,url("assets/kriya_mela/underwater-3d/ocean.jpg")) center/cover no-repeat}
-#ocean[data-area="wreck"]{--seascape:url("assets/kriya_mela/underwater-3d/wreck.jpg")}
-#ocean[data-area="cave"]{--seascape:url("assets/kriya_mela/underwater-3d/cave.jpg")}
-#ocean span:nth-child(2){transform:scaleX(-1)}
+#sea{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.ocean-track{position:absolute;inset:0 auto 0 0;display:flex;width:max-content}
+.ocean-track span{flex:0 0 1333px;background:var(--seascape,url("assets/kriya_mela/underwater-3d/ocean.jpg")) center/cover no-repeat}
+.ocean-track[data-area="wreck"]{--seascape:url("assets/kriya_mela/underwater-3d/wreck.jpg")}
+.ocean-track[data-area="cave"]{--seascape:url("assets/kriya_mela/underwater-3d/cave.jpg")}
+.ocean-track span:nth-child(even){transform:scaleX(-1)}
+#incoming-ocean{opacity:0}
+#dive-light{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 62% 20%,var(--dive-tint),transparent 72%),
+             linear-gradient(180deg,transparent,#071934)}
+#dive-light[data-area="wreck"]{--dive-tint:#42e0d6}
+#dive-light[data-area="cave"]{--dive-tint:#ab8bff}
 #current{position:absolute;inset:165px 0 62px;pointer-events:none;opacity:.45;
   background-image:radial-gradient(circle at 14% 21%,#b6eaff 0 1px,transparent 2px),radial-gradient(circle at 68% 73%,#b6eaff 0 1px,transparent 2px),
     radial-gradient(circle at 41% 46%,#7dc8e9 0 1px,transparent 2px),radial-gradient(circle at 87% 88%,#b6eaff 0 1px,transparent 2px);
@@ -43,7 +54,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
   background:radial-gradient(circle at 32% 30%,#ffffffd0 0 18%,#c9f4ff30 40%,#ffffff10 70%);pointer-events:none;z-index:9}
 
 /* ===== submarine (2D set) ===== */
-#sub{position:absolute;left:190px;top:0;width:322px;height:245px;z-index:10;pointer-events:none}
+#sub{position:absolute;left:0;top:0;width:322px;height:245px;z-index:10;pointer-events:none}
 #sub .tilt,#sub .shake{position:absolute;inset:0}
 #sub .tilt{transform-origin:161px 122.5px}
 #sub .shake.hit{animation:hitShake .55s cubic-bezier(.36,.07,.19,.97)}
@@ -81,42 +92,88 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 .emitter.fire .waves i{animation:wave .38s ease-out forwards}
 .emitter.fire .waves i:nth-child(2){animation-delay:.07s}.emitter.fire .waves i:nth-child(3){animation-delay:.14s}
 @keyframes wave{0%{opacity:1;transform:translateX(-18px) scale(.4)}100%{opacity:0;transform:translateX(26px) scale(1.15)}}
-/* cosmetic damage, stage 2+ */
-.dmg{position:absolute;left:94px;top:76px;width:48px;height:44px;opacity:0;transition:opacity .35s;pointer-events:none}
-#sub.d2 .dmg,#sub.d3 .dmg{opacity:1}
-.dmg .scorch{opacity:0;transition:opacity .35s}
-#sub.d3 .dmg .scorch{opacity:1}
+/* Hull cracks are anchored to the sprite so they follow its tilt and recoil. */
+.dmg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dmg .crack{fill:none;stroke:#66360b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 0 #fff2a4);opacity:0}
+#sub[data-damage="1"] .crack-1,#sub[data-damage="2"] :is(.crack-1,.crack-2),#sub[data-damage="3"] .crack{opacity:1}
+.dmg .scorch{fill:#7b3709;opacity:0;transition:opacity .2s}
+#sub[data-damage="3"] .scorch{opacity:.36}
 
-/* ===== target capsules: glass pods with golden rims ===== */
+/* ===== Shell Cradle and Turtle Float answer bubbles ===== */
 #world{position:absolute;inset:0;z-index:8;pointer-events:none}
 .pod{position:absolute;left:0;top:0;width:var(--d);height:var(--d);pointer-events:auto;cursor:pointer;will-change:transform}
+.pod.waiting{visibility:hidden}
 .pod .shell,.pod .content{position:absolute;inset:0}
-.pod .glass{position:absolute;inset:0;border-radius:50%;border:7px solid transparent;
-  background:radial-gradient(circle at 30% 22%,#ffffffd8 0 5%,#ffffff40 10%,transparent 17%) padding-box,
-    radial-gradient(circle at 70% 82%,#ffffff40,transparent 22%) padding-box,
-    radial-gradient(circle at 50% 42%,var(--c1) 0%,var(--c2) 58%,var(--c3) 100%) padding-box,
-    linear-gradient(150deg,#fff6c4,#ffcf33 28%,#c98a12 55%,#ffe27a 78%,#9a6206) border-box;
-  box-shadow:0 7px 16px #0008,inset 0 0 20px #ffffff75,0 0 24px var(--c2)}
-.pod .cap{position:absolute;left:50%;width:38px;height:17px;margin-left:-19px;border:2px solid #6b4206;
-  background:linear-gradient(#fff3a6,#ffcf33 45%,#c98a12)}
-.pod .cap.t{top:-11px;border-radius:12px 12px 4px 4px}
-.pod .cap.b{bottom:-11px;border-radius:4px 4px 12px 12px}
-.pod .cap.t::after{content:"";position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff,#5ff4ff 45%,#0b8a9a);border:2px solid #6b4206}
-.pod .fin{position:absolute;top:50%;width:14px;height:46px;margin-top:-23px;border:2px solid #6b4206;border-radius:8px;
-  background:linear-gradient(90deg,#c98a12,#ffe27a 50%,#c98a12)}
-.pod .fin.l{left:-9px}.pod .fin.r{right:-9px}
+.pod .glass{position:absolute;inset:0;border-radius:50%;border:3px solid var(--c1);
+  background:radial-gradient(ellipse at 27% 19%,#fff9 0 8%,transparent 9%) 0 0/100% 100%,
+    radial-gradient(ellipse at 17% 32%,#fff7 0 3%,transparent 4%) 0 0/100% 100%,
+    radial-gradient(circle at 42% 30%,var(--c1),var(--c2) 66%,var(--c3));
+  box-shadow:0 5px 12px #01233d65,inset 0 0 15px #fff6}
+.pod .glass::before{content:"";position:absolute;inset:3px;border-radius:50%;
+  border:1px solid #efffff87;pointer-events:none}
+.pod.cradle{--cradle-art:url("assets/kriya_mela/bubbles/shell-cradle-coral.png")}
+.pod.cradle[data-cradle-color="lavender"]{--cradle-art:url("assets/kriya_mela/bubbles/shell-cradle-lavender.png")}
+.pod.cradle .glass{inset:-8% 0 -8%;border:0;border-radius:0;box-shadow:none;
+  background:var(--cradle-art) center/contain no-repeat}
+.pod.cradle .glass::before{content:none}
+.pod.cradle .pic,.pod.cradle .emo{margin-top:-28%}
+.pod .turtle-head,.pod .flipper{position:absolute;border:2px solid var(--c1);
+  background:linear-gradient(155deg,var(--c1),var(--c2) 75%,var(--c3));
+  box-shadow:inset 0 1px 2px #fff9,0 2px 4px #03283e50}
+.pod .turtle-head{left:-3%;top:-12%;width:33%;height:34%;border-radius:50%;rotate:-13deg;
+  background:radial-gradient(ellipse at 17% 28%,var(--c3) 0 5%,transparent 6%),
+    radial-gradient(ellipse at 79% 17%,var(--c3) 0 6%,transparent 7%),
+    radial-gradient(circle at 24% 54%,#ff9199b5 0 6%,transparent 7%),
+    radial-gradient(circle at 75% 54%,#ff9199b5 0 6%,transparent 7%),
+    linear-gradient(155deg,var(--c1),var(--c2))}
+.pod .turtle-eyes::before,.pod .turtle-eyes::after{content:"";position:absolute;top:34%;width:13%;height:10%;
+  border:solid #183c46;border-width:2px 2px 0;border-radius:12px 12px 0 0}
+.pod .turtle-eyes::before{left:26%}
+.pod .turtle-eyes::after{right:26%}
+.pod .turtle-smile{position:absolute;top:51%;left:40%;width:22%;height:13%;
+  border-radius:25% 25% 70% 70%;background:#553841;
+  box-shadow:inset 0 -2px #f195a3}
+.pod .flipper{bottom:-2%;width:28%;height:16%;border-radius:50%;
+  background:radial-gradient(ellipse at 23% 41%,var(--c3) 0 9%,transparent 10%),
+    radial-gradient(ellipse at 42% 67%,var(--c3) 0 6%,transparent 7%),
+    linear-gradient(155deg,var(--c1),var(--c2) 72%,var(--c3))}
+.pod .flipper.l{left:-2%;rotate:-42deg}
+.pod .flipper.r{right:-2%;rotate:42deg;scale:-1 1}
 .pod .content{display:flex;align-items:center;justify-content:center;pointer-events:none}
-.pod .pic{width:60%;height:54%;object-fit:contain;margin-top:-16%;filter:drop-shadow(0 3px 4px #0007)}
-.pod .emo{font-size:calc(var(--d) * .34);line-height:1;margin-top:-16%;filter:drop-shadow(0 3px 4px #0007)}
-.pod .plate{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;padding:0 13px;border-radius:14px;
-  background:linear-gradient(#fffdf5,#ffe9b8);border:3px solid #c98a12;color:#4a2805;font-weight:800;
-  font-size:calc(var(--d) * .175);line-height:1.38;box-shadow:0 3px 0 #8a5a0c}
-.pod.textonly .plate{bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--d) * .2);padding:2px 14px}
+.pod .pic{width:63%;height:58%;object-fit:contain;margin-top:-20%;filter:drop-shadow(0 2px 3px #04233e3d)}
+.pod .emo{font-size:calc(var(--d) * .34);line-height:1;margin-top:-20%;filter:drop-shadow(0 2px 3px #04233e3d)}
+.pod .plate{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);box-sizing:border-box;
+  max-width:86%;width:max-content;white-space:normal;text-align:center;padding:3px 12px;border-radius:999px;
+  background:#fff5db;border:1px solid #fffdf5;color:#12314f;font-weight:800;
+  font-size:calc(var(--d) * .175);line-height:1.35;box-shadow:0 2px 4px #11456945}
+.pod.textonly .plate{bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--d) * .2);
+  padding:6px 12px;border-radius:19px}
+.pod.cradle .plate{top:84%;bottom:auto;transform:translate(-50%,-50%);width:58%;
+  max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;background:none;
+  font-size:calc(var(--d) * .17);line-height:1.15}
+.pod.cradle.textonly .plate{width:56%;font-size:calc(var(--d) * .155)}
+.pod .fizz{position:absolute;inset:14%;border-radius:50%;overflow:hidden;pointer-events:none}
+.pod.cradle .fizz{inset:2% 17% 36%}
+.pod .fizz i{position:absolute;bottom:2%;width:7%;aspect-ratio:1;border-radius:50%;opacity:0;
+  border:1.5px solid #ffffffd0;background:radial-gradient(circle at 35% 30%,#fff 0 22%,#ffffff38 42%,transparent 70%);
+  animation:fizz 3.2s linear infinite;animation-delay:var(--dl,0s)}
+.pod .fizz i:nth-child(2){left:62%;width:5%;animation-duration:2.7s;animation-delay:calc(var(--dl,0s) - 1.1s)}
+.pod .fizz i:nth-child(1){left:26%}
+.pod .fizz i:nth-child(3){left:44%;width:9%;animation-duration:3.7s;animation-delay:calc(var(--dl,0s) - 2.2s)}
+@keyframes fizz{0%{translate:0 0;opacity:0}15%{opacity:.9}50%{translate:5px calc(var(--d) * -.3)}85%{opacity:.75}
+  100%{translate:-3px calc(var(--d) * -.6);opacity:0}}
+.pod .pic,.pod .emo{animation:picBob 2.8s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes picBob{from{translate:0 -4px;rotate:-4deg}to{translate:0 4px;rotate:4deg}}
+.pod .shell{animation:breathe 3.4s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.03 .975}}
+@media (prefers-reduced-motion:reduce){.pod .pic,.pod .emo,.pod .shell,.pod .fizz i{animation:none}}
 .pod.ann{z-index:2}.pod.ann .shell{animation:ann .5s ease-in-out infinite alternate}
 @keyframes ann{to{transform:scale(1.1);filter:brightness(1.25) drop-shadow(0 0 16px #fff)}}
 .pod.guide .glass{animation:guide .7s ease-in-out infinite alternate}
 @keyframes guide{to{box-shadow:0 0 0 8px #fff6a0,0 0 46px 14px #ffd54a,inset 0 0 20px #fff}}
+.pod.cradle.guide .glass{animation:cradleGuide .7s ease-in-out infinite alternate}
+@keyframes cradleGuide{to{filter:drop-shadow(0 0 9px #fff6a0) brightness(1.15)}}
 .pod.off{pointer-events:none;opacity:.38;filter:grayscale(.6)}
 .pod.locked .glass::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:3px dashed #bff8ff;animation:lock .3s ease-out forwards}
 @keyframes lock{from{transform:scale(1.4) rotate(40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
@@ -131,7 +188,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
   45%{border-color:#ffd08a;box-shadow:0 0 26px #ffa040,inset 0 0 22px #ffa040}100%{opacity:0;transform:scale(1.04)}}
 
 /* ===== effects layer ===== */
-#fx{position:absolute;inset:0;width:1333px;height:750px;z-index:12;pointer-events:none;overflow:visible}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;overflow:visible}
 #fx path{fill:none;stroke-linecap:round}
 .ray .o{stroke:#1fe0ff;stroke-width:30;opacity:.7;filter:url(#blur)}
 .ray .m{stroke:#5ff4ff;stroke-width:11}
@@ -139,6 +196,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 .ray.amber .o{stroke:#ff8a1f}.ray.amber .m{stroke:#ffb347}.ray.amber .c{stroke:#fff3d6}
 .ray ellipse{fill:none;stroke:#bff8ff;stroke-width:3}
 .ray.amber ellipse{stroke:#ffd08a}
+.ray.amber .bolt{fill:#fff3bf;stroke:#ff932e;stroke-width:3;filter:drop-shadow(0 0 6px #ff9a3c)}
 .p{position:absolute;pointer-events:none;z-index:13}
 .shard{width:22px;height:22px;margin:-11px;border-radius:50%;border-top:4px solid #effdff;opacity:.95}
 .spk{width:14px;height:14px;margin:-7px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
@@ -199,16 +257,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 #tracker.full .tg{animation:tgPop .6s ease-in-out infinite alternate}
 
 /* ghost hand: onboarding and hint 3 only */
-#hand{position:absolute;left:0;top:0;width:96px;z-index:50;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 4px 6px #0007)}
+#hand{position:absolute;left:0;top:0;width:70px;z-index:50;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 4px 6px #0007)}
 #hand.on{opacity:1}
-#hand.tap{animation:tap .9s ease-in-out infinite}
-@keyframes tap{0%,100%{translate:0 0;scale:1}40%{translate:-6px -6px;scale:1}55%{translate:0 0;scale:.88}}
+/* a touch, not a drag: the hand stays in one place, pokes straight up onto the bubble's edge, presses, lifts */
+#hand{transform-origin:44% 6%}
+#hand.tap{animation:tap 1.1s ease-in-out infinite}
+@keyframes tap{0%,30%{translate:0 10px;scale:1}50%{translate:0 0;scale:1}60%{translate:0 0;scale:.86}72%{translate:0 0;scale:1}100%{translate:0 10px;scale:1}}
+.pod .touch{position:absolute;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
+  border:3px solid #fff;box-shadow:0 0 10px #bff8ff;opacity:0;animation:touch 1.1s ease-out infinite;z-index:3}
+@keyframes touch{0%,56%{opacity:0;scale:.3}62%{opacity:.95;scale:.45}100%{opacity:0;scale:1.5}}
+@media (prefers-reduced-motion:reduce){#hand.tap{animation:none}.pod .touch{animation:none;opacity:.8}}
 
-/* level transition sparkle sweep */
-#sweep{position:absolute;inset:0;z-index:45;pointer-events:none;opacity:0;
-  background:radial-gradient(circle at 50% 50%,#ffffffd0,#bff8ff90 35%,#0b5a7400 70%)}
-.sw-spk{position:absolute;z-index:46;pointer-events:none;width:18px;height:18px;margin:-9px;
-  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);background:#fff}
+/* Clear the playfield while Swiftee swims to the next area. */
+.plaque{transition:opacity .32s ease}
+#stage.diving .plaque{opacity:0}
+@media (prefers-reduced-motion:no-preference){#stage.diving .prop img{animation-duration:.23s}}
 
 /* final celebration */
 #finale{position:absolute;inset:0;z-index:55;pointer-events:none;background:radial-gradient(circle at 50% 55%,#0a5d8000,#021a2dc0 75%);animation:fadeIn .6s}
@@ -234,7 +297,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 <body>
 <div id="rotate"><div style="font-size:90px">🔄</div>कृपया टैबलेट को घुमाइए</div>
 <div id="stage">
-  <div id="ocean" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="sea" aria-hidden="true">
+    <div id="ocean" class="ocean-track"></div>
+    <div id="incoming-ocean" class="ocean-track"></div>
+  </div>
+  <div id="dive-light" aria-hidden="true"></div>
   <div id="decor" aria-hidden="true"></div>
   <div id="current" aria-hidden="true"></div>
   <div id="world"></div>
@@ -242,17 +309,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
     <div class="prop"><img src="assets/kriya_mela/sub2d/sub_propeller_sheet.png" alt=""></div><div class="wash"></div>
     <img class="ship" src="assets/kriya_mela/sub2d/sub_body.png" alt="">
     <img class="peri" src="assets/kriya_mela/sub2d/sub_periscope.png" alt="">
-    <svg class="dmg" viewBox="0 0 48 44" aria-hidden="true">
-      <g class="scorch"><ellipse cx="26" cy="24" rx="22" ry="17" fill="#3a2a1a" opacity=".35"/><path d="M8 30 L15 24 L12 18 M38 12 L32 20 L40 26" stroke="#4a3418" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-      <g transform="rotate(-14 24 22)"><rect x="9" y="11" width="30" height="21" rx="3" fill="#d9a520" stroke="#6b4206" stroke-width="2.5"/>
-        <path d="M30 11 L39 11 L39 19 Z" fill="#8a6a2a" stroke="#6b4206" stroke-width="2"/>
-        <circle cx="13" cy="15" r="2" fill="#6b4206"/><circle cx="13" cy="28" r="2" fill="#6b4206"/><circle cx="35" cy="28" r="2" fill="#6b4206"/>
-        <path d="M17 18 L22 22 L19 26 L25 29" stroke="#5a3a06" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <svg class="dmg" viewBox="0 0 302 245" aria-hidden="true">
+      <ellipse class="scorch" cx="72" cy="179" rx="17" ry="20"/>
+      <path class="crack crack-1" d="M161 202l9 7-2 7 8 7-2 10m-6-17-8 4m10-11 10-3"/>
+      <path class="crack crack-2" d="M143 105l5 8-5 8 9 4 6 8m-15-12-10 2m15-10 8-3"/>
+      <path class="crack crack-3" d="M64 159l8 9-3 9 8 7-4 11m-4-18-9 6m12-15 8 3"/>
     </svg>
     <div class="emitter"><div class="arm"><div class="barrel"></div><div class="band b1"></div><div class="band b2"></div><div class="lens"></div>
       <div class="waves"><i></i><i></i><i></i></div></div><div class="hub"></div></div>
   </div></div></div></div>
-  <svg id="fx" viewBox="0 0 1333 750" aria-hidden="true">
+  <svg id="fx" aria-hidden="true">
     <defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
   </svg>
   <div id="radar" class="plaque" role="status"><div class="scope"><div class="grid"></div><div class="sweep"></div>
@@ -261,17 +327,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
   <div id="sentence" class="plaque"></div>
   <div id="tracker" class="plaque" aria-label="लक्ष्य"></div>
   <img id="hand" src="assets/UI/nudge_hand_new.svg" alt="">
-  <div id="sweep"></div>
 </div>
 
 <script>
-/* ===== stage fit (16:9) ===== */
-let K=1;
-function fitStage(){const s=document.getElementById('stage');
-  const vw=(window.visualViewport||{}).width||innerWidth,vh=(window.visualViewport||{}).height||innerHeight;
-  K=Math.min(vw/1333,vh/750);s.style.transform=`translate(${(vw-1333*K)/2}px,${(vh-750*K)/2}px) scale(${K})`}
-['load','resize','orientationchange'].forEach(e=>addEventListener(e,fitStage));fitStage();
-
 /* ===== lesson bridge + analytics (spec section 10; align names with the platform contract before publishing) ===== */
 const EMBED=parent!==window;
 const LOG=[];
@@ -328,7 +386,7 @@ const SYN={
   hiss(){noise({dur:.7,vol:.045,f0:5000,f1:2500,kind:'highpass',attack:.05})},
   repair(){for(let i=0;i<3;i++)tone({type:'square',f0:420,f1:300,dur:.035,vol:.04,delay:i*.08});[1046,1318,1568].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.2,vol:.05,delay:.26+i*.07}))},
   hint(){tone({f0:660,dur:.18,vol:.06});tone({f0:880,dur:.22,vol:.06,delay:.14})},
-  sparkle(){[1568,2093,2637,3136].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.22,vol:.045,delay:i*.06}))},
+  swim(){noise({dur:1.25,vol:.075,f0:900,f1:190,kind:'lowpass',attack:.16})},
 };
 
 /* ===== voice: one Hindi voice, no overlaps, music ducks while it speaks ===== */
@@ -366,39 +424,71 @@ const WORDS_READY=Promise.race([new Promise(r=>setTimeout(r,1500)),Promise.all(O
 function picSrc(v){return v.startsWith('art:')?ART+v.slice(4)+'.png':v.startsWith('img:')?v.slice(4):''}
 const TUTORIAL={answer:'नाचना',wrong:['पेड़','मछली']};
 const LEVELS=[
-  {key:'target',area:'reef',size:150,approach:45,
+  {key:'target',area:'reef',size:150,approach:45,bubbleStyle:'cradle',
     questions:[['हँसना','दौड़ना','सेब'],['दौड़ना','बैठना','गेंद'],['पढ़ना','लिखना','किताब'],['खेलना','सोना','खिलौना'],['लिखना','खाना','पेंसिल']]
       .map(([answer,...wrong])=>({answer,wrong}))},
-  {key:'action',area:'wreck',size:136,approach:52,
+  {key:'action',area:'wreck',size:136,approach:52,bubbleStyle:'turtle',
     questions:[['कूदना','पेड़','गेंद'],['चलना','जूते','सड़क'],['सोना','तकिया','बिस्तर'],['नाचना','फूल','मोर'],['पीना','गिलास','बोतल']]
       .map(([answer,...wrong])=>({answer,wrong}))},
-  {key:'sentence',area:'cave',size:142,approach:45,text:true,
+  {key:'sentence',area:'cave',size:142,approach:45,text:true,bubbleStyle:'mixed',
     questions:[['रीना किताब पढ़ती है।','पढ़ती है','रीना','किताब'],['मोहन गेंद से खेलता है।','खेलता है','मोहन','गेंद'],
       ['बच्चा पानी पीता है।','पीता है','बच्चा','पानी'],['राधा चित्र बनाती है।','बनाती है','राधा','चित्र'],
       ['चिड़िया आकाश में उड़ती है।','उड़ती है','चिड़िया','आकाश']].map(([sentence,answer,...wrong])=>({sentence,answer,wrong}))},
 ];
-const PALETTES=[['#f6d2ff','#a347ff','#3f1585'],['#d2f5ff','#2fa8ff','#0b4a9a'],['#d8ffdc','#35c46a','#0d6b34'],['#ffd7e9','#ff5fa2','#8e1550'],['#d0fff7','#19c2b0','#086b63']];
+const TURTLE_PALETTES=[
+  ['#bcf8d2','#70d79d','#33a879'],
+  ['#c2f1ff','#74c9f0','#439bd1'],
+  ['#b9f7ec','#64d6ca','#329e9d'],
+  ['#d3f6b7','#9bd77e','#65a65c'],
+  ['#c7e9ff','#88b9eb','#568dca'],
+];
 const PRAISE=['बहुत बढ़िया!','शाबाश!','सही पहचाना!'];
 
 /* ===== state ===== */
-const SUBX=190,SUB_SPEED=76;          // 110 px/s at 1920 wide, scaled to the 1333 px stage
-let subY=430,targetY=430,tilt=0,float=0,travel=0,T=0,lastT=0;
+const SUB_SPEED=76;
+let K=1,viewWidth=1450,viewHeight=800;
+let subX=190,targetX=190,subY=430,targetY=430,tilt=0,float=0,travel=0,T=0,lastT=0;
 let level=0,qi=0,q=null,pods=[],busy=false,active=false,attempts=0,hintLvl=0,slow=1,idleT=0;
 let damage=0,tutorialOn=false,guided=false,qStart=0,finished=false;
 
 /* ===== background ===== */
-const ocean=$('#ocean'),current=$('#current'),decor=$('#decor');
+const sea=$('#sea'),ocean=$('#ocean'),incomingOcean=$('#incoming-ocean');
+const diveLight=$('#dive-light'),current=$('#current'),decor=$('#decor');
+let diving=false,swimBoost=0;
+const minY=()=>LEVELS[level].text?282:224;
+const maxY=()=>viewHeight-144;
+const maxX=()=>viewWidth*.36-225;
+function fitStage(){
+  const viewport=window.visualViewport;
+  const width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
+  K=Math.min(width/1450,height/800);
+  viewWidth=width/K;viewHeight=height/K;
+  stage.style.width=viewWidth+'px';stage.style.height=viewHeight+'px';
+  stage.style.transform=`scale(${K})`;
+  targetX=clamp(targetX,44,maxX());subX=clamp(subX,44,maxX());
+  targetY=clamp(targetY,minY(),maxY());subY=clamp(subY,minY(),maxY());
+  // Keep two tiles available for the scroll offset, plus enough to cover the viewport.
+  const tiles=2+Math.ceil(viewWidth/1333);
+  for(const track of [ocean,incomingOcean]){
+    while(track.children.length<tiles)track.appendChild(document.createElement('span'));
+    while(track.children.length>tiles)track.lastElementChild.remove();
+  }
+}
+addEventListener('resize',fitStage);
+window.visualViewport?.addEventListener('resize',fitStage);
+fitStage();
 function setArea(area){
+  if(ocean.dataset.area===area)return;
   ocean.dataset.area=area;decor.innerHTML='';
   const add=(cls,style)=>{const d=document.createElement('div');d.className=cls;Object.assign(d.style,style);decor.appendChild(d)};
   add('water-light',{});
-  [84,1198].forEach((edge,side)=>{for(let i=0;i<5;i++){const s=5+(i*3)%10;
+  [84,viewWidth-135].forEach((edge,side)=>{for(let i=0;i<5;i++){const s=5+(i*3)%10;
     add('reef-bubble',{left:(edge+i*14)+'px',width:s+'px',height:s+'px',animationDuration:(5.5+i*.46)+'s',animationDelay:(-i*1.31-side*.8)+'s'})}});
   if(area==='wreck')for(let i=0;i<30;i++){const s=2+Math.random()*4;
-    add('mote',{left:Math.random()*1333+'px',top:Math.random()*750+'px',width:s+'px',height:s+'px',opacity:.25+Math.random()*.4,
+    add('mote',{left:Math.random()*viewWidth+'px',top:Math.random()*viewHeight+'px',width:s+'px',height:s+'px',opacity:.25+Math.random()*.4,
       animationDuration:5+Math.random()*6+'s','--mx':(Math.random()-.5)*80+'px','--my':-(20+Math.random()*60)+'px'})}
   if(area==='cave')for(let i=0;i<22;i++){const s=10+Math.random()*22;
-    add('glow',{left:Math.random()*1333+'px',top:150+Math.random()*600+'px',width:s+'px',height:s+'px','--glow':'#9ff6ff',
+    add('glow',{left:Math.random()*viewWidth+'px',top:150+Math.random()*(viewHeight-150)+'px',width:s+'px',height:s+'px','--glow':'#9ff6ff',
       animationDuration:1.6+Math.random()*2.4+'s',animationDelay:-Math.random()*3+'s'})}
 }
 let fishIn=3+Math.random()*3;
@@ -406,7 +496,7 @@ function farFish(){
   const n=1+(Math.random()*3|0),y=200+Math.random()*420,w=26+Math.random()*16;
   for(let i=0;i<n;i++){const f=document.createElement('div');f.className='far-fish';f.style.width=w+'px';f.innerHTML=`<img src="${ART}fish.png" alt="">`;
     decor.appendChild(f);const dy=y+i*22,dur=14000+Math.random()*5000;
-    f.animate([{transform:`translate(${1360+i*40}px,${dy}px)`},{transform:`translate(${-80+i*40}px,${dy-30}px)`}],{duration:dur,easing:'linear'}).onfinish=()=>f.remove()}
+    f.animate([{transform:`translate(${viewWidth+27+i*40}px,${dy}px)`},{transform:`translate(${-80+i*40}px,${dy-30}px)`}],{duration:dur,easing:'linear'}).onfinish=()=>f.remove()}
 }
 function wake(){
   const p=toStage(14,166),r=4+Math.random()*9,b=document.createElement('div');b.className='mini';
@@ -419,14 +509,16 @@ function wake(){
 /* ===== submarine geometry: box coordinates → stage, following tilt ===== */
 function subTop(){return subY-123+float}
 function toStage(bx,by){const a=tilt*Math.PI/180,dx=bx-161,dy=by-122.5;
-  return{x:SUBX+161+dx*Math.cos(a)-dy*Math.sin(a),y:subTop()+122.5+dx*Math.sin(a)+dy*Math.cos(a)}}
-const PIVOT={x:296,y:176},BARREL=80,HULL={x:118,y:98};
+  return{x:subX+161+dx*Math.cos(a)-dy*Math.sin(a),y:subTop()+122.5+dx*Math.sin(a)+dy*Math.cos(a)}}
+const PIVOT={x:296,y:176},BARREL=80;
+const HULL_CRACKS=[{x:178,y:216},{x:153,y:121},{x:79,y:177}];
+const hullPoint=step=>HULL_CRACKS[clamp(step-1,0,HULL_CRACKS.length-1)];
 let emAng=0;
 function setEm(){arm.style.transform=`rotate(${emAng-tilt}deg)`}
 function muzzle(){const p=toStage(PIVOT.x,PIVOT.y),a=emAng*Math.PI/180;return{x:p.x+Math.cos(a)*BARREL,y:p.y+Math.sin(a)*BARREL}}
 function angTo(pod){const p=toStage(PIVOT.x,PIVOT.y);return clamp(Math.atan2(pod.y-p.y,pod.x-p.x)*180/Math.PI,-55,55)}
 function face(kind){$('#sub .ship').src=SUB2D+(kind==='worried'?'sub_body_worried.png':'sub_body.png')}
-function bump(cls){shakeEl.classList.remove(cls);void shakeEl.offsetWidth;shakeEl.classList.add(cls)}
+function bump(cls){shakeEl.classList.remove('hit','happy','recoil');void shakeEl.offsetWidth;shakeEl.classList.add(cls)}
 
 /* ===== HUD ===== */
 const TG_SVG=`<svg viewBox="0 0 46 46"><circle class="ring" cx="23" cy="23" r="19"/><path class="x" d="M23 2v10M23 34v10M2 23h10M34 23h10"/><circle class="core" cx="23" cy="23" r="5"/></svg><span class="tick">✓</span>`;
@@ -450,27 +542,134 @@ function sentenceHTML(question){const i=question.sentence.indexOf(question.answe
   return question.sentence.slice(0,i)+`<span class="k">${question.answer}</span>`+question.sentence.slice(i+question.answer.length)}
 
 /* ===== capsules ===== */
-function podHTML(word,size,textOnly){
-  return `<div class="shell"><div class="glass"></div><span class="cap t"></span><span class="cap b"></span><span class="fin l"></span><span class="fin r"></span></div>
-    <div class="content">${textOnly?'':picHTML(word,'p')}<span class="plate">${word}</span></div>`}
+function podHTML(word,textOnly,style){
+  const turtle=`<span class="flipper l"></span><span class="flipper r"></span>
+    <span class="turtle-head"><span class="turtle-eyes"></span><span class="turtle-smile"></span></span>`;
+  return `<div class="shell" aria-hidden="true">
+      ${style==='turtle'?turtle:''}
+      <div class="glass"></div>
+      <span class="fizz"><i></i><i></i><i></i></span>
+    </div>
+    <div class="content">${textOnly?'':picHTML(word,'p')}<span class="plate">${word}</span></div>`;
+}
 function spawnPods(question,{near=false}={}){
   clearPods();
   const L=LEVELS[level],size=question.tutorial?150:L.size,textOnly=!question.tutorial&&!!L.text;
   const words=shuffle([question.answer,...question.wrong]);
-  const lanes=shuffle([265,430,595]),stag=shuffle([0,110,220]),pal=shuffle(PALETTES);
-  const x0=near?840:1060;
+  const lanes=shuffle([.35,.56,.79].map(fraction=>viewHeight*fraction));
+  const stag=shuffle([0,110,220]),pal=shuffle(TURTLE_PALETTES);
+  const styles=L.bubbleStyle==='mixed'?shuffle(['cradle','turtle',qi%2?'turtle':'cradle']):words.map(()=>L.bubbleStyle);
+  const x0=near?viewWidth*.63:viewWidth-273;
   pods=words.map((word,i)=>{
-    const el=document.createElement('div');el.className='pod'+(textOnly||!PICS[word]?' textonly':'');
-    el.style.setProperty('--d',size+'px');['--c1','--c2','--c3'].forEach((v,j)=>el.style.setProperty(v,pal[i][j]));
-    el.innerHTML=podHTML(word,size,textOnly);world.appendChild(el);
-    const p={el,word,ok:word===question.answer,size,x:x0+stag[i],y0:clamp(lanes[i]+(Math.random()-.5)*30,250,600),ph:Math.random()*6.3,off:false,dead:false,enter:near?0:380};
+    const style=styles[i],el=document.createElement('div');
+    el.className='pod '+style+(textOnly||!PICS[word]?' textonly':'');
+    el.style.setProperty('--d',size+'px');el.style.setProperty('--dl',(-Math.random()*3).toFixed(2)+'s');
+    if(style==='cradle')el.dataset.cradleColor=(i+qi)%2?'lavender':'coral';
+    else ['--c1','--c2','--c3'].forEach((v,j)=>el.style.setProperty(v,pal[i][j]));
+    el.innerHTML=podHTML(word,textOnly,style);world.appendChild(el);
+    const enter=near?0:380;
+    const p={el,word,ok:word===question.answer,size,x:near?x0+stag[i]*.6:viewWidth+size/2+stag[i]*1.4,
+      y0:lanes[i]+(Math.random()-.5)*30,ph:Math.random()*6.3,off:false,dead:false,enter,riseAt:null,vx:near?0:-240,vy:0};
+    if(!reduced)el.classList.add('waiting');
     p.y=p.y0;el._pod=p;placePod(p);
-    el.animate([{opacity:0,transform:el.style.transform+' scale(.6)'},{opacity:1,transform:el.style.transform}],{duration:450,easing:'cubic-bezier(.3,1.5,.5,1)'});
     return p;
   });
+  pods.forEach(p=>pickTarget(p,true));
   SYN.spawn();
 }
-function placePod(p){p.el.style.transform=`translate(${p.x+p.enter-p.size/2}px,${p.y-p.size/2}px)`}
+function placePod(p){p.el.style.transform=`translate(${p.x-p.size/2}px,${p.y-p.size/2}px)`}
+/* Bubbles wander the open water right of the submarine. Each one swims to a random spot, then picks
+   another; they steer away from each other and a last pass makes sure two never touch. They hold
+   still while a shot is on, and slow down with the hints (slow). */
+const GAP=95;   // the smallest clear space between two bubbles, in px
+function podArea(p){const L=LEVELS[level],r=p.size/2;
+  return{x0:Math.max(subX+400+r,viewWidth*.42),x1:viewWidth-r-40,
+    y0:Math.max(L.text?300:240,150+r),y1:viewHeight-p.size*.58-105}}   // room below for the 88px hand
+function pickTarget(p,first=false){
+  const A=podArea(p);let best=null,bestD=-Infinity;
+  for(let k=0;k<30;k++){
+    const x=lerp(A.x0,A.x1,Math.random()),y=lerp(A.y0,A.y1,Math.random());
+    if(!first&&Math.hypot(x-p.x,y-p.y)<140)continue;   // a real move, not a twitch
+    let d=Infinity;const m=toStage(PIVOT.x,PIVOT.y);
+    for(const o of pods){if(o===p||o.dead||o.tx===undefined)continue;
+      const need=(o.size+p.size)/2;
+      d=Math.min(d,Math.hypot(x-o.tx,y-o.ty)-need,Math.hypot(x-o.x,y-o.y)-need);
+      if(blocks(x,y,p.size/2,o.tx,o.ty,m)||blocks(o.tx,o.ty,o.size/2,x,y,m))d=Math.min(d,0)}
+    if(d>GAP+40){best={x,y};break}
+    if(d>bestD){bestD=d;best={x,y}}
+  }
+  if(!best)best={x:clamp(p.x,A.x0,A.x1),y:clamp(p.y,A.y0,A.y1)};
+  p.tx=best.x;p.ty=best.y;p.retarget=T+3.5+Math.random()*3;
+}
+/* LINE OF FIRE. The beam runs straight from the submarine to the tapped bubble, so no other bubble
+   may sit on that line. blocks() is the test; pickTarget avoids such spots, and clearLineOfFire
+   makes any bubble still in the way swim aside while the emitter aims, before the beam fires. */
+function segDist(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy||1,t=clamp(((px-ax)*vx+(py-ay)*vy)/L,0,1);
+  return Math.hypot(px-(ax+vx*t),py-(ay+vy*t))}
+function blocks(bx,by,br,tx,ty,m){   // does a bubble at (bx,by) radius br stand between m and (tx,ty)?
+  const vx=tx-m.x,vy=ty-m.y,L=Math.hypot(vx,vy)||1,t=((bx-m.x)*vx+(by-m.y)*vy)/L;
+  return t>0&&t<L&&segDist(bx,by,m.x,m.y,tx,ty)<br+30}
+function clearLineOfFire(p){
+  const m=toStage(PIVOT.x,PIVOT.y),vx=p.x-m.x,vy=p.y-m.y,L=Math.hypot(vx,vy)||1,nx=-vy/L,ny=vx/L;
+  for(const o of pods){
+    o.dodge=null;
+    if(o===p||o.dead||!blocks(o.x,o.y,o.size/2,p.x,p.y,m))continue;
+    const side=(o.x-m.x)*nx+(o.y-m.y)*ny,need=o.size/2+46,A=podArea(o);
+    const at=dir=>{const shift=dir*need-side;return{x:o.x+nx*shift,y:o.y+ny*shift}};
+    const fits=d=>d.y>=A.y0-10&&d.y<=A.y1+10;
+    let d=at(side>=0?1:-1);if(!fits(d)){const d2=at(side>=0?-1:1);if(fits(d2))d=d2}
+    o.dodge=d;
+  }
+}
+function movePod(p,dt,speed){
+  const A=podArea(p);
+  if(reduced){if(p.tx===undefined)pickTarget(p,true);p.x=p.tx;p.y=p.ty;placePod(p);return}
+  if(p.riseAt===null&&p.x-p.size*.4<=viewWidth){
+    p.riseAt=T;p.el.classList.remove('waiting');
+    p.el.animate([{opacity:0,scale:.89},{opacity:1,scale:1}],{duration:640,easing:'ease-out'});
+  }
+  const entering=p.x>A.x1+20;
+  if(!busy)p.dodge=null;
+  const held=p===handFollow&&hand.classList.contains('on');
+  if(held){p.vx*=Math.max(0,1-dt*10);p.vy*=Math.max(0,1-dt*10)}
+  else if(busy&&p.dodge){const k=Math.min(1,dt*13);p.x+=(p.dodge.x-p.x)*k;p.y+=(p.dodge.y-p.y)*k;p.vx=p.vy=0}
+  else if(busy&&!entering){p.vx*=Math.max(0,1-dt*9);p.vy*=Math.max(0,1-dt*9)}
+  else{
+    // flow: a new spot is chosen before the bubble arrives, so it never parks, and it sways as it drifts
+    if(T>p.retarget||Math.hypot(p.tx-p.x,p.ty-p.y)<70)pickTarget(p);
+    const sp=entering?240:speed*1.25*slow;
+    const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy)||1,ease=entering?Math.min(1,d/90):Math.max(.55,Math.min(1,d/120));
+    let ax=dx/d*sp*ease-p.vx,ay=dy/d*sp*ease-p.vy+(entering?0:Math.sin(T*1.25+p.ph)*26*slow);
+    for(const o of pods){if(o===p||o.dead)continue;
+      const ex=p.x-o.x,ey=p.y-o.y,dd=Math.hypot(ex,ey)||1,want=(p.size+o.size)/2+GAP+30;
+      if(dd<want){const f=(want-dd)/want*260;ax+=ex/dd*f;ay+=ey/dd*f}}
+    const hz=handZone();
+    if(hz&&p!==handFollow){const ex=p.x-hz.x,ey=p.y-hz.y,dd=Math.hypot(ex,ey)||1,want=p.size/2+hz.r+70;
+      if(dd<want){const f=(want-dd)/want*320;ax+=ex/dd*f;ay+=ey/dd*f}}
+    const k=Math.min(1,dt*1.8);p.vx+=ax*k;p.vy+=ay*k;
+  }
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(!entering)p.x=Math.max(p.x,A.x0);
+  p.y=clamp(p.y,A.y0-10,A.y1+10);
+}
+// while the hand guides a bubble, the others keep clear of it so it points at one bubble only
+function handZone(){if(!handFollow||handFollow.dead||!hand.classList.contains('on'))return null;
+  const h=handSpot(handFollow);return{x:h.x,y:h.y+44,r:60}}
+function separatePods(){
+  const live=pods.filter(o=>!o.dead);
+  for(let n=0;n<3;n++)for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
+    const a=live[i],b=live[j],ex=b.x-a.x,ey=b.y-a.y,d=Math.hypot(ex,ey)||1,min=(a.size+b.size)/2+GAP*.6;
+    if(d<min){const push=(min-d)/2,ux=ex/d,uy=ey/d;
+      const fa=(busy&&(a.dodge||a.el.classList.contains('locked')))||a===handFollow,fb=(busy&&(b.dodge||b.el.classList.contains('locked')))||b===handFollow;
+      if(!fa&&!fb){a.x-=ux*push;a.y-=uy*push;b.x+=ux*push;b.y+=uy*push}
+      else if(!fa){a.x-=ux*push*2;a.y-=uy*push*2}else if(!fb){b.x+=ux*push*2;b.y+=uy*push*2}}
+  }
+  const hz=handZone();
+  if(hz)for(const o of live){if(o===handFollow)continue;
+    const ex=o.x-hz.x,ey=o.y-hz.y,d=Math.hypot(ex,ey)||1,min=o.size/2+hz.r+20;
+    if(d<min){o.x+=ex/d*(min-d);o.y+=ey/d*(min-d)}}
+  live.forEach(placePod);
+}
 function clearPods(){pods.forEach(p=>p.el.remove());pods=[]}
 function fadeOut(p,ms=400){p.dead=true;p.el.style.pointerEvents='none';p.el.animate([{opacity:1},{opacity:0,filter:'blur(4px)'}],{duration:ms,fill:'forwards'}).onfinish=()=>p.el.remove()}
 
@@ -507,29 +706,35 @@ function burstShell(p){
 }
 function sparks(x,y,n=9){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=particle('spark',x,y,{transform:`rotate(${a*57.3+90}deg)`});
   s.animate([{opacity:1},{transform:`translate(${Math.cos(a)*70}px,${Math.sin(a)*70}px) rotate(${a*57.3+90}deg)`,opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>s.remove()}}
-function smoke(n=3,big=1){for(let i=0;i<n;i++)setTimeout(()=>{const h=toStage(HULL.x,HULL.y),r=(16+Math.random()*16)*big;
+function smoke(n=3,big=1){for(let i=0;i<n;i++)setTimeout(()=>{
+  if(!damage)return;
+  const hull=hullPoint(damage),h=toStage(hull.x,hull.y),r=(16+Math.random()*16)*big;
   const s=particle('smoke',h.x-r/2+(Math.random()-.5)*16,h.y-r/2,{width:r+'px',height:r+'px'});
   s.animate([{transform:'scale(.4)',opacity:.75},{transform:`translate(${-40-Math.random()*50}px,${-70-Math.random()*40}px) scale(1.5)`,opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>s.remove()},i*150)}
 function twinkle(x,y,n=8,spread=60){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=Math.random()*spread,s=particle('spk',x,y,{background:'#fff6a0',boxShadow:'0 0 8px #ffd54a'});
   s.animate([{transform:'scale(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(1.2)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-20}px) scale(0)`,opacity:0}],
     {duration:700,delay:i*40}).onfinish=()=>s.remove()}}
 function confetti(n=70){const c=['#ff5fa2','#3a86ff','#ffcf33','#2fb35a','#ff7a1a','#ffffff'];
-  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*1333+'px';d.style.background=c[i%6];
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*viewWidth+'px';d.style.background=c[i%6];
     d.style.borderRadius=i%2?'50%':'3px';d.style.animationDuration=1.8+Math.random()*1.8+'s';d.style.animationDelay=Math.random()*.5+'s';stage.appendChild(d);setTimeout(()=>d.remove(),4200)}}
 
 /* ===== damage: cosmetic only, never a life, game over or slowdown ===== */
-function setDamage(n){damage=clamp(n,0,3);subEl.classList.toggle('d2',damage===2);subEl.classList.toggle('d3',damage===3)}
+function setDamage(n){
+  damage=clamp(n,0,HULL_CRACKS.length);
+  subEl.dataset.damage=damage;
+}
 async function repairOne(full=false){
-  if(!damage)return;const h=toStage(HULL.x+12,HULL.y+10);
+  if(!damage)return;const hull=hullPoint(damage),h=toStage(hull.x,hull.y);
   twinkle(h.x,h.y,10,50);SYN.repair();setDamage(full?0:damage-1)}
 
 /* ===== shooting ===== */
 async function shoot(p,{auto=false}={}){
   if(busy||!active||p.off||p.dead||(tutorialOn&&!auto))return;
-  p.enter=0;
   busy=true;idleT=0;hideHand();hush();pods.forEach(o=>o.el.classList.remove('ann'));
   post('target_tapped',{level:level+1,question:qi+1,word:p.word,attempt:attempts+1,hint:hintLvl});
   SYN.tap();p.el.classList.add('locked');
+  clearLineOfFire(p);
+  if(pods.some(o=>o.dodge))await wait(140);   // let them swim aside before the emitter fires
   const a0=emAng;
   await tween(130,t=>{emAng=lerp(a0,angTo(p),t);setEm()},easeOut);
   em.classList.add('charge');SYN.charge();
@@ -589,13 +794,30 @@ async function hitWrong(p,ray,at){
   const sh=document.createElement('div');sh.className='shield';p.el.appendChild(sh);setTimeout(()=>sh.remove(),800);
   SYN.shield();flash(at.x,at.y,true);fadeRay(ray,160);
   const back=makeRay('amber');
-  const curve=t=>{const h=toStage(HULL.x,HULL.y),c={x:(at.x+h.x)/2,y:Math.min(at.y,h.y)-140};
-    return{x:(1-t)*(1-t)*at.x+2*(1-t)*t*c.x+t*t*h.x,y:(1-t)*(1-t)*at.y+2*(1-t)*t*c.y+t*t*h.y}};
-  await tween(300,t=>{const n=16,pts=Array.from({length:n+1},(_,i)=>curve(t*i/n));drawRay(back,pts,t*1.4)},easeInOut);
-  fadeRay(back,200);
-  const h=toStage(HULL.x,HULL.y);
-  flash(h.x,h.y,true);sparks(h.x,h.y);SYN.damage();bump('hit');face('worried');setTimeout(()=>face('normal'),1200);
-  setDamage(damage+1);smoke(2+damage,damage>=3?1.3:1);setTimeout(()=>SYN.hiss(),120);
+  const bolt=document.createElementNS(SVGNS,'circle');
+  bolt.setAttribute('class','bolt');bolt.setAttribute('r','9');back.appendChild(bolt);
+  const hull=hullPoint(damage+1);
+  await tween(reduced?160:440,t=>{
+    const h=toStage(hull.x,hull.y);
+    const control={x:lerp(at.x,h.x,.54),y:Math.min(at.y,h.y)-(reduced?30:110)};
+    const curve=u=>({
+      x:lerp(lerp(at.x,control.x,u),lerp(control.x,h.x,u),u),
+      y:lerp(lerp(at.y,control.y,u),lerp(control.y,h.y,u),u),
+    });
+    const trail=Array.from({length:13},(_,i)=>curve(lerp(Math.max(0,t-.23),t,i/12)));
+    const tip=trail[trail.length-1];
+    drawRay(back,trail);
+    bolt.setAttribute('cx',tip.x);bolt.setAttribute('cy',tip.y);
+  });
+  back.remove();
+  const h=toStage(hull.x,hull.y);
+  setDamage(damage+1);
+  subEl.querySelector('.crack-'+damage).animate(
+    [{stroke:'#fff2b0',strokeWidth:6},{stroke:'#66360b',strokeWidth:3}],
+    {duration:reduced?130:340,easing:'ease-out'});
+  flash(h.x,h.y,true);sparks(h.x,h.y);SYN.damage();bump('hit');
+  face('worried');setTimeout(()=>face('normal'),1200);
+  smoke(2+damage,damage>=3?1.3:1);setTimeout(()=>SYN.hiss(),120);
   attempts++;
   post('answer_wrong',{level:level+1,question:qi+1,word:p.word,attempt:attempts,hint:hintLvl,ms:Math.round(performance.now()-qStart)});
   await wait(380);
@@ -625,8 +847,10 @@ async function raiseHint(n,fromIdle=false){
     await say(`${q.answer} एक काम है। ${q.answer} पर टैप कीजिए।`)}
 }
 let handFollow=null;
-function pointHand(p){handFollow=p;hand.classList.add('on','tap')}
-function hideHand(){handFollow=null;hand.classList.remove('on','tap')}
+function pointHand(p){hideHand();handFollow=p;const h=handSpot(p);placeHand(h.x,h.y);
+  const t=document.createElement('span');t.className='touch';t.style.top=(h.y-(p.y-p.size/2))+'px';p.el.appendChild(t);
+  hand.classList.add('on','tap')}
+function hideHand(){handFollow=null;hand.classList.remove('on','tap');document.querySelectorAll('.pod .touch').forEach(t=>t.remove())}
 
 /* ===== flow ===== */
 function startQuestion(){
@@ -650,28 +874,50 @@ function next(){
 }
 function startLevel(i){
   level=i;qi=0;resetTracker();setArea(LEVELS[i].area);
-  subY=targetY=clamp(targetY,minY(),590);
+  subY=targetY=clamp(targetY,minY(),maxY());
   post('level_started',{level:i+1});
   startQuestion();
 }
-const minY=()=>LEVELS[level].text?300:240;
+async function swimToArea(area){
+  incomingOcean.dataset.area=diveLight.dataset.area=area;
+  const fromX=subX,fromY=subY;
+  const toX=clamp(fromX+84,44,maxX());
+  const leadX=fromX+190;
+  if(!reduced)SYN.swim();
+  await tween(reduced?460:2400,t=>{
+    // Give the swim a clear opening in the current area, then crossfade in motion.
+    const blend=easeInOut(reduced?t:clamp((t-.4)/.4,0,1));
+    incomingOcean.style.opacity=blend;
+    diveLight.style.opacity=reduced?0:Math.sin(Math.PI*blend)*.42;
+    if(!reduced){
+      swimBoost=Math.sin(Math.PI*t)**2;
+      const advance=easeInOut(clamp(t/.62,0,1));
+      const settle=easeInOut(clamp((t-.8)/.2,0,1));
+      // Swiftee keeps swimming into the new area before the camera catches up.
+      targetX=lerp(lerp(fromX,leadX,advance),toX,settle);
+      targetY=clamp(fromY+28*swimBoost,minY(),maxY());
+    }
+  });
+  setArea(area);
+  incomingOcean.style.opacity=diveLight.style.opacity=0;
+  swimBoost=0;
+}
 async function levelDone(){
-  active=false;$('#tracker').classList.add('full');sfx('level_done',.55);bump('happy');
+  active=false;$('#tracker').classList.add('full');sfx('level_done',.55);
+  if(!reduced)bump('happy');
   post('level_completed',{level:level+1});
   if(level===LEVELS.length-1)return finale();
-  const v=say('बहुत बढ़िया! अब अगले स्तर पर चलते हैं।');
-  await wait(1500);
-  // short underwater sparkle sweep; the sub is repaired and the tracker resets underneath it
-  const sw=$('#sweep');SYN.sparkle();
-  for(let i=0;i<40;i++){const s=document.createElement('div');s.className='sw-spk';const y=Math.random()*750;s.style.top=y+'px';s.style.left='-20px';stage.appendChild(s);
-    s.animate([{transform:'translateX(0) scale(.5)',opacity:0},{opacity:1,offset:.2},{transform:`translateX(${1380}px) scale(1.2) rotate(360deg)`,opacity:0}],
-      {duration:900+Math.random()*500,delay:Math.random()*400,easing:'ease-in-out'}).onfinish=()=>s.remove()}
-  await sw.animate([{opacity:0},{opacity:1}],{duration:600,fill:'forwards'}).finished;
-  clearPods();fx.querySelectorAll('.ray').forEach(r=>r.remove());
+
+  const nextLevel=level+1;
+  const narration=say('बहुत बढ़िया! अब अगले स्तर पर चलते हैं।');
+  diving=true;
+  stage.classList.add('diving');
+  clearPods();hideHand();
+  await Promise.all([swimToArea(LEVELS[nextLevel].area),narration]);
   setDamage(0);face('normal');
-  await v;
-  startLevel(level+1);
-  sw.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'});
+  diving=false;
+  startLevel(nextLevel);
+  stage.classList.remove('diving');
 }
 async function finale(){
   finished=true;clearPods();
@@ -680,7 +926,7 @@ async function finale(){
   f.innerHTML=`<div class="rays"></div><img class="wave" src="${SUB2D}sub_wave.png" alt="हाथ हिलाता सुफ्टी"><img class="chest" src="${ART}chest-open.png" alt="">
     <button id="again" aria-label="फिर से खेलो"><img src="${UI}btn-play-round.svg" alt=""></button>`;
   subEl.style.visibility='hidden';$('#radar').style.visibility=$('#sentence').style.visibility=$('#tracker').style.visibility='hidden';
-  stage.appendChild(f);sfx('celebrate',.7);confetti(70);setTimeout(()=>twinkle(666,420,18,220),600);
+  stage.appendChild(f);sfx('celebrate',.7);confetti(70);setTimeout(()=>twinkle(viewWidth/2,viewHeight*.56,18,220),600);
   await say('शाबाश! आपने काम बताने वाले शब्दों को पहचान लिया।');
   if(!EMBED){const a=$('#again');a.style.display='block';a.onclick=()=>location.reload()}
 }
@@ -688,22 +934,23 @@ async function finale(){
 /* ===== tutorial (spec section 5): ghost hand, then one guided turn ===== */
 async function moveHand(x,y,ms=600){const x0=parseFloat(hand.dataset.x||x),y0=parseFloat(hand.dataset.y||y);
   await tween(ms,t=>placeHand(lerp(x0,x,t),lerp(y0,y,t)),easeInOut)}
-function placeHand(x,y){hand.dataset.x=x;hand.dataset.y=y;hand.style.transform=`translate(${x-20}px,${y-8}px)`}
+// (x,y) is the fingertip: in nudge_hand_new.svg it sits 44% across and 6.5% down (hand is 70 x 88 px)
+// positioned with left/top, NOT transform: the tap animation's scale would otherwise scale the
+// translate too and throw the hand sideways on every press (it looked like a drag)
+function placeHand(x,y){hand.dataset.x=x;hand.dataset.y=y;hand.style.left=(x-31)+'px';hand.style.top=(y-6)+'px'}
+// the hand points up at a bubble from just below it, never covering the picture or the word
+function handSpot(p){const bottom=p.size*(p.el.classList.contains('cradle')?.58:.54);return{x:p.x,y:p.y+bottom+5}}
 async function tutorial(){
   tutorialOn=true;level=0;resetTracker();setArea('reef');
   q={...TUTORIAL,tutorial:true};setRadar(q);radar.style.visibility='hidden';$('#tracker').style.visibility='hidden';
   await say('चलिए, काम वाले शब्दों की खोज करें।');
-  // drag demo: the hand moves the submarine up and down
-  const c=()=>toStage(150,150);
-  placeHand(c().x,c().y);hand.classList.add('on');
-  const v=say('पनडुब्बी को ऊपर या नीचे ले जाने के लिए उँगली से खिसकाइए।');
-  for(const ty of [300,540,430]){const y0=targetY;await tween(900,t=>{targetY=lerp(y0,ty,t);const p=c();placeHand(p.x,p.y)},easeInOut)}
-  hideHand();await v;
   radar.style.visibility='';$('#tracker').style.visibility='';radar.classList.add('hl');SYN.radar();
   await say('रडार में दिए गए शब्द को देखिए।');radar.classList.remove('hl');
   spawnPods(q,{near:true});active=true;
   const ok=pods.find(o=>o.ok);
-  placeHand(1150,700);hand.classList.add('on');await moveHand(ok.x+ok.size*.36,ok.y-ok.size*.12,800);hand.classList.add('tap');
+  // the hand only shows the touch: it fades in under the right bubble, which holds still, and taps it
+  await wait(900);
+  pointHand(ok);
   await say('सही शब्द पर टैप कीजिए।');
   hand.classList.remove('tap');
   await shoot(ok,{auto:true});hideHand();
@@ -711,18 +958,21 @@ async function tutorial(){
   startLevel(0);
 }
 
-/* ===== input: drag the submarine up/down from anywhere; a short tap on a capsule fires ===== */
+/* ===== input: drag to steer; a short tap on a capsule fires ===== */
 let ptr=null;
 stage.addEventListener('pointerdown',e=>{
-  if(finished||tutorialOn||ptr)return;
-  ptr={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,t:performance.now(),pod:e.target.closest('.pod')?._pod||null,drag:false};
+  if(finished||tutorialOn||diving||ptr)return;
+  ptr={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,t:performance.now(),pod:e.target.closest('.pod')?._pod||null,drag:false};
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
 });
 stage.addEventListener('pointermove',e=>{
   if(!ptr||e.pointerId!==ptr.id)return;
   if(!ptr.drag&&Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y)>12)ptr.drag=true;
-  if(ptr.drag){targetY=clamp(targetY+(e.clientY-ptr.lastY)/K,minY(),590);idleT=Math.min(idleT,2)}
-  ptr.lastY=e.clientY;
+  if(ptr.drag){
+    steer((e.clientX-ptr.lastX)/K,(e.clientY-ptr.lastY)/K);
+    idleT=Math.min(idleT,2);
+  }
+  ptr.lastX=e.clientX;ptr.lastY=e.clientY;
 });
 function endPtr(e){
   if(!ptr||e.pointerId!==ptr.id)return;
@@ -730,31 +980,41 @@ function endPtr(e){
   if(e.type==='pointerup'&&!p.drag&&p.pod&&performance.now()-p.t<700)shoot(p.pod);
 }
 stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
-addEventListener('keydown',e=>{if(e.key==='ArrowUp')targetY=clamp(targetY-160,minY(),590);if(e.key==='ArrowDown')targetY=clamp(targetY+160,minY(),590)});
+function steer(dx,dy){
+  if(diving)return;
+  targetX=clamp(targetX+dx,44,maxX());targetY=clamp(targetY+dy,minY(),maxY());
+}
+addEventListener('keydown',e=>{
+  if(finished||tutorialOn||diving)return;
+  const step={ArrowUp:[0,-160],ArrowDown:[0,160],ArrowLeft:[-100,0],ArrowRight:[100,0]}[e.key];
+  if(!Array.isArray(step))return;
+  e.preventDefault();steer(...step);idleT=Math.min(idleT,2);
+});
 
 /* ===== main loop: frame-rate independent ===== */
 let wakeAcc=0,smokeAcc=0;
 function tick(now){
   const dt=Math.min(.05,lastT?(now-lastT)/1000:0);lastT=now;T+=dt;
   if(!finished){
-    travel+=SUB_SPEED*dt;
-    ocean.style.transform=`translateX(${-(travel*.3%2666)}px)`;
+    travel+=SUB_SPEED*(1+5*swimBoost)*dt;
+    sea.style.transform=`translateX(${-(travel*.3%2666)}px)`;
     const fg=-travel*.6,bg=-travel*.28;current.style.backgroundPosition=`${fg}px 0,${fg}px 0,${bg}px 0,${bg}px 0`;
+    subX+=(targetX-subX)*Math.min(1,dt*7);
     subY+=(targetY-subY)*Math.min(1,dt*7);float=reduced?0:Math.sin(T*2.2)*5;
     tilt+=(clamp((targetY-subY)*.06,-8,8)-tilt)*Math.min(1,dt*6);
-    subEl.style.top=subTop()+'px';tiltEl.style.transform=`rotate(${tilt.toFixed(2)}deg)`;
+    subEl.style.left=subX+'px';subEl.style.top=subTop()+'px';tiltEl.style.transform=`rotate(${tilt.toFixed(2)}deg)`;
     if(!busy){emAng+=(0-emAng)*Math.min(1,dt*3)}setEm();
-    wakeAcc+=dt*14;while(wakeAcc>=1){wakeAcc--;wake()}
+    wakeAcc+=dt*(14+18*swimBoost);while(wakeAcc>=1){wakeAcc--;wake()}
     if(damage>=2){smokeAcc+=dt;if(smokeAcc>(damage===3?.55:1.6)){smokeAcc=0;smoke(1,damage===3?1.1:.8)}}
     const L=LEVELS[level];
-    for(const p of pods){if(p.dead)continue;
-      p.x-=L.approach*slow*dt;p.enter*=Math.exp(-dt*3.2);if(p.enter<.5)p.enter=0;p.y=p.y0+(reduced?0:Math.sin(T*1.6+p.ph)*8);placePod(p)}
+    for(const p of pods)if(!p.dead)movePod(p,dt,L.approach);
+    separatePods();
     const ok=pods.find(o=>o.ok&&!o.dead);
-    if(active&&!busy&&!tutorialOn&&ok&&ok.x<SUBX+380)recycle();
+    if(active&&!busy&&!tutorialOn&&ok&&ok.x<subX+380)recycle();
     if(active&&!busy&&!tutorialOn){idleT+=dt;
       if(guided&&idleT>4&&!handFollow&&ok)pointHand(ok);
       if(!guided){if(idleT>7&&hintLvl<1)raiseHint(1,true);else if(idleT>14&&hintLvl<2)raiseHint(2,true);else if(idleT>21&&hintLvl<3)raiseHint(3,true)}}
-    if(handFollow&&!handFollow.dead)placeHand(handFollow.x+handFollow.enter+handFollow.size*.36,handFollow.y-handFollow.size*.12);
+    if(handFollow&&!handFollow.dead){const h=handSpot(handFollow);placeHand(h.x,h.y)}
     fishIn-=dt;if(fishIn<=0){fishIn=5+Math.random()*5;farFish()}
   }
   requestAnimationFrame(tick);

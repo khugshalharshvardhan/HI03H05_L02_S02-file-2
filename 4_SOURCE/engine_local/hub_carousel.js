@@ -48,7 +48,7 @@
     mount(host, slide){
       noHeadSync(state.idx);
       const d = slide.data, mine = state.idx;
-      const width = 1000, height = 480, cx = 500, cy = 322;
+      const width = 1000, height = 480, cx = 500, cy = 358;
       const spots = [[130,130], [130,390], [500,72], [870,130], [870,390], [500,439]];
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
       const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -61,7 +61,7 @@
       wheel.style.top = cy + "px";
       const track = wrap.querySelector(".hb-svg"), center = wrap.querySelector(".hb-center");
       const live = () => wrap.isConnected && state.idx === mine;
-      const finalScale = .66;
+      const finalScale = .72;
       let turn = 0, finished = false;
       const entries = d.words.map((word, i) => {
         const [x, y] = spots[i];

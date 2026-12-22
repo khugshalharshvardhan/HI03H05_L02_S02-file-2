@@ -187,6 +187,7 @@ S02_CSS = r"""
 .sc-option-photo{ width:100%; }
 .lesson-scene-photo{ border-radius:20px; }
 .wh-scene .lesson-scene-photo{ box-shadow:0 8px 18px rgba(11,61,140,.12); }
+.wh-stage.wh-guided-example .wh-simg{ width:312px; height:312px; }
 .lesson-scene-photo :is(.wh-simg,.sc-img){ display:block; border-radius:0; box-shadow:none; }
 /* --- reading: each word lights as it is spoken; the action word stays lit (T1, tutorial sentences) --- */
 .wh-w .wh-txt.wh-main, .wh-w.wh-hit .wh-txt.wh-main{ color:#FF8A00; }
@@ -198,7 +199,7 @@ S02_CSS = r"""
 .hb-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .hb-line{ stroke:#689A92; stroke-width:3; stroke-linecap:round; opacity:.75; transition:opacity .25s ease; }
 .hb-line.hb-seq-hidden{ opacity:0; }
-.hb-wheel{ position:absolute; z-index:2; left:50%; width:280px; aspect-ratio:1;
+.hb-wheel{ position:absolute; z-index:2; left:50%; width:312px; aspect-ratio:1;
   display:grid; place-items:center; border:6px solid #987052; border-radius:50%; background:#FFF2CE;
   transform:translate(-50%,-50%) scale(var(--hb-scale,1));
   transition:transform .59s cubic-bezier(.22,.75,.24,1);
@@ -228,19 +229,21 @@ S02_CSS = r"""
 .hb-card.is-on{ border-color:#2E9E8F; box-shadow:0 0 0 6px rgba(46,158,143,.28),0 6px 14px rgba(90,60,20,.12); }
 .hb-flight{ position:absolute; z-index:4; display:grid; place-items:center; padding:4px; border-radius:10px;
   background:#FFF8EC; box-shadow:0 8px 22px #184A5150; pointer-events:none; }
+.stage.tut.no-head:has(.hb-stage) .slide-stage{ padding:var(--activity-frame-inset); }
+.tut-card:has(.hb-stage) .tut-mascot{ left:-24px; bottom:-12px; }
+.tut-card:has(.hb-stage) .tut-audio{ left:88px; bottom:-14px; }
 .stage.tut .hb-stage{ transform:scale(.88); transform-origin:top center; margin-bottom:-140px; }
 @media (prefers-reduced-motion:reduce){ .hb-wheel, .hb-rotor, .hb-thumb, .hb-line{ transition:none; } }
-/* --- IFRAME_GAME (page 16): the submarine game fills the stage --- */
+/* --- IFRAME_GAME (page 16): the submarine game fills the viewport --- */
 body:has(.pg-box.pg-iframe){ background:#06324f; }
-.pg-box.pg-iframe{ background:#06324f; }
+.pg-box.pg-iframe{ position:fixed; inset:0; background:#06324f; }
 .pg-frame{ width:100%; height:100%; border:0; display:block; animation:gameSessionArrive .38s ease-out both; }
 @keyframes gameSessionArrive{ from{opacity:0} to{opacity:1} }
-/* ═══ CALM UNDERWATER THEME (whole lesson) ═══════════════════════════════════
-   The lesson ends in the submarine game under the sea, so every page now lives there too: a soft
-   aqua water gradient with bubbles at the edges. The learning board uses a pale aqua wash
-   with a teal rim. The landing card shares the water palette. */
-body.guided-page{ background-color:#A9E5E8; }
-.stage, .stage.thm-toybox, body.guided-page .stage, .sg-card:has(.rp-landing){
+/* ═══ CALM UNDERWATER THEME ═════════════════════════════════════════════════
+   Tutorial slides use the shared white stage and blue grid-paper teaching board. */
+:root{ --s02-water:linear-gradient(180deg, #BFEFF0 0%, #8FDCE0 100%); }
+body:not(.is-start,.is-end,.bal-page,.tut-page){ background:var(--s02-water); }
+.stage:not(.tut), body.guided-page .stage:not(.tut), .sg-card:has(.rp-landing){
   background:
     radial-gradient(circle at 4% 82%, rgba(255,255,255,.6) 0 10px, transparent 11px),
     radial-gradient(circle at 7% 72%, rgba(255,255,255,.6) 0 6px, transparent 7px),
@@ -249,18 +252,10 @@ body.guided-page{ background-color:#A9E5E8; }
     radial-gradient(circle at 93% 19%, rgba(255,255,255,.6) 0 5px, transparent 6px),
     radial-gradient(circle at 97% 12%, rgba(255,255,255,.6) 0 3px, transparent 4px),
     radial-gradient(circle at 92% 90%, rgba(255,255,255,.6) 0 7px, transparent 8px),
-    linear-gradient(180deg, #BFEFF0 0%, #8FDCE0 100%);
+    var(--s02-water);
 }
 body:has(.stage.game-on){ background:#06324F; }
 body:has(.stage.game-on) .stage.game-on{ background:transparent; }
-.tut-card{
-  border-color:#27B5B9;
-  background-color:#EAF8F8;
-  background-image:radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,.9), transparent 70%),
-                   linear-gradient(180deg, #F3FCFC 0%, #E2F6F6 100%);
-  background-size:auto;
-  box-shadow:0 6px 18px rgba(14,110,120,.16);
-}
 /* == S02 ADDITIONS :: END == */
 """
 
@@ -288,7 +283,7 @@ IFRAME_MODULE = r"""
       fr.src = d.src + "?embed=1";
       box.appendChild(fr);
       stage.classList.add("game-on");
-      stage.appendChild(box);
+      document.body.appendChild(box);
       const send = ()=>{ try { fr.contentWindow.postMessage({ type: "swiftpal-game-config", config: d }, "*"); } catch(e){} };
       if(window.__pgMsg) window.removeEventListener("message", window.__pgMsg);
       window.__pgMsg = (e)=>{
@@ -341,6 +336,8 @@ def apply_lesson_photos(html):
         ('replacement.img, replacement.emoji, "sc-optpic", "sc-optemoji"', "sc-option-photo"),
     ):
         html = edit(html, f"imgOrEmoji({args})", f'lessonPhoto({args}, "{frame}")', frame)
+    html = edit(html, '      wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));',
+                '      wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));\n      wrap.classList.toggle("wh-guided-example", slide.id === "T3a" || slide.id === "T3b");', "guided example photo size")
     return html
 
 
@@ -357,7 +354,9 @@ def port_engine(html, card):
     # 2. S02 styles
     html = edit(html, "/* == TRAIN STYLES :: END == */", S02_CSS + "\n/* == TRAIN STYLES :: END == */", "css")
 
-    # 2b. S02 look: calm underwater page colour (the stage and the board are painted in S02_CSS)
+    # 2b. S02 look: keep the landing colour when returning there from a tutorial.
+    html = edit(html, "body.tut-page{background:#FFFFFF;}", "body.tut-page:not(.is-start){background:#FFFFFF;}", "tutorial backdrop")
+    # The water theme uses the page colour around the stage.
     html = edit(html, '  --bg:#F2F7FA;   /* THE ONE page/stage background — off-white (whisper-warm so white cards stay visible). Change it HERE and it changes everywhere; no theme may override the stage background. Pure white = #FFFFFF. */', '  --bg:#A9E5E8;   /* page colour around the stage: calm underwater (see CALM UNDERWATER THEME at the end of the main stylesheet, which paints the stage itself). Was #F2F7FA. */', "bg colour")
     # 3. buildRope: a clip label may carry a picture (page 12)
     html = edit(html,
@@ -511,6 +510,8 @@ def port_engine(html, card):
             sayCat(i, ()=>{""", "NAAM_MEET live sentence")
 
     # 7. the hub and the iframe game
+    html = edit(html, '  land.onclick = ()=>{ const sg = $("startGate");',
+                '  land.onclick = ()=>{ gameTeardown(); const sg = $("startGate");', "teardown from dev landing")
     with open(os.path.join(S02, "4_SOURCE", "engine_local", "hub_carousel.js"), encoding="utf-8") as source:
         hub_js = source.read()
     html = edit(html, "  /* ================================================================ the rope LANDING */",
