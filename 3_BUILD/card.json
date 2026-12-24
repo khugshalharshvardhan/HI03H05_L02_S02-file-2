@@ -1143,7 +1143,7 @@
       "phase": "guided",
       "eis": "enactive",
       "type": "ROPE_SORT",
-      "prompt_hi": "कौन क्या करता है? हर काम को सही क्लिप पर लगाइए।",
+      "prompt_hi": "हर काम को सही क्लिप पर लगाइए।",
       "audio": {
         "prompt": "vo_g5_prompt",
         "hint1": "vo_g5_hint1",

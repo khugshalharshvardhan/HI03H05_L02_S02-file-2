@@ -417,20 +417,48 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 @keyframes fishSwim{ 0%,100%{ left:6%; translate:0 5%; } 25%{ translate:0 -10%; } 50%{ left:49%; translate:0 7%; } 75%{ translate:0 -6%; } }
 @keyframes fishTurn{ 0%,100%{ scale:1 1; } 50%{ scale:-1 1; } }
 /* The children are cut out of the playground picture; their shadows stay on the grass while they hop. */
-.lesson-motion-play .play-kid{ inset:0; width:100%; height:100%; object-fit:cover; animation:kidHop 2.4s ease-in-out infinite both; }
-.lesson-motion-play .play-kid.yellow{ animation-delay:.8s; }
-.lesson-motion-play .play-kid.pink{ animation-delay:1.6s; }
-@keyframes kidHop{
-  0%,34%,100%{ translate:0 0; scale:1; } 38%{ translate:0 0; scale:1.02 .97; }
-  48%{ translate:0 -6%; scale:.99 1.02; } 58%{ translate:0 0; scale:1.02 .97; } 64%{ translate:0 -1.4%; scale:1; } 70%{ translate:0 0; }
+/* The children pass a ball: blue boy -> yellow boy -> girl -> back, on a 6.6s loop. Each child gives a
+   small kick as the ball leaves them. The ball rolls with a ground shadow and a soft lift between kids. */
+.lesson-motion-play .play-kid{ inset:0; width:100%; height:100%; object-fit:cover; }
+.lesson-motion-play .play-kid.blue{ transform-origin:22% 84%; animation:kickBlue 6.6s ease-in-out infinite; }
+.lesson-motion-play .play-kid.yellow{ transform-origin:52% 64%; animation:kickYellow 6.6s ease-in-out infinite; }
+.lesson-motion-play .play-kid.pink{ transform-origin:84% 81%; animation:kickPink 6.6s ease-in-out infinite; }
+@keyframes kickBlue{ 0%,10%,90%,100%{ rotate:0deg; translate:0 0; } 4%{ rotate:-2.2deg; translate:.4% -.6%; } 95%{ translate:0 -.4%; } }
+@keyframes kickYellow{ 0%,30%,44%,100%{ rotate:0deg; translate:0 0; } 33%{ translate:0 -.5%; } 38%{ rotate:2.4deg; translate:.3% -.5%; } }
+@keyframes kickPink{ 0%,62%,76%,100%{ rotate:0deg; translate:0 0; } 65%{ translate:0 -.5%; } 70%{ rotate:-2.4deg; translate:-.4% -.5%; } }
+.lesson-motion-play .play-ball{ position:absolute; aspect-ratio:1; translate:-50% -50%;
+  animation:ballPass 6.6s infinite; }
+@keyframes ballPass{
+  0%,6%{ left:42.5%; top:78.5%; width:10.4%; animation-timing-function:cubic-bezier(.35,0,.35,1); }
+  30%,38%{ left:57%; top:63%; width:8%; animation-timing-function:cubic-bezier(.35,0,.35,1); }
+  62%,70%{ left:64%; top:80.5%; width:9.8%; animation-timing-function:cubic-bezier(.35,0,.35,1); }
+  94%,100%{ left:42.5%; top:78.5%; width:10.4%; }
 }
-.lesson-motion-play .play-kid.blue{ transform-origin:22% 84%; }
-.lesson-motion-play .play-kid.yellow{ transform-origin:59% 64%; }
-.lesson-motion-play .play-kid.pink{ transform-origin:84% 81%; }
+.lesson-motion-play .pb-arc{ position:absolute; inset:0; animation:ballArc 6.6s infinite; }
+.lesson-motion-play .pb-arc img{ inset:0; width:100%; height:100%; object-fit:contain; animation:ballSpin 6.6s infinite; }
+@keyframes ballArc{
+  0%,6%,30%,38%,62%,70%,94%,100%{ translate:0 0; animation-timing-function:cubic-bezier(.3,.6,.5,1); }
+  18%{ translate:0 -90%; animation-timing-function:cubic-bezier(.5,0,.7,.4); }
+  50%{ translate:0 -55%; animation-timing-function:cubic-bezier(.5,0,.7,.4); }
+  82%{ translate:0 -100%; animation-timing-function:cubic-bezier(.5,0,.7,.4); }
+}
+@keyframes ballSpin{
+  0%,6%{ rotate:0deg; animation-timing-function:ease-in-out; } 30%,38%{ rotate:300deg; animation-timing-function:ease-in-out; }
+  62%,70%{ rotate:600deg; animation-timing-function:ease-in-out; } 94%,100%{ rotate:960deg; }
+}
+.lesson-motion-play .pb-shadow{ position:absolute; left:8%; right:8%; bottom:-8%; height:22%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(30,50,10,.45), rgba(30,50,10,0)); animation:ballShadow 6.6s infinite; }
+@keyframes ballShadow{
+  0%,6%,30%,38%,62%,70%,94%,100%{ scale:1; opacity:1; animation-timing-function:ease-out; }
+  18%,50%,82%{ scale:.6; opacity:.55; animation-timing-function:ease-in; }
+}
 @media (prefers-reduced-motion:reduce){ .lesson-motion{ display:none; } }
 .wh-stage.wh-story-rows .wh-card{ align-items:stretch; }
 .wh-stage.wh-story-rows .wh-line{ justify-content:flex-start; }
 .sc-opts .sc-opt:not(:has(.sc-option-photo)){ min-height:72px; padding:12px 18px; }
+/* Page 11: the read-aloud highlight enlarges the word 14%; give the word cards room so it stays inside. */
+.rs-stage:has(.rp-piclabels) .rs-cell{ width:240px; }
+.rs-stage .rs-card.no-pic, .rs-stage.rs-n3 .rs-card.no-pic{ width:236px !important; max-width:none; }
 /* == S02 ADDITIONS :: END == */
 """
 
@@ -519,6 +547,8 @@ function lessonMotion(img){
   let actor;
   if(kind === "play"){
     actor = ["blue", "yellow", "pink"].map(k => picture("kid-" + k + ".png", "play-kid " + k)).join("");
+    actor += '<span class="play-ball"><span class="pb-shadow"></span><span class="pb-arc">' +
+      picture("../../kriya_mela/underwater-3d/ball.png", "pb-img") + "</span></span>";
   } else if(kind === "climb"){
     actor = '<span class="motion-actor">' + picture(pose, "seam-a") + picture(pose, "seam-b") + picture(pose, "leg-a") + picture(pose, "leg-b") +
       picture(pose, "motion-pose climb-body") + picture(alternate, "motion-alt climb-body") + "</span>";
