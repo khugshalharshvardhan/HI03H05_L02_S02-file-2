@@ -189,8 +189,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 .br.tl{left:5px;top:5px;border-right:0;border-bottom:0}.br.tr{right:5px;top:5px;border-left:0;border-bottom:0}
 .br.bl{left:5px;bottom:5px;border-right:0;border-top:0}.br.brr{right:5px;bottom:5px;border-left:0;border-top:0}
 @keyframes brk{to{transform:scale(.8)}}
-#radar.kriya .rimg,#radar.kriya .remo,#radar.kriya .br{display:none}
-#radar:not(.kriya) .sweep{opacity:.35}
+#radar.kriya .rimg,#radar.kriya .remo,#radar.kriya .br,#radar.noimg .rimg,#radar.noimg .remo,#radar.noimg .br{display:none}
+#radar:not(.kriya):not(.noimg) .sweep{opacity:.35}
 #radar .rword{color:#fff;font-size:44px;font-weight:800;line-height:1;text-shadow:0 3px 0 #02263a;white-space:nowrap}
 #radar.kriya .rword{color:#ffd54a}
 #radar.swap .rword{animation:wordIn .45s cubic-bezier(.3,1.5,.5,1)}
@@ -201,6 +201,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 #sentence .k{transition:color .3s}
 #sentence.hit .k{color:#ffb347}
 #sentence .w.now{color:#ffe27a}
+/* Level 3: the sentence takes the tracker's place (top right) and has a blank that the right answer fills. */
+#stage:has(#sentence.on) #tracker{display:none}
+#stage:has(#sentence.on) #sentence{left:auto;right:20px;top:16px;transform:none;height:78px;font-size:34px}
+#sentence .blank{display:inline-block;min-width:120px;height:44px;margin:0 6px;vertical-align:middle;border-radius:12px;
+  border:2.5px dashed #8ff3ec;background:#0a3d5a99;box-sizing:border-box}
+#sentence .blank.filled{min-width:0;height:auto;border:0;background:none;margin:0 .25em;animation:wordIn .45s cubic-bezier(.3,1.5,.5,1)}
+#sentence .blank.waiting{animation:blankGlow 1.2s ease-in-out infinite alternate}
+@keyframes blankGlow{to{border-color:#ffe27a;box-shadow:0 0 14px #ffe27a80}}
 #tracker{right:20px;top:16px;height:78px;display:flex;align-items:center;gap:9px;padding:0 16px}
 .tg{position:relative;width:58px;height:48px;display:grid;place-items:center}
 .tg svg{width:46px;height:46px}
@@ -487,19 +495,45 @@ function picHTML(word,cls){const v=PICS[word];if(!v)return'';
   const src=picSrc(v);
   return src?`<img class="${cls==='r'?'rimg':'pic'}" src="${src}" alt="">`:`<span class="${cls==='r'?'remo':'emo'}">${v}</span>`}
 function setRadar(question){
-  const L=LEVELS[level],kriya=!question.tutorial&&L.key!=='target';
+  const L=LEVELS[level],kriya=!question.tutorial&&L.key==='sentence';
   radar.classList.toggle('kriya',kriya);
-  radar.querySelector('.rword').textContent=kriya?'क्रिया':question.answer;
+  // Level 2 shows the word only, no picture.
+  const noimg=!question.tutorial&&L.key==='action';radar.classList.toggle('noimg',noimg);
+  radar.querySelector('.rword').textContent=kriya?'वाक्य पूरा करें':question.answer;
   const img=radar.querySelector('.rimg'),emo=radar.querySelector('.remo'),v=PICS[question.answer]||'';
   const src=picSrc(v);
-  img.style.display=!kriya&&src?'':'none';if(src)img.src=src;
-  emo.textContent=!kriya&&v&&!src?v:'';
+  img.style.display=!kriya&&!noimg&&src?'':'none';if(src)img.src=src;
+  emo.textContent=!kriya&&!noimg&&v&&!src?v:'';
   radar.classList.remove('swap');void radar.offsetWidth;radar.classList.add('swap');SYN.radar();
   const s=$('#sentence');
   if(question.sentence){s.innerHTML=`<span>${sentenceHTML(question)}</span>`;s.classList.remove('hit');s.classList.add('on')}else s.classList.remove('on');
 }
 function sentenceHTML(question){const i=question.sentence.indexOf(question.answer);
-  return question.sentence.slice(0,i)+`<span class="k">${question.answer}</span>`+question.sentence.slice(i+question.answer.length)}
+  return question.sentence.slice(0,i).trimEnd()+`<span class="k blank waiting" aria-label="खाली जगह"></span>`+question.sentence.slice(i+question.answer.length).trimStart()}
+/* Level 3: the answer word flies from the broken bubble into the sentence's blank. */
+async function fillBlank(source,word){
+  const blank=$('#sentence .blank');if(!blank)return;
+  blank.classList.remove('waiting');
+  if(!reduced){
+    const rect=source.getBoundingClientRect(),origin=stage.getBoundingClientRect();
+    const from={x:(rect.left+rect.width/2-origin.left)/K,y:(rect.top+rect.height/2-origin.top)/K};
+    const flight=document.createElement('div');flight.className='free-word';flight.textContent=word;stage.appendChild(flight);
+    flight.style.left=flight.style.top='0';flight.style.zIndex='35';
+    try{
+      await tween(880,t=>{
+        const target=blank.getBoundingClientRect(),field=stage.getBoundingClientRect();
+        const to={x:(target.left+target.width/2-field.left)/K,y:(target.top+target.height/2-field.top)/K};
+        const control={x:lerp(from.x,to.x,.68),y:Math.max(to.y+26,from.y*.24)};
+        const x=lerp(lerp(from.x,control.x,t),lerp(control.x,to.x,t),t);
+        const y=lerp(lerp(from.y,control.y,t),lerp(control.y,to.y,t),t);
+        flight.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${lerp(1,.8,t)})`;
+      },easeInOut);
+    }finally{flight.remove()}
+  }
+  if(!blank.isConnected)return;
+  blank.textContent=word;blank.removeAttribute('aria-label');blank.classList.add('filled');
+  SYN.progress();
+}
 
 /* ===== capsules ===== */
 function podHTML(word,textOnly){
@@ -764,7 +798,7 @@ async function hitCorrect(p,ray){
   let arrival;
   if(isTut)showTutorialAnswer(p,pic,plate);
   else{
-    arrival=trackAnswer($('#tracker').children[qi],pic||plate,p.word,!!pic);
+    arrival=q.sentence?fillBlank(plate,p.word):trackAnswer($('#tracker').children[qi],pic||plate,p.word,!!pic);
     const first=attempts===0&&hintLvl===0;
     post('answer_correct',{level:level+1,question:qi+1,word:p.word,attempt:attempts+1,hint:hintLvl,ms:Math.round(performance.now()-qStart)});
     post(first?'first_try_correct':(hintLvl?'hint_assisted_correct':'answer_correct_retry'),{level:level+1,question:qi+1});
@@ -779,7 +813,7 @@ async function hitCorrect(p,ray){
   active=false;busy=false;
   if(isTut){await spoken;return}
   if(guided){guided=false;post('tutorial_completed')}
-  await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await wait(200);
+  await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await wait(q.sentence?1000:200);
   next();
 }
 async function hitWrong(p,ray,at){
