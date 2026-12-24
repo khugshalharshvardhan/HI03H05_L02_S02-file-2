@@ -4638,6 +4638,12 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 /* Page 11: the read-aloud highlight enlarges the word 14%; give the word cards room so it stays inside. */
 .rs-stage:has(.rp-piclabels) .rs-cell{ width:240px; }
 .rs-stage .rs-card.no-pic, .rs-stage.rs-n3 .rs-card.no-pic{ width:236px !important; max-width:none; }
+/* Page 12 story video (16:9). */
+.lesson-photo.has-video{ display:block; width:400px; height:225px; overflow:hidden; }
+.wh-stage.wh-story-rows:has(.has-video){ width:1250px; max-width:none; }
+.lesson-video{ display:block; width:100%; height:100%; object-fit:cover; }
+/* Page 11: the animal pictures can be tapped to hear the animal. */
+.rp-cliplabel.has-sound{ cursor:pointer; pointer-events:auto; }
 /* == S02 ADDITIONS :: END == */
 
 /* Cover title lettering */
@@ -11414,7 +11420,6 @@ const SCENE_MOTIONS = {
   scn_bandar_baag: ["eat", "branch.png", "banana-hold.png", "banana-bite.png"],
   scn_chidiya_aasman: ["bird", "sky.png", "bird-up.png", "bird-down.png"],
   scn_machli_paani: ["fish", "../../kriya_mela/underwater-3d/ocean.jpg", "../../kriya_mela/underwater-3d/fish.png"],
-  scn_bachche_maidan: ["play", "playground-clear.png"],
 };
 function lessonMotion(img){
   const scene = SCENE_MOTIONS[img];
@@ -11439,10 +11444,75 @@ function lessonMotion(img){
   }
   return '<span class="lesson-motion lesson-motion-' + kind + '" aria-hidden="true">' + picture(background, "motion-bg") + actor + "</span>";
 }
+/* Page 12: the story scene is a video. Its four 2-second scenes match the story's four actions, so
+   the part being read aloud (or the action word just tapped) plays its own scene. */
+const SCENE_VIDEOS = {
+  scn_sonu_subah: { src: "assets/video/sonu_subah.mp4", segs: [[0, 2], [2, 4], [4, 6], [6, 8.04]],
+    words: { 0:0, 1:0, 2:0, 3:0, 5:1, 6:1, 7:1, 8:2, 9:2, 11:3, 12:3, 13:3 }, actions: 4,
+    /* the story clip and when each scene's words begin in it (s), from word_cues.line.vo_g6_line:
+       «सोनू…उठता है।» 0.29 · «वह दाँत साफ़ करता है» 2.54 · «और नहाता है।» 4.02 · «फिर…नाश्ता करता है।» 5.43 · end 6.93 */
+    sync: { clip: "vo_g6_line", starts: [0.29, 2.54, 4.02, 5.43], end: 6.93 } },
+};
+/* The video waits on its first frame until the story is read. While the story clip plays, the video
+   follows its clock: each scene plays at the speed that makes it end as its line ends. Tapping a word
+   afterwards plays that scene once; when all the action words are found the whole video loops. */
+function bindSceneVideo(v){
+  const cfg = SCENE_VIDEOS[v.dataset.scene]; if(!cfg || v.dataset.bound) return;
+  v.dataset.bound = "1";
+  v.loop = false; v.pause();
+  const showFirst = ()=>{ try{ v.currentTime = 0.02; }catch(e){} };
+  if(v.readyState >= 1) showFirst(); else v.addEventListener("loadedmetadata", showFirst, { once: true });
+  let mode = "idle", hold = null;
+  const clipOf = (a)=> a && !a.paused && a.src && a.src.indexOf(cfg.sync.clip) >= 0 ? a : null;
+  const playOnce = (k)=>{ mode = "once"; hold = cfg.segs[k]; v.playbackRate = 1; v.currentTime = hold[0]; v.play().catch(()=>{}); };
+  const loopAll = ()=>{ mode = "all"; hold = null; v.loop = true; v.playbackRate = 1; v.currentTime = 0; v.play().catch(()=>{}); };
+  (function tick(){
+    if(!v.isConnected) return;
+    const a = clipOf(typeof currentAudio !== "undefined" ? currentAudio : null);
+    if(a && mode !== "all"){
+      mode = "sync"; v.loop = false;
+      const t = a.currentTime, st = cfg.sync.starts;
+      if(t < st[0]){ if(!v.paused) v.pause(); if(v.currentTime > 0.1) v.currentTime = 0.02; }
+      else{
+        let k = st.length - 1; while(k > 0 && t < st[k]) k--;
+        const end = k + 1 < st.length ? st[k + 1] : cfg.sync.end, seg = cfg.segs[k];
+        const want = seg[0] + Math.min(1, (t - st[k]) / (end - st[k])) * (seg[1] - seg[0]);
+        v.playbackRate = Math.max(.5, Math.min(3, (seg[1] - seg[0]) / (end - st[k])));
+        if(Math.abs(v.currentTime - want) > .18) v.currentTime = want;
+        if(v.paused) v.play().catch(()=>{});
+      }
+    } else if(mode === "sync"){ mode = "idle"; v.pause(); }
+    if(mode === "once" && hold && v.currentTime >= hold[1] - .05){ v.pause(); mode = "idle"; }
+    requestAnimationFrame(tick);
+  })();
+  const card = v.closest(".wh-stage") && v.closest(".wh-stage").querySelector(".wh-card");
+  if(!card) return;
+  new MutationObserver(list => {
+    if(!v.isConnected || mode === "all") return;
+    if(card.querySelectorAll(".wh-w.wh-hit").length >= cfg.actions){ loopAll(); return; }
+    if(mode === "sync") return;
+    for(const m of list){
+      const t = m.target; if(!t.classList) continue;
+      const w = t.closest(".wh-w"), was = " " + (m.oldValue || "") + " ";
+      const gained = c => t.classList.contains(c) && was.indexOf(" " + c + " ") < 0;
+      if(!w || !(gained("wh-spoken") || (t === w && gained("wh-hit")))) continue;
+      const k = cfg.words[w.dataset.i];
+      if(k != null){ playOnce(k); break; }
+    }
+  }).observe(card, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });
+}
+new MutationObserver(()=> document.querySelectorAll("video.lesson-video:not([data-bound])").forEach(bindSceneVideo))
+  .observe(document.documentElement, { childList: true, subtree: true });
 function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
+  if(img && SCENE_VIDEOS[img] && frameClass === "lesson-scene-photo")
+    return '<span class="lesson-photo lesson-scene-photo has-video"><video class="lesson-video" data-scene="' + img + '" src="' +
+      SCENE_VIDEOS[img].src + '" muted playsinline preload="auto" aria-hidden="true"></video></span>';
   const foreground = imgOrEmoji(img, emoji, imageClass, emojiClass);
   if(!img) return frameClass === "rp-pic" ? '<span class="rp-pic">' + foreground + "</span>" : foreground;
   const r = PHOTO_AR[img];
+  /* Page 14: the children's scene is the animated GIF the team supplied (replaces the ball-pass motion). */
+  if(frameClass === "lesson-scene-photo" && img === "scn_bachche_maidan")
+    return '<span class="lesson-photo lesson-scene-photo"><img class="' + imageClass + '" src="assets/Images/lesson-motion/bachche_maidan.gif" alt=""></span>';
   const motion = frameClass === "lesson-scene-photo" ? lessonMotion(img) : "";
   return '<span class="lesson-photo ' + frameClass + (r ? ' has-ar" style="--ar:' + r : "") + '">' + foreground + motion + "</span>";
 }
@@ -20263,6 +20333,19 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
          Re-measure if the clip is re-recorded. Runs on every telling - mount, speaker, idle replay. */
       const LABEL_CUES = (CARD.word_cues && CARD.word_cues.labels) || {};
       const allLabels = [...wrap.querySelectorAll(".rp-cliplabel")];
+      const CLIP_SOUNDS = { kutta: ["assets/Audio/dragon-studio-free-dog-bark-419014.mp3", 1100],
+        murga: ["assets/Audio/dragon-studio-rooster-crowing-364473.mp3", 2400],
+        gaay: ["assets/Audio/u_jd81cxyq22-cow-mooing-343423.mp3", 2200] };
+      let soundUntil = 0;
+      const animalSound = (key)=>{ const s = CLIP_SOUNDS[key]; if(!s) return;
+        try{ const a = new Audio(s[0]); a.volume = .85; a.play().catch(()=>{}); }catch(e){}
+        soundUntil = Date.now() + s[1]; };
+      allLabels.forEach((el, i) => { const key = d.clips[i] && d.clips[i].key; if(!CLIP_SOUNDS[key]) return;
+        el.classList.add("has-sound");
+        el.addEventListener("click", (e)=>{ e.stopPropagation();
+          if(state.locked && !wrap.querySelector(".rp-done")) return;
+          if((typeof _voiceBusy === "function" ? _voiceBusy() : isPlaying) || Date.now() < soundUntil) return;
+          animalSound(key); el.classList.remove("rp-label-pop"); void el.offsetWidth; el.classList.add("rp-label-pop"); }); });
       const sayPrompt = (next)=>{
         const cues = LABEL_CUES[slide.audio && slide.audio.prompt];
         say(A(slide, "prompt"), next);
@@ -20336,6 +20419,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           if(typeof stopNudge === "function") stopNudge();
           place(i, zone);
           if(typeof sfxCorrect === "function") sfxCorrect();   // [S01r9m] SFX + green, no VO
+          animalSound(c.bin);
           SwiftPAL.emit("matra_sort_item", { slide_id: slide.id, word: c.word, first_try: hints.at(String(i)) === 0 });
           const all = need.every(n => placed.has(n));
           if(all){
@@ -20348,7 +20432,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
               first_try: hints.total() === 0, attempts: hints.total() + 1, latency_ms: Date.now() - state.slideStart });
             const unlock = ()=>{ if(state.idx !== mineIdx) return; setNavActive(true); $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
             /* [S01r9m] question complete: a plain «शाबाश!» (no per-card ok_g4 / ok_g5 praise any more) */
-            if(wasGuided) setTimeout(unlock, 900); else say(clip("vo_shabash"), unlock);
+            if(wasGuided) setTimeout(unlock, Math.max(900, soundUntil - Date.now()));
+            else setTimeout(()=> say(clip("vo_shabash"), unlock), Math.max(0, soundUntil - Date.now() + 150));
           }
         } else {
           hints.wrong(i, i);
