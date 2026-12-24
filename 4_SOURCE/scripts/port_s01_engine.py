@@ -173,14 +173,14 @@ S02_CSS = r"""
 .rp-piclabels .rs-pt{ min-width:206px; min-height:70px; }
 .rp-sort.rp-piclabels .rs-pt:empty{ min-height:70px; }
 /* the cell keeps its size after its card leaves, so the rope above never moves */
-.rs-stage:has(.rp-piclabels) .rs-cell{ width:208px; min-width:0; height:100px; }
+.rs-stage:has(.rp-piclabels) .rs-cell{ width:208px; min-width:0; height:100px; min-height:0; }   /* min-height:0 beats S01r10+ .rs-n3 min-height:186px, which lifted the rope and cut off the picture labels */
 .rs-card.no-pic, .rs-n3 .rs-card.no-pic{ width:200px !important; min-width:0; padding:16px 10px; margin:0 7px; }
 .rs-card.no-pic .rp-word{ font-size:34px; white-space:nowrap; }
 .nm-card .rp-cat{ font-size:17px; white-space:nowrap; padding:0 9px; }
 /* --- picture frames: the entire illustration fills the available area --- */
 .lesson-photo{ position:relative; display:grid; place-items:center; overflow:hidden;
   line-height:0; }
-.lesson-photo > img:is(.rp-img,.rp-climg,.wh-simg,.sc-img,.sc-optpic){ object-fit:fill; }
+.lesson-photo > img:is(.rp-img,.rp-climg,.wh-simg,.sc-img,.sc-optpic){ object-fit:cover; object-position:center 22%; }   /* equal frames, picture fills edge to edge, never stretched; anchored high so heads stay and any trim comes off the bottom */
 .lr-card.has-pic{ --rope-photo-height:154px; gap:2px; padding-bottom:4px; }
 .rp-clpic.lesson-photo{ border-radius:8px; }
 .sc-opt:has(> .sc-option-photo){ padding:0 0 8px; overflow:hidden; }
@@ -210,8 +210,8 @@ S02_CSS = r"""
   transition:transform var(--hb-turn-duration,.68s) cubic-bezier(.25,.66,.26,1); }
 .hb-rotor::before{ content:""; position:absolute; inset:0; border-radius:50%;
   background:radial-gradient(circle,transparent 64%,#FFF2CE77 64.1% 65.25%,transparent 65.5%),
-    conic-gradient(from -36deg,#6EB6AC 0 71deg,#FFF0CD 71deg 73deg,#E9B761 73deg 143deg,#FFF0CD 143deg 145deg,
-    #E58B74 145deg 215deg,#FFF0CD 215deg 217deg,#88ABC9 217deg 287deg,#FFF0CD 287deg 289deg,#A9B879 289deg 359deg,#FFF0CD 359deg); }
+    conic-gradient(from -36deg,#38C1AB 0 71deg,#FFF0CD 71deg 73deg,#F6BD50 73deg 143deg,#FFF0CD 143deg 145deg,
+    #F68769 145deg 215deg,#FFF0CD 215deg 217deg,#60A9E4 217deg 287deg,#FFF0CD 287deg 289deg,#A3C45C 289deg 359deg,#FFF0CD 359deg); }
 .hb-thumb{ position:absolute; width:21%; height:21%; display:grid; place-items:center; padding:2px;
   background:#FFF8EC; border:2px solid #FFF9E8; border-radius:8px; box-shadow:0 3px 7px #17221C64;
   transform:translate(-50%,-50%) rotate(calc(0deg - var(--hb-turn,0deg)));
@@ -256,6 +256,181 @@ body:not(.is-start,.is-end,.bal-page,.tut-page){ background:var(--s02-water); }
 }
 body:has(.stage.game-on){ background:#06324F; }
 body:has(.stage.game-on) .stage.game-on{ background:transparent; }
+/* --- 2026-12-24 layout pass (user) --- */
+/* page 1: the cards carry the word only; the sentence is still spoken */
+.nm-card .rp-cat{ display:none; }
+/* small wheel thumbnails (page 4): filled too */
+.hb-mini-img, .hb-flight-img{ object-fit:cover; object-position:center 22%; }
+/* Pages 2 and 3 (T2a, T2b): leave clearance above the Next button. */
+.stage.tut .wh-stage.wh-large .wh-simg{ width:332px; height:332px; }
+.stage.tut .wh-stage.wh-large .wh-scene{ translate:-60px 0; }
+/* White word buttons with blue outlines and a light raised edge. */
+.wh-w:not(.wh-hit,.wh-not,.wh-nudge,.is-reading),
+.wh-w:is(.wh-seq-hidden-hit,.wh-seq-hidden-not):not(.wh-nudge,.is-reading){
+  background:#fff; border-color:#C5DDF5; box-shadow:0 3px 0 #DCE7F4;
+}
+.wh-w:not(.wh-hit,.wh-not,.wh-nudge,.is-reading):hover{
+  border-color:#8DB8E6; box-shadow:0 4px 0 #D3E3F5;
+}
+/* Room around and between words on every Word Hunt page. */
+.stage .wh-stage .wh-card{ padding:18px 28px 20px; }
+.wh-stage .wh-line{ gap:14px; }
+.wh-stage .wh-w{ padding-inline:6px; }
+/* Give the longer one-line sentence room beside its picture. */
+/* card words a step bigger across the lesson (user, 2026-12-24) */
+.stage .nm-card .rp-word{ font-size:38px; }
+.stage .hb-card .rp-word{ font-size:32px; }
+.stage .rt-card .rp-word{ font-size:46px; }
+.stage .rs-card .rp-word{ font-size:41px; }
+.stage .rs-card.no-pic .rp-word{ font-size:38px; }
+.stage .sc-opt .sc-optlbl{ font-size:44px; }
+.stage .wh-stage.wh-single .wh-line .wh-txt{ font-size:43px; }   /* one-line sentences only: the page-12 story keeps its size so it stays on 3 lines */
+/* page 4 (HUB): the disc sits lower, closer to आगे */
+.stage.tut .hb-stage{ translate:0 50px; }
+/* Page 11 animal art fills the clip card above its word. */
+.rs-stage .rp-sort.rp-piclabels{ margin-top:278px; margin-bottom:-64px; }
+.rp-cliplabel.has-pic{ top:-212px; padding:0 0 6px; border-radius:20px; overflow:hidden; }
+.rp-cliplabel.has-pic .rp-clpic{ width:auto; height:140px; aspect-ratio:var(--ar,1.2); border-radius:0; }
+.rp-cliplabel.has-pic .rp-climg{ display:block; width:100%; height:100%; }
+.rp-cliplabel.has-pic .rp-cat, .rp-cliplabel.has-pic .rp-clword{ font-size:30px; }
+/* --- COVER: under the sea (user pick, 2026-12-24) - the lesson ends in the submarine game, so the
+   Cover seascape with a crawling turtle and floating jellyfish --- */
+.start-gate .sg-card{ position:relative; }
+.cv-sea{ position:absolute; inset:0; z-index:1; overflow:hidden; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg,transparent 0 30%,#5cc2d455 62%,#2f8fb58c 100%); }
+.cv-light{ position:absolute; left:-110px; top:-95px; width:760px; height:620px; transform-origin:20% 0;
+  background:conic-gradient(from 126deg at 18% 0,transparent,#ffffff4d 12deg,transparent 19deg,#ffffff38 31deg,transparent 49deg);
+  mask-image:linear-gradient(#000,transparent 92%); -webkit-mask-image:linear-gradient(#000,transparent 92%);
+  animation:lightSweep 9s ease-in-out infinite alternate; }
+.cv-light.r{ left:auto; right:-160px; transform-origin:80% 0; animation-delay:-4.5s; scale:-1 1; }
+@keyframes lightSweep{ from{ opacity:.32; transform:rotate(-8deg); } to{ opacity:.75; transform:rotate(9deg); } }
+.cv-sea .reef-bubble{ position:absolute; bottom:60px; border:1px solid #dcfbffd0; border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#fff9,transparent 30%,#94e2f930 68%,#d9f6ff75); animation:reefRise linear infinite; }
+@keyframes reefRise{ 0%{ opacity:0; transform:translate(0,0) scale(.55); } 18%{ opacity:.68; transform:translate(-11px,-24px) scale(.85); }
+  52%{ opacity:.45; transform:translate(14px,-80px) scale(1); } 100%{ opacity:0; transform:translate(-8px,-166px) scale(1.18); } }
+.cv-sea .reef-bubble.tall{ animation-name:reefRiseTall; }
+@keyframes reefRiseTall{ 0%{ opacity:0; transform:translate(0,0) scale(.55); } 15%{ opacity:.7; transform:translate(-10px,-60px) scale(.85); }
+  55%{ opacity:.5; transform:translate(14px,-300px) scale(1); } 100%{ opacity:0; transform:translate(-8px,-560px) scale(1.2); } }
+.cv-sand{ position:absolute; left:-2%; right:-2%; bottom:0; height:74px; background:linear-gradient(#eed69f,#d9b874);
+  border-radius:50% 50% 0 0/34px 34px 0 0; box-shadow:inset 0 6px 0 #f6e6bd; }
+.cv-turtle{ position:absolute; left:calc(100% - 278px); bottom:19px; width:186px; aspect-ratio:768/330;
+  animation:cvTurtleCrawl 38s linear infinite; }
+.cv-turtle::before{ content:""; position:absolute; left:13%; bottom:2%; width:76%; height:9%;
+  border-radius:50%; background:#7455294d; filter:blur(3px); }
+.cv-turtle-turn{ position:absolute; inset:0; animation:cvTurtleTurn 38s steps(1,end) infinite; }
+.cv-turtle-turn img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.cv-crawl-anchor{ animation:cvAnchor 1.2s steps(1,end) infinite; }
+.cv-crawl-pull{ opacity:0; animation:cvPull 1.2s steps(1,end) infinite; }
+.cv-crawl-recover{ opacity:0; animation:cvRecover 1.2s steps(1,end) infinite; }
+.cv-crawl-blink{ opacity:0; animation:cvBlink 4.8s steps(1,end) infinite; }
+@keyframes cvTurtleCrawl{
+  0%,2%,98%,100%{ left:calc(100% - 278px); }
+  48%,52%{ left:22px; }
+}
+@keyframes cvTurtleTurn{ 0%,100%{ scale:1 1; } 50%{ scale:-1 1; } }
+@keyframes cvAnchor{ 0%,100%{ opacity:1; } 35%{ opacity:0; } }
+@keyframes cvPull{ 0%,70%,100%{ opacity:0; } 35%{ opacity:1; } }
+@keyframes cvRecover{ 0%,100%{ opacity:0; } 70%{ opacity:1; } }
+@keyframes cvBlink{ 0%,81%,100%{ opacity:0; } 78%{ opacity:1; } }
+.cv-jelly{ position:absolute; bottom:84px; width:84px; aspect-ratio:810/887;
+  background:url("assets/Images/lesson-motion/cover-cradle-coral.png") center/contain no-repeat;
+  animation:cvJellyRise 12s ease-in-out infinite; }
+.cv-jelly img{ position:absolute; left:0; top:9%; width:100%; height:59%; object-fit:contain; animation:cvBob 2.7s ease-in-out infinite; }
+.cv-jelly.a{ left:7%; animation-delay:-4s; }
+.cv-jelly.b{ right:6%; width:92px; animation-delay:-8s;
+  background-image:url("assets/Images/lesson-motion/cover-cradle-lavender.png"); }
+.cv-jelly.c{ right:14%; width:67px; animation-delay:-1s; }
+@keyframes cvJellyRise{
+  0%{ translate:0 25px; opacity:0; } 14%{ opacity:.9; }
+  45%{ translate:17px -133px; } 75%{ opacity:.95; } 100%{ translate:-13px -350px; opacity:0; }
+}
+.cv-star{ position:absolute; right:52px; bottom:16px; width:78px; animation:cvBob 4.2s ease-in-out -1s infinite; }
+@keyframes cvBob{ 50%{ translate:0 -8px; } }
+@media (prefers-reduced-motion:reduce){
+  .cv-light, .cv-sea .reef-bubble{ display:none; }
+  .cv-turtle, .cv-turtle-turn, .cv-turtle-turn img, .cv-jelly, .cv-jelly img, .cv-star{ animation:none; }
+}
+/* Live scene layers sit over the original still, which serves as the reduced-motion view. */
+.lesson-motion{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.lesson-motion img{ position:absolute; display:block; }
+.lesson-motion .motion-bg{ inset:0; width:100%; height:100%; object-fit:cover; }
+.lesson-motion .motion-actor{ position:absolute; aspect-ratio:1; }
+.motion-actor > img{ inset:0; width:100%; height:100%; object-fit:contain; }
+.motion-actor .motion-alt{ opacity:0; }
+.lesson-motion-climb .motion-actor{ width:52%; left:19%; top:0%; animation:monkeyClimb 4.8s linear 1 both; }
+/* Climb once and stay at the top. The legs are cut from the same picture and step in turn under the body. */
+@keyframes monkeyClimb{
+  0%{ left:9%; top:52%; } 30%{ left:12%; top:38%; } 62%{ left:15%; top:20%; } 100%{ left:19%; top:0%; }
+}
+.lesson-motion-climb .climb-body{ clip-path:polygon(0 0,100% 0,100% 41%,52% 41%,52% 62%,100% 62%,100% 67%,42% 67%,42% 100%,0 100%); }
+.lesson-motion-climb .leg-a{ clip-path:polygon(52% 41%,100% 41%,100% 62%,52% 62%); transform-origin:51% 53%;
+  animation:climbLegA .8s ease-in-out 6 both; }
+.lesson-motion-climb .leg-b{ clip-path:polygon(42% 67%,100% 67%,100% 100%,42% 100%); transform-origin:47% 67%;
+  animation:climbLegB .8s ease-in-out 6 both; }
+.lesson-motion-climb .motion-alt{ animation:poseAlternate .8s steps(1,end) 6 both; }
+.lesson-motion-climb .motion-pose{ animation:posePrimary .8s steps(1,end) 6 both; }
+@keyframes climbLegA{ 0%,50%,100%{ rotate:0deg; } 25%{ rotate:-18deg; } }
+@keyframes climbLegB{ 0%,50%,100%{ rotate:0deg; } 75%{ rotate:-15deg; translate:1% -4%; } }
+.lesson-motion-climb .seam-a{ clip-path:polygon(44% 41%,60% 41%,60% 62%,44% 62%); }
+.lesson-motion-climb .seam-b{ clip-path:polygon(38% 62%,60% 62%,60% 74%,38% 74%); }
+.lesson-motion-eat .motion-actor{ left:21%; top:17%; width:61%; transform-origin:50% 97%;
+  animation:bananaChew 3.6s ease-in-out .5s 1 both; }
+/* One bite: lean in, bite, chew a few times, then sit still. */
+.lesson-motion-eat .motion-alt{ animation:bananaBite 3.6s steps(1,end) .5s 1 both; }
+.lesson-motion-eat .motion-actor > img:first-child{ animation:bananaHold 3.6s steps(1,end) .5s 1 both; }
+@keyframes bananaBite{ 0%,22%{ opacity:0; } 23%,48%{ opacity:1; } 49%,100%{ opacity:0; } }
+@keyframes bananaHold{ 0%,22%{ opacity:1; } 23%,48%{ opacity:0; } 49%,100%{ opacity:1; } }
+@keyframes bananaChew{
+  0%{ rotate:0deg; scale:1; } 20%{ rotate:-4deg; scale:1; } 30%,44%{ rotate:-1deg; scale:1; }
+  56%{ scale:1 .975; } 64%{ scale:1; } 72%{ scale:1 .975; } 80%{ scale:1; } 88%{ scale:1 .975; } 100%{ rotate:0deg; scale:1; }
+}
+.lesson-motion-bird .motion-actor{ width:55%; animation:birdGlide 5.8s ease-in-out infinite; }
+.lesson-motion-bird .motion-alt{ animation:poseAlternate .48s steps(1,end) infinite; }
+.lesson-motion-bird .motion-actor > img:first-child{ animation:posePrimary .48s steps(1,end) infinite; }
+@keyframes poseAlternate{ 50%{ opacity:1; } }
+@keyframes posePrimary{ 50%{ opacity:0; } }
+@keyframes birdGlide{
+  0%{ left:43%; top:32%; opacity:0; } 12%{ opacity:1; }
+  38%{ left:26%; top:13%; } 65%{ left:13%; top:21%; }
+  88%{ opacity:1; } 100%{ left:-10%; top:15%; opacity:0; }
+}
+.lesson-motion-fish .motion-bg{ animation:waterDrift 7s ease-in-out infinite alternate; }
+.lesson-motion-fish .motion-actor{ top:24%; width:47%; animation:fishSwim 6s ease-in-out infinite; }
+.lesson-motion-fish .fish-body{ position:absolute; left:0; top:12.2%; width:100%; aspect-ratio:160/121;
+  animation:fishTurn 6s steps(1,end) infinite; }
+.lesson-motion-fish .fish-body > img{ inset:0; width:100%; height:100%; }
+.fish-eye{ position:absolute; left:64.8%; top:34.4%; width:15.9%; height:21.2%; border-radius:50%; overflow:hidden;
+  background:radial-gradient(ellipse at 40% 38%, #fff 0 45%, #eef1f6 68%, #c9d3e0 100%); }
+.fish-iris{ position:absolute; left:33%; top:23%; width:62%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle, #02060f 0 36%, #0a2c58 44%, #1c6cc2 60%, #0e4a92 70%, #072548 74%);
+  animation:fishLook 5s ease-in-out infinite; }
+.fish-iris::after{ content:""; position:absolute; left:26%; top:18%; width:24%; height:24%; border-radius:50%; background:#fff; }
+.fish-lid{ position:absolute; inset:-2px; transform-origin:50% 0; scale:1 0;
+  background:linear-gradient(#2f8fe0, #2780d6 80%, #1a64b4); box-shadow:inset 0 -3px 0 #0c3f7c;
+  animation:fishBlink 3.7s ease-in-out infinite; }
+.fish-lid.far{ inset:auto; left:90.8%; top:38.5%; width:4.2%; height:12%; border-radius:50%; }
+@keyframes fishLook{
+  0%,24%,100%{ translate:0 0; } 32%,48%{ translate:-40% -6%; } 56%,70%{ translate:-14% 12%; } 78%,92%{ translate:-4% -14%; }
+}
+@keyframes fishBlink{ 0%,84%,100%{ scale:1 0; } 89%{ scale:1 1; } 93%{ scale:1 0; } }
+@keyframes waterDrift{ from{ transform:scale(1.04) translateX(-1%); } to{ transform:scale(1.12) translateX(2%); } }
+@keyframes fishSwim{ 0%,100%{ left:6%; translate:0 5%; } 25%{ translate:0 -10%; } 50%{ left:49%; translate:0 7%; } 75%{ translate:0 -6%; } }
+@keyframes fishTurn{ 0%,100%{ scale:1 1; } 50%{ scale:-1 1; } }
+/* The children are cut out of the playground picture; their shadows stay on the grass while they hop. */
+.lesson-motion-play .play-kid{ inset:0; width:100%; height:100%; object-fit:cover; animation:kidHop 2.4s ease-in-out infinite both; }
+.lesson-motion-play .play-kid.yellow{ animation-delay:.8s; }
+.lesson-motion-play .play-kid.pink{ animation-delay:1.6s; }
+@keyframes kidHop{
+  0%,34%,100%{ translate:0 0; scale:1; } 38%{ translate:0 0; scale:1.02 .97; }
+  48%{ translate:0 -6%; scale:.99 1.02; } 58%{ translate:0 0; scale:1.02 .97; } 64%{ translate:0 -1.4%; scale:1; } 70%{ translate:0 0; }
+}
+.lesson-motion-play .play-kid.blue{ transform-origin:22% 84%; }
+.lesson-motion-play .play-kid.yellow{ transform-origin:59% 64%; }
+.lesson-motion-play .play-kid.pink{ transform-origin:84% 81%; }
+@media (prefers-reduced-motion:reduce){ .lesson-motion{ display:none; } }
+.wh-stage.wh-story-rows .wh-card{ align-items:stretch; }
+.wh-stage.wh-story-rows .wh-line{ justify-content:flex-start; }
+.sc-opts .sc-opt:not(:has(.sc-option-photo)){ min-height:72px; padding:12px 18px; }
 /* == S02 ADDITIONS :: END == */
 """
 
@@ -313,12 +488,56 @@ IFRAME_MODULE = r"""
 """
 
 
-def apply_lesson_photos(html):
+def apply_lesson_photos(html, card):
     anchor = "function letterCell(letter){"
-    helper = """function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
+    # each frame takes its own picture's shape (measured here from the PNG header), so the picture
+    # fills it edge to edge: no stretch, no white bands, and only extreme shapes lose a sliver
+    ar = {}
+    img_dir = os.path.join(S02_BUILD, "assets", "Images")
+    for name in sorted(os.listdir(img_dir)):
+        if name.endswith(".png"):
+            head = open(os.path.join(img_dir, name), "rb").read(24)
+            w, h = struct.unpack(">II", head[16:24])
+            ar[name[:-4]] = round(min(1.5, max(0.7, w / h)), 3)
+    for key, rel in card["assets"]["image"].items():
+        stem = os.path.splitext(os.path.basename(rel))[0]
+        if stem in ar:
+            ar[key] = ar[stem]
+    helper = """const PHOTO_AR = """ + json.dumps(ar) + """;
+const SCENE_MOTIONS = {
+  scn_bandar_ped: ["climb", "tree.png", "climb-reach.png", "climb-step.png"],
+  scn_bandar_baag: ["eat", "branch.png", "banana-hold.png", "banana-bite.png"],
+  scn_chidiya_aasman: ["bird", "sky.png", "bird-up.png", "bird-down.png"],
+  scn_machli_paani: ["fish", "../../kriya_mela/underwater-3d/ocean.jpg", "../../kriya_mela/underwater-3d/fish.png"],
+  scn_bachche_maidan: ["play", "playground-clear.png"],
+};
+function lessonMotion(img){
+  const scene = SCENE_MOTIONS[img];
+  if(!scene) return "";
+  const [kind, background, pose, alternate] = scene;
+  const picture = (file, cls) => '<img src="assets/Images/lesson-motion/' + file + '" class="' + cls + '" alt="">';
+  let actor;
+  if(kind === "play"){
+    actor = ["blue", "yellow", "pink"].map(k => picture("kid-" + k + ".png", "play-kid " + k)).join("");
+  } else if(kind === "climb"){
+    actor = '<span class="motion-actor">' + picture(pose, "seam-a") + picture(pose, "seam-b") + picture(pose, "leg-a") + picture(pose, "leg-b") +
+      picture(pose, "motion-pose climb-body") + picture(alternate, "motion-alt climb-body") + "</span>";
+  } else if(kind === "fish"){
+    actor = '<span class="motion-actor"><span class="fish-body">' + picture(pose, "motion-pose") +
+      '<span class="fish-eye"><span class="fish-iris"></span><span class="fish-lid"></span></span>' +
+      '<span class="fish-lid far"></span></span></span>';
+  } else {
+    actor = '<span class="motion-actor">' + picture(pose, "motion-pose") +
+      (alternate ? picture(alternate, "motion-alt") : "") + "</span>";
+  }
+  return '<span class="lesson-motion lesson-motion-' + kind + '" aria-hidden="true">' + picture(background, "motion-bg") + actor + "</span>";
+}
+function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
   const foreground = imgOrEmoji(img, emoji, imageClass, emojiClass);
   if(!img) return frameClass === "rp-pic" ? '<span class="rp-pic">' + foreground + "</span>" : foreground;
-  return '<span class="lesson-photo ' + frameClass + '">' + foreground + "</span>";
+  const r = PHOTO_AR[img];
+  const motion = frameClass === "lesson-scene-photo" ? lessonMotion(img) : "";
+  return '<span class="lesson-photo ' + frameClass + (r ? ' has-ar" style="--ar:' + r : "") + '">' + foreground + motion + "</span>";
 }
 """
     html = edit(html, anchor, helper + anchor, "shared lesson photo frame")
@@ -509,6 +728,16 @@ def port_engine(html, card):
             say(clip(c.audio), ()=>{""", """            f.classList.remove("nm-seq-hidden-c");
             sayCat(i, ()=>{""", "NAAM_MEET live sentence")
 
+    # 6b. S01 QA BUG_05 (S01r10q): explanation pages end with confetti. S01 keys them T1/T2/T3;
+    #     S02 split T2 and T3 into a/b pages, so the list names S02's ids.
+    html = edit(html, "const _EXPLAIN_CONFETTI = { T1:1, T2:1, T3:1 };",
+                "const _EXPLAIN_CONFETTI = { T1:1, T2a:1, T2b:1, T3a:1, T3b:1 };   /* S02 ids: T2, T3 are split into a/b */",
+                "explanation confetti ids")
+
+    # 6c. COVER: under the sea - a decorative layer behind everything on the cover card
+    html = edit(html, '  <div class="start-gate" id="startGate">\n    <div class="sg-card">\n',
+                '  <div class="start-gate" id="startGate">\n    <div class="sg-card">\n      <div class="cv-sea" aria-hidden="true"><div class="cv-light"></div><div class="cv-light r"></div><span class="reef-bubble" style="left:70px;width:5px;height:5px;animation-duration:5.50s;animation-delay:0.00s"></span><span class="reef-bubble" style="left:84px;width:8px;height:8px;animation-duration:5.96s;animation-delay:-1.31s"></span><span class="reef-bubble" style="left:98px;width:11px;height:11px;animation-duration:6.42s;animation-delay:-2.62s"></span><span class="reef-bubble" style="left:112px;width:14px;height:14px;animation-duration:6.88s;animation-delay:-3.93s"></span><span class="reef-bubble" style="left:126px;width:7px;height:7px;animation-duration:7.34s;animation-delay:-5.24s"></span><span class="reef-bubble" style="left:1210px;width:5px;height:5px;animation-duration:5.50s;animation-delay:-0.80s"></span><span class="reef-bubble" style="left:1224px;width:8px;height:8px;animation-duration:5.96s;animation-delay:-2.11s"></span><span class="reef-bubble" style="left:1238px;width:11px;height:11px;animation-duration:6.42s;animation-delay:-3.42s"></span><span class="reef-bubble" style="left:1252px;width:14px;height:14px;animation-duration:6.88s;animation-delay:-4.73s"></span><span class="reef-bubble" style="left:1266px;width:7px;height:7px;animation-duration:7.34s;animation-delay:-6.04s"></span><span class="reef-bubble tall" style="left:330px;width:14px;height:14px;animation-duration:11s;animation-delay:0.0s"></span><span class="reef-bubble tall" style="left:520px;width:9px;height:9px;animation-duration:13s;animation-delay:-2.7s"></span><span class="reef-bubble tall" style="left:860px;width:16px;height:16px;animation-duration:12s;animation-delay:-5.4s"></span><span class="reef-bubble tall" style="left:1010px;width:10px;height:10px;animation-duration:14s;animation-delay:-8.1s"></span><span class="reef-bubble tall" style="left:640px;width:12px;height:12px;animation-duration:15s;animation-delay:-10.8s"></span><div class="cv-sand"></div><div class="cv-turtle"><div class="cv-turtle-turn"><img class="cv-crawl-anchor" src="assets/Images/lesson-motion/turtle-crawl-anchor.png" alt=""><img class="cv-crawl-pull" src="assets/Images/lesson-motion/turtle-crawl-pull.png" alt=""><img class="cv-crawl-recover" src="assets/Images/lesson-motion/turtle-crawl-recover.png" alt=""><img class="cv-crawl-blink" src="assets/Images/lesson-motion/turtle-crawl-blink.png" alt=""></div></div><div class="cv-jelly a"><img src="assets/Images/lesson-motion/jelly-purple.png" alt=""></div><div class="cv-jelly b"><img src="assets/Images/lesson-motion/jelly-blue.png" alt=""></div><div class="cv-jelly c"><img src="assets/Images/lesson-motion/jelly-purple.png" alt=""></div><img class="cv-star" src="assets/kriya_mela/sealife/friend_starfish.png" alt=""></div>\n', "cover sea layer")
+
     # 7. the hub and the iframe game
     html = edit(html, '  land.onclick = ()=>{ const sg = $("startGate");',
                 '  land.onclick = ()=>{ gameTeardown(); const sg = $("startGate");', "teardown from dev landing")
@@ -517,7 +746,18 @@ def port_engine(html, card):
     html = edit(html, "  /* ================================================================ the rope LANDING */",
                 hub_js + IFRAME_MODULE + "  /* ================================================================ the rope LANDING */",
                 "modules")
-    return apply_lesson_photos(html)
+    html = apply_lesson_photos(html, card)
+    html = edit(html, '      const lines = d.tokens.filter(t => t.br).length + 1;',
+                '      const visualBreaks = slide.id === "G3" ? [4] : slide.id === "G6" ? [5, 9] : null;\n      const lines = (visualBreaks ? visualBreaks.length : d.tokens.filter(t => t.br).length) + 1;', 'word hunt line counts')
+    html = edit(html, '      wrap.classList.toggle("wh-large", slide.id !== "G6");',
+                '      wrap.classList.toggle("wh-large", slide.id !== "G6");\n      wrap.classList.toggle("wh-story-rows", slide.id === "G6");', 'left-align story rows')
+    html = edit(html, '        if(t.br){ card.appendChild(line); line = document.createElement("div"); line.className = "wh-line"; return; }',
+                '        // Visual reflow preserves token indices used by narration and answer hints.\n        if(visualBreaks ? visualBreaks.includes(i) : t.br){\n          card.appendChild(line); line = document.createElement("div"); line.className = "wh-line";\n        }\n        if(t.br) return;', 'word hunt line breaks')
+    html = edit(html, '        b.innerHTML = lessonPhoto(o.img, o.emoji, "sc-optpic", "sc-optemoji", "sc-option-photo") +\n                      \'<span class="sc-optlbl">\' + o.word + "</span>";',
+                '        b.innerHTML = \'<span class="sc-optlbl">\' + o.word + "</span>";', 'text-only sentence choices')
+    html = edit(html, '            option.innerHTML = lessonPhoto(replacement.img, replacement.emoji, "sc-optpic", "sc-optemoji", "sc-option-photo") +\n              \'<span class="sc-optlbl">\' + replacement.word + "</span>";',
+                '            option.innerHTML = \'<span class="sc-optlbl">\' + replacement.word + "</span>";', 'text-only demonstration choices')
+    return html
 
 
 def main():

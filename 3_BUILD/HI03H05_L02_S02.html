@@ -914,6 +914,11 @@ body:is(.vo-lock,.vo-chip-off) :is(.rp-card,.rt-card,.sc-tap,.sc-opt,.wh-w,.opt-
 }
 /* [S01r9g] NO GREY आगे, EVER. SME: "The Next button appears only after the VO and the CTA for a screen is complete (no grey button throughout the experience)... with its appearance, it pulsates immediately." The pill was drawn grey whenever it was not .active - before the VO ended, and again after a speaker tap, when the vo-chip-off ticker disables it for the replay. An inactive pill is now simply not there (visibility, so nothing reflows); when the voice ends the ticker restores .active and armNavPulse, so it comes back already pulsing. */
 .nav-btn:not(.active){visibility:hidden !important;}
+/* [S01r10p] QA BUG_04: once आगे has appeared on a page, a speaker replay greys it (visible, not tappable)
+   instead of making it vanish. Before it first appears it is still simply absent (S01r9g). */
+.nav-btn.nav-wait:not(.active){visibility:visible !important; pointer-events:none !important; animation:none;}
+/* [S01r10p] QA BUG_07: once a page is solved, the options left on the board take no hover and no tap. */
+.stage.solved :is(.rp-card,.rt-card,.rs-card,.sc-tap,.sc-opt,.wh-w,.opt-cell,.sentence-word,.tap-all-item,.rp-clip){ pointer-events:none !important; cursor:default !important; }
 /* [S01r6k] ...and then आगे takes over the asking. The transform is restated in every frame because
    .nav-btn is centred BY transform (translateX(-50%)) - a keyframe that sets only scale would drop
    the centring and the button would jump half its width to the right on the first beat. */
@@ -1221,6 +1226,7 @@ body.tut-page:not(.is-start){background:#FFFFFF;}
 /* [30j] the tut-card chip's throb goes too — same ruling as .audio-chip above. The .playing class
    is still toggled (setPlaying drives the wave arcs), it just no longer scales the button. */
 .stage.tut .nav-btn{left:50%;right:auto;bottom:128px;transform:translateX(-50%);}   /* [25e] ported from the Strilling reference (measured, headless): it reserves 92px below the tut-card and lifts the pill to 128px, giving 42px clearance from the card border. Ours reserved 22px / bottom:26px -> 13px clearance = the pill sitting ON the border (Yasir reported 3x). Reference declares nav-btn twice, 152 then 128 — 128 is the winner. */
+.stage.tut .nav-btn{ bottom:87px !important; }   /* [S01r11a] Next position taken from the reference lesson (Bindu-aur-Chandrabindu, HI03H11_L01_S01): tutorial pages 87px; every other page 32px (already the same) */
 /* [27c] TUTORIAL FIT — a picture stimulus and an option grid do not both fit down the card.
    Measured headless: .tut-content offers ~273 design px, but .stimulus-pic (200) + .q-row gap (24)
    + .opt-cell's 210px min-height need 434. The grid track squashed to 43px and the cells, taller
@@ -3144,6 +3150,9 @@ html.no-anim .bin-title.bin-teach{
    then a pop-in, then a plain scale pulse for as long as it waits. No ring and no glow; the soft
    shadow is part of the SVG. */
 .sg-card.lh-card .sg-btn.sg-waiting{ visibility:hidden; opacity:0; }
+/* [S01r10y] QA BUG_01: grey and dead while the speaker replays the greeting */
+.sg-btn.sg-busy, .sg-card.lh-card .sg-btn.sg-busy{ background:url("assets/UI/btn-play-round-waiting.svg") center/contain no-repeat !important;
+  filter:none; box-shadow:none; animation:none !important; pointer-events:none !important; cursor:default; }
 @keyframes ltPlayIn{
   0%  { opacity:0; transform:translateX(-50%) scale(.4); }
   70% { opacity:1; transform:translateX(-50%) scale(1.06); }
@@ -4204,6 +4213,25 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 }
 @media(prefers-reduced-motion:reduce){ .sc-demo-ghost{ animation:none; } }
 
+/* [S01r10b] WHOLE PICTURES. The art is square, the old windows were wide, so balloons, feet and heads
+   were cut. Every answer card now has a square window, and the clip slots grow to match. */
+.sc-opt .sc-optpic{ height:auto; aspect-ratio:1; object-position:center; }
+.rt-card{ --rope-photo-height:222px; }
+.rs-card{ --rope-photo-height:132px; }
+.rs-n3 .rs-card{ --rope-photo-height:122px; }
+.rp-card:is(.rt-card,.rs-card) .rp-img{ object-position:center; }
+.nm-card{ --rope-photo-height:218px; } .lr-card{ --rope-photo-height:190px !important; }   /* these four are tall 3:4 pictures */
+.rs-stage .rp-sort{ height:226px; }
+.rs-pt{ min-height:200px; } .rs-cell{ height:198px; }
+.rs-n3 .rs-pt, .rs-n3 .rs-cell{ min-height:186px; } .rs-n3 .rs-cell{ height:186px; }
+/* [S01r10b] tap to place: the chosen card lifts and the open clips glow */
+.rs-card:not(.rs-placed), .rs-zone.rs-ready{ cursor:pointer; }
+.rs-card.rs-picked{ translate:0 -8px; border-color:#F7C948; box-shadow:0 0 0 6px rgba(247,201,72,.6),0 14px 22px rgba(90,60,20,.22); }
+.rs-card{ transition:translate .18s ease-out, box-shadow .25s ease, border-color .25s ease, opacity .3s ease; }
+.rs-zone.rs-ready:not(.filled) .rs-pt:empty{ border-color:#F0B429; background:#FFF4D6; animation:rsReady 1.1s ease-in-out infinite; }
+@keyframes rsReady{ 50%{ box-shadow:0 0 0 6px rgba(247,201,72,.4); } }
+@media(prefers-reduced-motion:reduce){ .rs-zone.rs-ready .rs-pt:empty{ animation:none !important; } }
+
 /* --- the rope LANDING (deck slide 3) --- */
 .sg-content.lr-content{ max-width:880px; gap:24px; margin-bottom:184px; }
 .sg-title.lr-title{ font-size:64px; color:#123E8C; letter-spacing:.5px;
@@ -4285,6 +4313,9 @@ body.is-start #nudgeHand{ display:none; }
   animation:ltPlayIn .45s cubic-bezier(.34,1.4,.6,1) both, ltPlayPulse 1.3s ease-in-out .45s infinite; }
 .sg-btn.lr-play:not(.sg-waiting):not(:disabled):active{ animation:none; transform:translateX(-50%) translateY(4px); }
 @media (prefers-reduced-motion:reduce){ .sg-btn.lr-play:not(.sg-waiting):not(:disabled){ animation:none; } }
+/* [S01r11a] back from a speaker replay: straight to the pulse, no second pop-in from nothing */
+.sg-btn.lr-play.sg-back:not(.sg-waiting):not(:disabled){ animation:ltPlayPulse 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){ .sg-btn.lr-play.sg-back:not(.sg-waiting):not(:disabled){ animation:none; } }
 @media (prefers-reduced-motion:reduce){
   .sg-title.lr-title, .rp-landing .rp-svg, .rp-landing .rp-knot, .lr-float, .lr-float > .rp-card,
   .rp-ghost-on .rp-hang::before, .rs-pt:empty, .sc-blank{ animation:none; }
@@ -4321,14 +4352,14 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
 .rp-piclabels .rs-pt{ min-width:206px; min-height:70px; }
 .rp-sort.rp-piclabels .rs-pt:empty{ min-height:70px; }
 /* the cell keeps its size after its card leaves, so the rope above never moves */
-.rs-stage:has(.rp-piclabels) .rs-cell{ width:208px; min-width:0; height:100px; }
+.rs-stage:has(.rp-piclabels) .rs-cell{ width:208px; min-width:0; height:100px; min-height:0; }   /* min-height:0 beats S01r10+ .rs-n3 min-height:186px, which lifted the rope and cut off the picture labels */
 .rs-card.no-pic, .rs-n3 .rs-card.no-pic{ width:200px !important; min-width:0; padding:16px 10px; margin:0 7px; }
 .rs-card.no-pic .rp-word{ font-size:34px; white-space:nowrap; }
 .nm-card .rp-cat{ font-size:17px; white-space:nowrap; padding:0 9px; }
 /* --- picture frames: the entire illustration fills the available area --- */
 .lesson-photo{ position:relative; display:grid; place-items:center; overflow:hidden;
   line-height:0; }
-.lesson-photo > img:is(.rp-img,.rp-climg,.wh-simg,.sc-img,.sc-optpic){ object-fit:fill; }
+.lesson-photo > img:is(.rp-img,.rp-climg,.wh-simg,.sc-img,.sc-optpic){ object-fit:cover; object-position:center 22%; }   /* equal frames, picture fills edge to edge, never stretched; anchored high so heads stay and any trim comes off the bottom */
 .lr-card.has-pic{ --rope-photo-height:154px; gap:2px; padding-bottom:4px; }
 .rp-clpic.lesson-photo{ border-radius:8px; }
 .sc-opt:has(> .sc-option-photo){ padding:0 0 8px; overflow:hidden; }
@@ -4358,8 +4389,8 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
   transition:transform var(--hb-turn-duration,.68s) cubic-bezier(.25,.66,.26,1); }
 .hb-rotor::before{ content:""; position:absolute; inset:0; border-radius:50%;
   background:radial-gradient(circle,transparent 64%,#FFF2CE77 64.1% 65.25%,transparent 65.5%),
-    conic-gradient(from -36deg,#6EB6AC 0 71deg,#FFF0CD 71deg 73deg,#E9B761 73deg 143deg,#FFF0CD 143deg 145deg,
-    #E58B74 145deg 215deg,#FFF0CD 215deg 217deg,#88ABC9 217deg 287deg,#FFF0CD 287deg 289deg,#A9B879 289deg 359deg,#FFF0CD 359deg); }
+    conic-gradient(from -36deg,#38C1AB 0 71deg,#FFF0CD 71deg 73deg,#F6BD50 73deg 143deg,#FFF0CD 143deg 145deg,
+    #F68769 145deg 215deg,#FFF0CD 215deg 217deg,#60A9E4 217deg 287deg,#FFF0CD 287deg 289deg,#A3C45C 289deg 359deg,#FFF0CD 359deg); }
 .hb-thumb{ position:absolute; width:21%; height:21%; display:grid; place-items:center; padding:2px;
   background:#FFF8EC; border:2px solid #FFF9E8; border-radius:8px; box-shadow:0 3px 7px #17221C64;
   transform:translate(-50%,-50%) rotate(calc(0deg - var(--hb-turn,0deg)));
@@ -4404,6 +4435,181 @@ body:not(.is-start,.is-end,.bal-page,.tut-page){ background:var(--s02-water); }
 }
 body:has(.stage.game-on){ background:#06324F; }
 body:has(.stage.game-on) .stage.game-on{ background:transparent; }
+/* --- 2026-12-24 layout pass (user) --- */
+/* page 1: the cards carry the word only; the sentence is still spoken */
+.nm-card .rp-cat{ display:none; }
+/* small wheel thumbnails (page 4): filled too */
+.hb-mini-img, .hb-flight-img{ object-fit:cover; object-position:center 22%; }
+/* Pages 2 and 3 (T2a, T2b): leave clearance above the Next button. */
+.stage.tut .wh-stage.wh-large .wh-simg{ width:332px; height:332px; }
+.stage.tut .wh-stage.wh-large .wh-scene{ translate:-60px 0; }
+/* White word buttons with blue outlines and a light raised edge. */
+.wh-w:not(.wh-hit,.wh-not,.wh-nudge,.is-reading),
+.wh-w:is(.wh-seq-hidden-hit,.wh-seq-hidden-not):not(.wh-nudge,.is-reading){
+  background:#fff; border-color:#C5DDF5; box-shadow:0 3px 0 #DCE7F4;
+}
+.wh-w:not(.wh-hit,.wh-not,.wh-nudge,.is-reading):hover{
+  border-color:#8DB8E6; box-shadow:0 4px 0 #D3E3F5;
+}
+/* Room around and between words on every Word Hunt page. */
+.stage .wh-stage .wh-card{ padding:18px 28px 20px; }
+.wh-stage .wh-line{ gap:14px; }
+.wh-stage .wh-w{ padding-inline:6px; }
+/* Give the longer one-line sentence room beside its picture. */
+/* card words a step bigger across the lesson (user, 2026-12-24) */
+.stage .nm-card .rp-word{ font-size:38px; }
+.stage .hb-card .rp-word{ font-size:32px; }
+.stage .rt-card .rp-word{ font-size:46px; }
+.stage .rs-card .rp-word{ font-size:41px; }
+.stage .rs-card.no-pic .rp-word{ font-size:38px; }
+.stage .sc-opt .sc-optlbl{ font-size:44px; }
+.stage .wh-stage.wh-single .wh-line .wh-txt{ font-size:43px; }   /* one-line sentences only: the page-12 story keeps its size so it stays on 3 lines */
+/* page 4 (HUB): the disc sits lower, closer to आगे */
+.stage.tut .hb-stage{ translate:0 50px; }
+/* Page 11 animal art fills the clip card above its word. */
+.rs-stage .rp-sort.rp-piclabels{ margin-top:278px; margin-bottom:-64px; }
+.rp-cliplabel.has-pic{ top:-212px; padding:0 0 6px; border-radius:20px; overflow:hidden; }
+.rp-cliplabel.has-pic .rp-clpic{ width:auto; height:140px; aspect-ratio:var(--ar,1.2); border-radius:0; }
+.rp-cliplabel.has-pic .rp-climg{ display:block; width:100%; height:100%; }
+.rp-cliplabel.has-pic .rp-cat, .rp-cliplabel.has-pic .rp-clword{ font-size:30px; }
+/* --- COVER: under the sea (user pick, 2026-12-24) - the lesson ends in the submarine game, so the
+   Cover seascape with a crawling turtle and floating jellyfish --- */
+.start-gate .sg-card{ position:relative; }
+.cv-sea{ position:absolute; inset:0; z-index:1; overflow:hidden; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg,transparent 0 30%,#5cc2d455 62%,#2f8fb58c 100%); }
+.cv-light{ position:absolute; left:-110px; top:-95px; width:760px; height:620px; transform-origin:20% 0;
+  background:conic-gradient(from 126deg at 18% 0,transparent,#ffffff4d 12deg,transparent 19deg,#ffffff38 31deg,transparent 49deg);
+  mask-image:linear-gradient(#000,transparent 92%); -webkit-mask-image:linear-gradient(#000,transparent 92%);
+  animation:lightSweep 9s ease-in-out infinite alternate; }
+.cv-light.r{ left:auto; right:-160px; transform-origin:80% 0; animation-delay:-4.5s; scale:-1 1; }
+@keyframes lightSweep{ from{ opacity:.32; transform:rotate(-8deg); } to{ opacity:.75; transform:rotate(9deg); } }
+.cv-sea .reef-bubble{ position:absolute; bottom:60px; border:1px solid #dcfbffd0; border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,#fff9,transparent 30%,#94e2f930 68%,#d9f6ff75); animation:reefRise linear infinite; }
+@keyframes reefRise{ 0%{ opacity:0; transform:translate(0,0) scale(.55); } 18%{ opacity:.68; transform:translate(-11px,-24px) scale(.85); }
+  52%{ opacity:.45; transform:translate(14px,-80px) scale(1); } 100%{ opacity:0; transform:translate(-8px,-166px) scale(1.18); } }
+.cv-sea .reef-bubble.tall{ animation-name:reefRiseTall; }
+@keyframes reefRiseTall{ 0%{ opacity:0; transform:translate(0,0) scale(.55); } 15%{ opacity:.7; transform:translate(-10px,-60px) scale(.85); }
+  55%{ opacity:.5; transform:translate(14px,-300px) scale(1); } 100%{ opacity:0; transform:translate(-8px,-560px) scale(1.2); } }
+.cv-sand{ position:absolute; left:-2%; right:-2%; bottom:0; height:74px; background:linear-gradient(#eed69f,#d9b874);
+  border-radius:50% 50% 0 0/34px 34px 0 0; box-shadow:inset 0 6px 0 #f6e6bd; }
+.cv-turtle{ position:absolute; left:calc(100% - 278px); bottom:19px; width:186px; aspect-ratio:768/330;
+  animation:cvTurtleCrawl 38s linear infinite; }
+.cv-turtle::before{ content:""; position:absolute; left:13%; bottom:2%; width:76%; height:9%;
+  border-radius:50%; background:#7455294d; filter:blur(3px); }
+.cv-turtle-turn{ position:absolute; inset:0; animation:cvTurtleTurn 38s steps(1,end) infinite; }
+.cv-turtle-turn img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.cv-crawl-anchor{ animation:cvAnchor 1.2s steps(1,end) infinite; }
+.cv-crawl-pull{ opacity:0; animation:cvPull 1.2s steps(1,end) infinite; }
+.cv-crawl-recover{ opacity:0; animation:cvRecover 1.2s steps(1,end) infinite; }
+.cv-crawl-blink{ opacity:0; animation:cvBlink 4.8s steps(1,end) infinite; }
+@keyframes cvTurtleCrawl{
+  0%,2%,98%,100%{ left:calc(100% - 278px); }
+  48%,52%{ left:22px; }
+}
+@keyframes cvTurtleTurn{ 0%,100%{ scale:1 1; } 50%{ scale:-1 1; } }
+@keyframes cvAnchor{ 0%,100%{ opacity:1; } 35%{ opacity:0; } }
+@keyframes cvPull{ 0%,70%,100%{ opacity:0; } 35%{ opacity:1; } }
+@keyframes cvRecover{ 0%,100%{ opacity:0; } 70%{ opacity:1; } }
+@keyframes cvBlink{ 0%,81%,100%{ opacity:0; } 78%{ opacity:1; } }
+.cv-jelly{ position:absolute; bottom:84px; width:84px; aspect-ratio:810/887;
+  background:url("assets/Images/lesson-motion/cover-cradle-coral.png") center/contain no-repeat;
+  animation:cvJellyRise 12s ease-in-out infinite; }
+.cv-jelly img{ position:absolute; left:0; top:9%; width:100%; height:59%; object-fit:contain; animation:cvBob 2.7s ease-in-out infinite; }
+.cv-jelly.a{ left:7%; animation-delay:-4s; }
+.cv-jelly.b{ right:6%; width:92px; animation-delay:-8s;
+  background-image:url("assets/Images/lesson-motion/cover-cradle-lavender.png"); }
+.cv-jelly.c{ right:14%; width:67px; animation-delay:-1s; }
+@keyframes cvJellyRise{
+  0%{ translate:0 25px; opacity:0; } 14%{ opacity:.9; }
+  45%{ translate:17px -133px; } 75%{ opacity:.95; } 100%{ translate:-13px -350px; opacity:0; }
+}
+.cv-star{ position:absolute; right:52px; bottom:16px; width:78px; animation:cvBob 4.2s ease-in-out -1s infinite; }
+@keyframes cvBob{ 50%{ translate:0 -8px; } }
+@media (prefers-reduced-motion:reduce){
+  .cv-light, .cv-sea .reef-bubble{ display:none; }
+  .cv-turtle, .cv-turtle-turn, .cv-turtle-turn img, .cv-jelly, .cv-jelly img, .cv-star{ animation:none; }
+}
+/* Live scene layers sit over the original still, which serves as the reduced-motion view. */
+.lesson-motion{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.lesson-motion img{ position:absolute; display:block; }
+.lesson-motion .motion-bg{ inset:0; width:100%; height:100%; object-fit:cover; }
+.lesson-motion .motion-actor{ position:absolute; aspect-ratio:1; }
+.motion-actor > img{ inset:0; width:100%; height:100%; object-fit:contain; }
+.motion-actor .motion-alt{ opacity:0; }
+.lesson-motion-climb .motion-actor{ width:52%; left:19%; top:0%; animation:monkeyClimb 4.8s linear 1 both; }
+/* Climb once and stay at the top. The legs are cut from the same picture and step in turn under the body. */
+@keyframes monkeyClimb{
+  0%{ left:9%; top:52%; } 30%{ left:12%; top:38%; } 62%{ left:15%; top:20%; } 100%{ left:19%; top:0%; }
+}
+.lesson-motion-climb .climb-body{ clip-path:polygon(0 0,100% 0,100% 41%,52% 41%,52% 62%,100% 62%,100% 67%,42% 67%,42% 100%,0 100%); }
+.lesson-motion-climb .leg-a{ clip-path:polygon(52% 41%,100% 41%,100% 62%,52% 62%); transform-origin:51% 53%;
+  animation:climbLegA .8s ease-in-out 6 both; }
+.lesson-motion-climb .leg-b{ clip-path:polygon(42% 67%,100% 67%,100% 100%,42% 100%); transform-origin:47% 67%;
+  animation:climbLegB .8s ease-in-out 6 both; }
+.lesson-motion-climb .motion-alt{ animation:poseAlternate .8s steps(1,end) 6 both; }
+.lesson-motion-climb .motion-pose{ animation:posePrimary .8s steps(1,end) 6 both; }
+@keyframes climbLegA{ 0%,50%,100%{ rotate:0deg; } 25%{ rotate:-18deg; } }
+@keyframes climbLegB{ 0%,50%,100%{ rotate:0deg; } 75%{ rotate:-15deg; translate:1% -4%; } }
+.lesson-motion-climb .seam-a{ clip-path:polygon(44% 41%,60% 41%,60% 62%,44% 62%); }
+.lesson-motion-climb .seam-b{ clip-path:polygon(38% 62%,60% 62%,60% 74%,38% 74%); }
+.lesson-motion-eat .motion-actor{ left:21%; top:17%; width:61%; transform-origin:50% 97%;
+  animation:bananaChew 3.6s ease-in-out .5s 1 both; }
+/* One bite: lean in, bite, chew a few times, then sit still. */
+.lesson-motion-eat .motion-alt{ animation:bananaBite 3.6s steps(1,end) .5s 1 both; }
+.lesson-motion-eat .motion-actor > img:first-child{ animation:bananaHold 3.6s steps(1,end) .5s 1 both; }
+@keyframes bananaBite{ 0%,22%{ opacity:0; } 23%,48%{ opacity:1; } 49%,100%{ opacity:0; } }
+@keyframes bananaHold{ 0%,22%{ opacity:1; } 23%,48%{ opacity:0; } 49%,100%{ opacity:1; } }
+@keyframes bananaChew{
+  0%{ rotate:0deg; scale:1; } 20%{ rotate:-4deg; scale:1; } 30%,44%{ rotate:-1deg; scale:1; }
+  56%{ scale:1 .975; } 64%{ scale:1; } 72%{ scale:1 .975; } 80%{ scale:1; } 88%{ scale:1 .975; } 100%{ rotate:0deg; scale:1; }
+}
+.lesson-motion-bird .motion-actor{ width:55%; animation:birdGlide 5.8s ease-in-out infinite; }
+.lesson-motion-bird .motion-alt{ animation:poseAlternate .48s steps(1,end) infinite; }
+.lesson-motion-bird .motion-actor > img:first-child{ animation:posePrimary .48s steps(1,end) infinite; }
+@keyframes poseAlternate{ 50%{ opacity:1; } }
+@keyframes posePrimary{ 50%{ opacity:0; } }
+@keyframes birdGlide{
+  0%{ left:43%; top:32%; opacity:0; } 12%{ opacity:1; }
+  38%{ left:26%; top:13%; } 65%{ left:13%; top:21%; }
+  88%{ opacity:1; } 100%{ left:-10%; top:15%; opacity:0; }
+}
+.lesson-motion-fish .motion-bg{ animation:waterDrift 7s ease-in-out infinite alternate; }
+.lesson-motion-fish .motion-actor{ top:24%; width:47%; animation:fishSwim 6s ease-in-out infinite; }
+.lesson-motion-fish .fish-body{ position:absolute; left:0; top:12.2%; width:100%; aspect-ratio:160/121;
+  animation:fishTurn 6s steps(1,end) infinite; }
+.lesson-motion-fish .fish-body > img{ inset:0; width:100%; height:100%; }
+.fish-eye{ position:absolute; left:64.8%; top:34.4%; width:15.9%; height:21.2%; border-radius:50%; overflow:hidden;
+  background:radial-gradient(ellipse at 40% 38%, #fff 0 45%, #eef1f6 68%, #c9d3e0 100%); }
+.fish-iris{ position:absolute; left:33%; top:23%; width:62%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle, #02060f 0 36%, #0a2c58 44%, #1c6cc2 60%, #0e4a92 70%, #072548 74%);
+  animation:fishLook 5s ease-in-out infinite; }
+.fish-iris::after{ content:""; position:absolute; left:26%; top:18%; width:24%; height:24%; border-radius:50%; background:#fff; }
+.fish-lid{ position:absolute; inset:-2px; transform-origin:50% 0; scale:1 0;
+  background:linear-gradient(#2f8fe0, #2780d6 80%, #1a64b4); box-shadow:inset 0 -3px 0 #0c3f7c;
+  animation:fishBlink 3.7s ease-in-out infinite; }
+.fish-lid.far{ inset:auto; left:90.8%; top:38.5%; width:4.2%; height:12%; border-radius:50%; }
+@keyframes fishLook{
+  0%,24%,100%{ translate:0 0; } 32%,48%{ translate:-40% -6%; } 56%,70%{ translate:-14% 12%; } 78%,92%{ translate:-4% -14%; }
+}
+@keyframes fishBlink{ 0%,84%,100%{ scale:1 0; } 89%{ scale:1 1; } 93%{ scale:1 0; } }
+@keyframes waterDrift{ from{ transform:scale(1.04) translateX(-1%); } to{ transform:scale(1.12) translateX(2%); } }
+@keyframes fishSwim{ 0%,100%{ left:6%; translate:0 5%; } 25%{ translate:0 -10%; } 50%{ left:49%; translate:0 7%; } 75%{ translate:0 -6%; } }
+@keyframes fishTurn{ 0%,100%{ scale:1 1; } 50%{ scale:-1 1; } }
+/* The children are cut out of the playground picture; their shadows stay on the grass while they hop. */
+.lesson-motion-play .play-kid{ inset:0; width:100%; height:100%; object-fit:cover; animation:kidHop 2.4s ease-in-out infinite both; }
+.lesson-motion-play .play-kid.yellow{ animation-delay:.8s; }
+.lesson-motion-play .play-kid.pink{ animation-delay:1.6s; }
+@keyframes kidHop{
+  0%,34%,100%{ translate:0 0; scale:1; } 38%{ translate:0 0; scale:1.02 .97; }
+  48%{ translate:0 -6%; scale:.99 1.02; } 58%{ translate:0 0; scale:1.02 .97; } 64%{ translate:0 -1.4%; scale:1; } 70%{ translate:0 0; }
+}
+.lesson-motion-play .play-kid.blue{ transform-origin:22% 84%; }
+.lesson-motion-play .play-kid.yellow{ transform-origin:59% 64%; }
+.lesson-motion-play .play-kid.pink{ transform-origin:84% 81%; }
+@media (prefers-reduced-motion:reduce){ .lesson-motion{ display:none; } }
+.wh-stage.wh-story-rows .wh-card{ align-items:stretch; }
+.wh-stage.wh-story-rows .wh-line{ justify-content:flex-start; }
+.sc-opts .sc-opt:not(:has(.sc-option-photo)){ min-height:72px; padding:12px 18px; }
 /* == S02 ADDITIONS :: END == */
 
 /* == TRAIN STYLES :: END == */
@@ -4469,6 +4675,7 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
   <!-- TAP-TO-START — uses provided title-screen art -->
   <div class="start-gate" id="startGate">
     <div class="sg-card">
+      <div class="cv-sea" aria-hidden="true"><div class="cv-light"></div><div class="cv-light r"></div><span class="reef-bubble" style="left:70px;width:5px;height:5px;animation-duration:5.50s;animation-delay:0.00s"></span><span class="reef-bubble" style="left:84px;width:8px;height:8px;animation-duration:5.96s;animation-delay:-1.31s"></span><span class="reef-bubble" style="left:98px;width:11px;height:11px;animation-duration:6.42s;animation-delay:-2.62s"></span><span class="reef-bubble" style="left:112px;width:14px;height:14px;animation-duration:6.88s;animation-delay:-3.93s"></span><span class="reef-bubble" style="left:126px;width:7px;height:7px;animation-duration:7.34s;animation-delay:-5.24s"></span><span class="reef-bubble" style="left:1210px;width:5px;height:5px;animation-duration:5.50s;animation-delay:-0.80s"></span><span class="reef-bubble" style="left:1224px;width:8px;height:8px;animation-duration:5.96s;animation-delay:-2.11s"></span><span class="reef-bubble" style="left:1238px;width:11px;height:11px;animation-duration:6.42s;animation-delay:-3.42s"></span><span class="reef-bubble" style="left:1252px;width:14px;height:14px;animation-duration:6.88s;animation-delay:-4.73s"></span><span class="reef-bubble" style="left:1266px;width:7px;height:7px;animation-duration:7.34s;animation-delay:-6.04s"></span><span class="reef-bubble tall" style="left:330px;width:14px;height:14px;animation-duration:11s;animation-delay:0.0s"></span><span class="reef-bubble tall" style="left:520px;width:9px;height:9px;animation-duration:13s;animation-delay:-2.7s"></span><span class="reef-bubble tall" style="left:860px;width:16px;height:16px;animation-duration:12s;animation-delay:-5.4s"></span><span class="reef-bubble tall" style="left:1010px;width:10px;height:10px;animation-duration:14s;animation-delay:-8.1s"></span><span class="reef-bubble tall" style="left:640px;width:12px;height:12px;animation-duration:15s;animation-delay:-10.8s"></span><div class="cv-sand"></div><div class="cv-turtle"><div class="cv-turtle-turn"><img class="cv-crawl-anchor" src="assets/Images/lesson-motion/turtle-crawl-anchor.png" alt=""><img class="cv-crawl-pull" src="assets/Images/lesson-motion/turtle-crawl-pull.png" alt=""><img class="cv-crawl-recover" src="assets/Images/lesson-motion/turtle-crawl-recover.png" alt=""><img class="cv-crawl-blink" src="assets/Images/lesson-motion/turtle-crawl-blink.png" alt=""></div></div><div class="cv-jelly a"><img src="assets/Images/lesson-motion/jelly-purple.png" alt=""></div><div class="cv-jelly b"><img src="assets/Images/lesson-motion/jelly-blue.png" alt=""></div><div class="cv-jelly c"><img src="assets/Images/lesson-motion/jelly-purple.png" alt=""></div><img class="cv-star" src="assets/kriya_mela/sealife/friend_starfish.png" alt=""></div>
       <img class="sg-mascot" src="assets/UI/new_landing_swiftee_anim.webp" alt="Swiftee"
            onerror="this.style.display='none'">
       <div class="sg-content">
@@ -4542,15 +4749,33 @@ canvas:active{cursor:grabbing}
   background:url(assets/UI/nudge_hand_new.svg) center/contain no-repeat;
   filter:drop-shadow(0 2px 3px #50291480);
 }
-#tutorialCue,#boxHand{z-index:3}
-#tutorialCue{translate:-41% 0}
-#tutorialCue[data-gesture=drag]{animation:demoDrag 1.65s ease-in-out infinite}
-#tutorialCue[data-gesture=swipe],#boxHand{animation:demoSwipe 1.45s ease-in-out infinite}
-#boxHand{translate:-41% 0}
-#boxHand[data-gesture=back]{animation:demoBack 1.45s ease-in-out infinite}
-#boxHand[data-gesture=forward]{animation:demoDrag 1.65s ease-in-out infinite}
-@keyframes demoBack{0%,100%{transform:translateX(50%);opacity:.65}60%{transform:translateX(-70%);opacity:1}}
-.game-hand[hidden],.balloon-flight .game-hand,.balloon-flight #categoryReminder,
+/* [S01r10s] CARDS COLLECTED SO FAR - one slot per correct card of the level, under the category sign.
+   Empty: a dashed parchment tile with the category's mark, faded. A collected card's picture flies up
+   from its box and settles in the next free slot, which turns gold and pops. */
+.balloon-flight #cardSlots,
+main:has(> #intro:not([hidden])) #cardSlots{display:none}
+#cardSlots{position:absolute;z-index:2;right:3%;top:3.4%;   /* [S01r10t] top-right corner */display:flex;gap:.75cqw;pointer-events:none;
+  transition:opacity .35s ease}
+#cardSlots.off{opacity:0}
+#cardSlots .cs{position:relative;width:5.4cqw;aspect-ratio:1;border-radius:.9cqw;overflow:hidden;
+  display:grid;place-items:center;font-size:2.4cqw;line-height:1;
+  background:linear-gradient(180deg,#F7E2BFE6,#EDCB98E6);border:.24cqw dashed #B9773E;
+  box-shadow:inset 0 .15cqw .3cqw #8A4A1A33,0 .2cqw .4cqw #3C190E33}
+#cardSlots .cs i{font-style:normal;filter:grayscale(1) sepia(.5);opacity:.38}
+#cardSlots .cs.got{border:.28cqw solid #FFC93C;background:#FFFDF4;overflow:visible;
+  box-shadow:0 0 0 .2cqw #FFF3B0,0 0 1.4cqw .3cqw #FFD54FCC,0 .25cqw .5cqw #3C190E55;animation:csPop .5s cubic-bezier(.3,1.6,.5,1) both}
+#cardSlots .cs.got i{display:none}
+#cardSlots .cs img,#cardSlots .cs em{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:.6cqw}
+#cardSlots .cs em{display:grid;place-items:center;font-style:normal;font-size:3cqw}
+#cardSlots .cs.got::after{content:"";position:absolute;inset:-60%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFF6C8 0,#FFE27A88 30%,#FFE27A00 62%);animation:csRay .7s ease-out both}
+@keyframes csPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes csRay{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.3)}}
+.cs-fly{position:absolute;z-index:5;pointer-events:none;border-radius:1cqw;overflow:hidden;background:#FFFDF4;
+  border:.3cqw solid #FFC93C;box-shadow:0 0 1.6cqw .4cqw #FFD54FB0,0 .6cqw 1.2cqw #3C190E55}
+.cs-fly img,.cs-fly em{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-style:normal;font-size:4cqw}
+@media(prefers-reduced-motion:reduce){#cardSlots .cs.got,#cardSlots .cs.got::after{animation:none}}
+.balloon-flight #categoryReminder,
 main:has(> #intro:not([hidden])) #categoryReminder{display:none}
 /* [S01r9t] the category sign: a painted wooden board (same look as the start-line sign) with a
    parchment panel, nails, twisted ropes, a ringed medallion per category, a shine and a swing-in */
@@ -4619,7 +4844,7 @@ main:has(> #intro:not([hidden])) #categoryReminder{display:none}
   0%,48%,100%{rotate:0deg} 12%{rotate:-2.6deg} 24%{rotate:2.3deg} 36%{rotate:-1.1deg}
 }
 @media(prefers-reduced-motion:reduce){#categoryReminder.idle{animation:none}}
-@media(prefers-reduced-motion:reduce){.game-hand,#tutorialCue,#boxHand{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.game-hand{animation:none!important}}
 .overlay{position:absolute;inset:0;display:none;place-items:center;background:#153d4666;backdrop-filter:blur(3px);z-index:6}
 article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
 article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
@@ -4679,6 +4904,180 @@ article h1{margin:.2em;font-size:4cqw}
   background:#FFE878;clip-path:polygon(50% 0,58% 37%,87% 13%,69% 42%,100% 50%,69% 58%,87% 87%,58% 69%,50% 100%,42% 69%,13% 87%,31% 58%,0 50%,31% 42%,13% 13%,42% 37%);
   animation:tabletPop 9.5s ease-out both;
 }
+/* [S01r10x] «कैसे खेलें» demo synced to vo_gm_intro (22.76s): आगे - पीछे - कूदना - कार्ड के नीचे - दो टक्कर - कार्ड.
+   JS starts / pauses these with the audio (introSync), so the moves land on the words. */
+.intro-vo #intro .intro-swifty{animation:introSwPos 22.76s linear both paused,introSwFace 22.76s step-end both paused,introSwPose 22.76s step-end both paused}
+.intro-vo #intro .intro-target{animation:introBox 22.76s linear both paused}
+.intro-vo #intro .intro-crack{animation:introCrack 22.76s step-end both paused}
+.intro-vo #intro .intro-pop{animation:introPop 22.76s ease-out both paused}
+.intro-vo #intro .intro-word{animation:introWord 22.76s ease-in-out both paused}
+.intro-vo #intro .intro-hand{animation:introHand 22.76s linear both paused}
+@keyframes introSwPos{
+  0.000%{left:22.00%;bottom:14.00%}
+  15.817%{left:22.00%;bottom:14.00%}
+  28.998%{left:44.00%;bottom:14.00%}
+  33.392%{left:44.00%;bottom:14.00%}
+  43.497%{left:28.00%;bottom:14.00%}
+  52.285%{left:28.00%;bottom:14.00%}
+  52.285%{left:28.00%;bottom:14.00%}
+  52.724%{left:28.00%;bottom:21.00%}
+  53.163%{left:28.00%;bottom:26.00%}
+  53.603%{left:28.00%;bottom:29.00%}
+  54.042%{left:28.00%;bottom:30.00%}
+  54.482%{left:28.00%;bottom:29.00%}
+  54.921%{left:28.00%;bottom:26.00%}
+  55.360%{left:28.00%;bottom:21.00%}
+  55.800%{left:28.00%;bottom:14.00%}
+  59.754%{left:28.00%;bottom:14.00%}
+  66.784%{left:62.00%;bottom:14.00%}
+  71.617%{left:62.00%;bottom:14.00%}
+  71.617%{left:62.00%;bottom:14.00%}
+  72.166%{left:62.00%;bottom:23.19%}
+  72.715%{left:62.00%;bottom:29.75%}
+  73.264%{left:62.00%;bottom:33.69%}
+  73.814%{left:62.00%;bottom:35.00%}
+  74.363%{left:62.00%;bottom:33.69%}
+  74.912%{left:62.00%;bottom:29.75%}
+  75.461%{left:62.00%;bottom:23.19%}
+  76.011%{left:62.00%;bottom:14.00%}
+  78.207%{left:62.00%;bottom:14.00%}
+  78.207%{left:62.00%;bottom:14.00%}
+  78.757%{left:62.00%;bottom:23.19%}
+  79.306%{left:62.00%;bottom:29.75%}
+  79.855%{left:62.00%;bottom:33.69%}
+  80.404%{left:62.00%;bottom:35.00%}
+  80.953%{left:62.00%;bottom:33.69%}
+  81.503%{left:62.00%;bottom:29.75%}
+  82.052%{left:62.00%;bottom:23.19%}
+  82.601%{left:62.00%;bottom:14.00%}
+  100.000%{left:62.00%;bottom:14.00%}
+}
+@keyframes introSwFace{
+  0.000%{scale:1 1}
+  32.953%{scale:1 1}
+  33.172%{scale:-1 1}
+  44.156%{scale:-1 1}
+  44.376%{scale:1 1}
+  100.000%{scale:1 1}
+}
+@keyframes introSwPose{
+  0.000%{background-position:0 0}
+  15.817%{background-position:33.333% 0}
+  16.696%{background-position:100% 0}
+  17.575%{background-position:33.333% 0}
+  18.453%{background-position:100% 0}
+  19.332%{background-position:33.333% 0}
+  20.211%{background-position:100% 0}
+  21.090%{background-position:33.333% 0}
+  21.968%{background-position:100% 0}
+  22.847%{background-position:33.333% 0}
+  23.726%{background-position:100% 0}
+  24.605%{background-position:33.333% 0}
+  25.483%{background-position:100% 0}
+  26.362%{background-position:33.333% 0}
+  27.241%{background-position:100% 0}
+  28.120%{background-position:33.333% 0}
+  28.998%{background-position:0 0}
+  33.392%{background-position:33.333% 0}
+  34.271%{background-position:100% 0}
+  35.149%{background-position:33.333% 0}
+  36.028%{background-position:100% 0}
+  36.907%{background-position:33.333% 0}
+  37.786%{background-position:100% 0}
+  38.664%{background-position:33.333% 0}
+  39.543%{background-position:100% 0}
+  40.422%{background-position:33.333% 0}
+  41.301%{background-position:100% 0}
+  42.179%{background-position:33.333% 0}
+  43.058%{background-position:100% 0}
+  43.497%{background-position:0 0}
+  52.285%{background-position:66.667% 100%}
+  54.042%{background-position:100% 100%}
+  55.800%{background-position:0 0}
+  59.754%{background-position:33.333% 0}
+  60.633%{background-position:100% 0}
+  61.511%{background-position:33.333% 0}
+  62.390%{background-position:100% 0}
+  63.269%{background-position:33.333% 0}
+  64.148%{background-position:100% 0}
+  65.026%{background-position:33.333% 0}
+  65.905%{background-position:100% 0}
+  66.784%{background-position:0 0}
+  71.617%{background-position:66.667% 100%}
+  73.814%{background-position:100% 100%}
+  76.011%{background-position:0 0}
+  78.207%{background-position:66.667% 100%}
+  80.404%{background-position:100% 100%}
+  82.601%{background-position:0 0}
+  100.000%{background-position:0 0}
+}
+@keyframes introBox{
+  0.000%{opacity:1;transform:none}
+  73.594%{opacity:1;transform:none}
+  74.033%{opacity:1;transform:translateY(-7%) rotate(-3deg)}
+  74.912%{opacity:1;transform:none}
+  80.185%{opacity:1;transform:none}
+  80.492%{opacity:1;transform:translateY(-7%) rotate(3deg)}
+  81.283%{opacity:0;transform:scale(1.14)}
+  100.000%{opacity:0;transform:scale(1.14)}
+}
+@keyframes introCrack{
+  0.000%{opacity:0}
+  73.814%{opacity:0}
+  73.902%{opacity:1}
+  100.000%{opacity:1}
+}
+@keyframes introPop{
+  0.000%{opacity:0;transform:scale(.35)}
+  73.726%{opacity:0;transform:scale(.35)}
+  74.165%{opacity:1;transform:scale(1)}
+  75.132%{opacity:0;transform:scale(.35)}
+  80.316%{opacity:0;transform:scale(.35)}
+  80.844%{opacity:1;transform:scale(1.35)}
+  82.381%{opacity:0;transform:scale(.35)}
+  100.000%{opacity:0;transform:scale(.35)}
+}
+@keyframes introWord{
+  0.000%{opacity:0;transform:none}
+  80.844%{opacity:0;transform:none}
+  81.722%{opacity:1;transform:translateY(0)}
+  87.873%{opacity:1;transform:translateY(65%)}
+  100.000%{opacity:1;transform:translateY(65%)}
+}
+@keyframes introHand{
+  0.000%{left:21%;top:73%;opacity:0}
+  13.840%{left:21%;top:73%;opacity:0}
+  14.499%{left:21%;top:73%;opacity:1}
+  15.817%{left:21%;top:73%;opacity:1}
+  28.998%{left:42%;top:73%;opacity:1}
+  29.877%{left:42%;top:73%;opacity:0}
+  31.415%{left:44%;top:73%;opacity:0}
+  32.074%{left:44%;top:73%;opacity:1}
+  33.392%{left:44%;top:73%;opacity:1}
+  43.497%{left:28%;top:73%;opacity:1}
+  44.376%{left:28%;top:73%;opacity:0}
+  48.989%{left:28%;top:73%;opacity:0}
+  49.649%{left:28%;top:73%;opacity:1}
+  51.406%{left:28%;top:73%;opacity:1}
+  54.042%{left:28%;top:40%;opacity:1}
+  54.921%{left:28%;top:40%;opacity:0}
+  57.777%{left:30%;top:73%;opacity:0}
+  58.436%{left:30%;top:73%;opacity:1}
+  59.754%{left:30%;top:73%;opacity:1}
+  66.784%{left:54%;top:73%;opacity:1}
+  67.663%{left:54%;top:73%;opacity:0}
+  68.761%{left:54%;top:73%;opacity:0}
+  69.420%{left:54%;top:73%;opacity:1}
+  70.518%{left:54%;top:73%;opacity:1}
+  72.276%{left:54%;top:40%;opacity:1}
+  73.155%{left:54%;top:40%;opacity:0}
+  75.351%{left:54%;top:73%;opacity:0}
+  76.011%{left:54%;top:73%;opacity:1}
+  77.109%{left:54%;top:73%;opacity:1}
+  78.866%{left:54%;top:40%;opacity:1}
+  79.745%{left:54%;top:40%;opacity:0}
+  100.000%{left:54%;top:40%;opacity:0}
+}
 @keyframes tabletJump{
   0%,9%{left:22%;bottom:14%} 25%,31%{left:62%;bottom:14%}
   39%{left:62%;bottom:28%} 46%,59%{left:62%;bottom:14%}
@@ -4694,9 +5093,9 @@ article h1{margin:.2em;font-size:4cqw}
 @keyframes tabletSwipe{
   0%,8%{left:19%;top:73%;opacity:0} 11%{left:19%;top:73%;opacity:1}
   24%{left:54%;top:73%;opacity:1} 27%{left:54%;top:73%;opacity:0}
-  30%{left:55%;top:73%;opacity:1} 37%{left:55%;top:43%;opacity:1} 44%{left:55%;top:43%;opacity:0}
-  55%{left:55%;top:73%;opacity:0} 58%{left:55%;top:73%;opacity:1} 65%{left:55%;top:43%;opacity:1}
-  72%,100%{left:55%;top:43%;opacity:0}
+  30%{left:54%;top:73%;opacity:1} 37%{left:54%;top:37%;opacity:1} 44%{left:54%;top:37%;opacity:0}
+  55%{left:54%;top:73%;opacity:0} 58%{left:54%;top:73%;opacity:1} 65%{left:54%;top:37%;opacity:1}
+  72%,100%{left:54%;top:37%;opacity:0}
 }
 @keyframes tabletBox{
   0%,38%,43%,66%{opacity:1;transform:none}
@@ -4755,9 +5154,8 @@ main > canvas{position:absolute;left:calc(var(--bl,0px)*-1);top:calc(var(--bt,0p
 <main data-theme="river" tabindex="-1"><canvas width="1280" height="720"></canvas>
 <div id="flightLabel" role="status" hidden></div>
 <div id="farewellFade" aria-hidden="true"></div>
-<div id="tutorialCue" class="game-hand" aria-hidden="true" hidden></div>
-<div id="boxHand" class="game-hand" aria-hidden="true" hidden></div>
 <div id="categoryReminder"><span aria-hidden="true"></span><b></b></div>
+<div id="cardSlots" class="off" aria-hidden="true"></div>
 <div id="intro" class="overlay" hidden><article>
   <h1>कैसे खेलें</h1>
   <div class="intro-tablet" aria-hidden="true"><div class="intro-course">
@@ -4771,6 +5169,35 @@ main > canvas{position:absolute;left:calc(var(--bl,0px)*-1);top:calc(var(--bt,0p
 </main>
 </template>
 <script>
+/* [S01r10y] QA BUG_02 retest "multiple echo when coming back to the tab". THE LESSON'S CLOCK STOPS
+   WITH THE TAB. Audio was already paused on hide (r10p), but every setTimeout kept running, so the
+   slide went on without its voice: a phase transition finished unheard, T1's card sequence ran to
+   its end (confetti), and when the child came back the paused line resumed over a screen that had
+   moved on. Every one-shot timer is now frozen at hide - with the time it still had - and re-armed
+   with exactly that time on return, so screen, timers and voice pick up together. Intervals
+   (tickers that only read state) are left alone. */
+(function(){
+  if(window.__clockFreeze) return; window.__clockFreeze = true;
+  const _st = window.setTimeout.bind(window), _ct = window.clearTimeout.bind(window), _ci = window.clearInterval.bind(window);
+  const T = new Map(); let seq = 9000000, frozen = document.hidden;
+  const arm = (id, e)=>{ e.due = Date.now() + e.left; e.h = _st(()=>{ T.delete(id); try{ e.fn.apply(window, e.args); }catch(err){ setTimeout(()=>{ throw err; }); } }, e.left); };
+  window.setTimeout = function(fn, ms, ...args){
+    if(typeof fn !== "function") return _st(fn, ms, ...args);
+    const id = ++seq, e = { fn, args, left: Math.max(0, +ms || 0), h: 0, due: 0 };
+    T.set(id, e); if(!frozen) arm(id, e);
+    return id;
+  };
+  const drop = id => { const e = T.get(id); if(!e) return false; _ct(e.h); T.delete(id); return true; };
+  window.clearTimeout = id => { if(!drop(id)) _ct(id); };
+  window.clearInterval = id => { if(!drop(id)) _ci(id); };
+  const onVis = ()=>{
+    if(document.hidden && !frozen){ frozen = true; const now = Date.now();
+      for(const e of T.values()){ if(e.h){ _ct(e.h); e.h = 0; e.left = Math.max(0, e.due - now); } } }
+    else if(!document.hidden && frozen){ frozen = false;
+      for(const [id, e] of [...T.entries()].sort((a,b)=>a[1].left-b[1].left)) if(!e.h) arm(id, e); }
+  };
+  document.addEventListener("visibilitychange", onVis, true);
+})();
 function mountSwiftpalPlatform(root,config,notify){
   "use strict";
   const W=1280,H=720,ground=535;
@@ -4807,8 +5234,9 @@ function mountSwiftpalPlatform(root,config,notify){
     {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], diamondGaps:[[1,-64,.63],[4,34,.75]]},
     {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], diamondGaps:[[1,94,.4],[4,-61,.7]]}
   ];
-  const BOX_SIZE=114, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
-  const BRICK_HITS=[2,3,3,2,2,3];
+  const BOX_RAISE=40;                               // [S01r10h] boxes float higher: clear air above Swifty's head
+  const BOX_SIZE=160, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187-BOX_RAISE, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
+  const BRICK_HITS=[2];   // [S01r11c] every picture brick breaks on the 2nd hit (was 2,3,3,2,2,3)
   const FIRST_BOX_X=1510, BOX_SPACING=620;
   // Leave the introductory obstacles in place and open up the space between encounters.
   const courseX=position=>position<680?position:FIRST_BOX_X+(position-760)*BOX_SPACING/440;
@@ -4816,12 +5244,12 @@ function mountSwiftpalPlatform(root,config,notify){
   /* [S01r9o] SWIFTY IS BIGGER, AND GEMS ARE HER POWER. She is drawn 1.2x and each gem grows her a
      little more, up to 1.34x - capped so she still walks under the lowest picture box. The collision
      height grows with her (PH), so coins, gems and boxes are reached where they look reached. */
-  const SW_BASE=1.2, SW_MAX=1.34, SW_STEP=.035;
+  const SW_BASE=1.3, SW_MAX=1.44, SW_STEP=.035;   // [S01r10c] a size up (was 1.2 / 1.34)
   let swScale=SW_BASE, swTarget=SW_BASE;
   const PH=()=>PLAYER_HEIGHT*swScale;
   /* [S01r9o] picture boxes stand at different heights instead of one flat row (world px; + is lower).
      The first box of stage 1 stays at 0 for the tutorial. Lowest bottom = ground-175, which clears
-     Swifty at SW_MAX (155px) on foot; the highest needs a 127px hop of a 255px jump. */
+     Swifty at SW_MAX (167px) on foot; the highest needs an 80px hop of a 287px jump. */
   const BOX_OFFSETS=[0,-56,12,-30,8,-46];
   /* [S01r9p] THORNS + A CLEAR START. Coins begin a little ahead of Swifty instead of right in front
      of her when a stage opens. Patches of sharp thorny grass sit on the path between the boxes:
@@ -4830,12 +5258,13 @@ function mountSwiftpalPlatform(root,config,notify){
   const OBSTACLE_HALF=34;
   const FOOT_HALF=11, PIT_EDGE=12, RAVINE_SLOW_DEPTH=24;
   // At constant gravity, jump height scales with the square of launch speed.
-  const JUMP_HEIGHT_FACTOR=1.20;
+  const JUMP_HEIGHT_FACTOR=1.35;                 // [S01r10c] was 1.20
   const JUMP_SPEED=19*Math.sqrt(JUMP_HEIGHT_FACTOR), LAUNCH_ROCK_JUMP_SPEED=23*Math.sqrt(JUMP_HEIGHT_FACTOR);
   const DIAMOND_SCALE=1.42, DIAMOND_RADIUS=17*DIAMOND_SCALE;
   const TURTLE_HALF=31, TURTLE_HEIGHT=43, HURT_TIME=650;
   const TURTLE_PATROL=.72, TURTLE_CHASE=3.05, TURTLE_RETREAT=660;
   const TURTLE_DROP_DURATION=650, TURTLE_LANDING_GRACE=250;
+  const WRONG_PEST_LIFE=7500;   // [S01r11b] ms a wrong-box turtle/crab stays before it leaves
   const WORD_CATCH_DURATION=250, WORD_REWARD_HOLD=350, WORD_REWARD_FADE=240;
   const CHECKPOINTS=[90,courseX(1200),courseX(2080)];
 
@@ -4875,13 +5304,32 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.play();
     locked=true;
     intro.hidden=false;
+    preloadVO(CFG.stages.flatMap(st=>[1,2,3].map(n=>LEFT_CAT[st.cat]&&leftId(st.cat,n))));   // [S01r10l]
     preloadVO([CFG.stages[0].instr,...Object.values(CFG.vo||{}),...CFG.stages[0].cards.map(c=>c.vo),CFG.stages[0].wrong]);
-    // Let the tablet animation finish before speaking the first gameplay instruction.
-    later(beginCourse,9500);
+    /* [S01r10v] The «कैसे खेलें» screen plays the game-tutorial audio (vo_gm_intro); the tablet demo
+       repeats while it speaks and the game starts 600ms after it ends. If the audio cannot play
+       (blocked or missing), the screen keeps its old 9.5s timing. */
+    main.classList.add('intro-vo');
+    const introGo=()=>{ main.classList.remove('intro-vo'); beginCourse(); };
+    const introA=voAudio('vo_gm_intro');
+    let introPlaying=false;
+    /* [S01r10x] the synced demo follows the audio clock: it starts on 'playing', stops on 'pause',
+       and is pulled back onto the words if it drifts. */
+    const introAnims=()=>main.classList.contains('intro-vo')?$('#intro').getAnimations({subtree:true}).filter(an=>/^intro/.test(an.animationName||'')):[];
+    const introSync=run=>{ const ms=introA.currentTime*1000;
+      for(const an of introAnims()){ if(Math.abs((an.currentTime||0)-ms)>120) an.currentTime=ms; run?an.play():an.pause(); } };
+    listen(introA,'playing',()=>{ introPlaying=true; introSync(true); });
+    listen(introA,'pause',()=>introSync(false));
+    listen(introA,'timeupdate',()=>{ if(!introA.paused) introSync(true); });
+    vo('vo_gm_intro',()=>{ if(introPlaying) later(introGo,600); });
+    if(voCur&&voCur.id==='vo_gm_intro'){ clearTimeout(voCur.cap); const c=voCur; voCur.cap=setTimeout(()=>c.end&&c.end(),30000); }
+    /* no sound (blocked or missing): the old 9.5s demo plays and the game starts after it */
+    later(()=>{ if(introPlaying) return; main.classList.remove('intro-vo'); later(()=>{ if(!introPlaying) introGo(); },9500); },1500);
   }
   function beginCourse(){
     if(intro.hidden) return;
     intro.hidden=true;
+    if(voCur&&voCur.id==='vo_gm_intro') stopFeedback();   // [S01r10v]
     keys={};
     locked=false;
     lastInput=time;
@@ -4892,7 +5340,7 @@ function mountSwiftpalPlatform(root,config,notify){
   function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
   /* The built-in platform card keeps file previews playable when the containing lesson
      or card.json cannot supply the words, pictures and voice-over references. */
-  const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
+  const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"खरगोश","img":"obj_khargosh","emoji":"🐇","ok":true,"vo":"vo_gm_ok_2_khargosh"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
 
   /* Game voice-over: the vo_gm_* clips named in the lesson card (stage instr / wrong, each right
      card's vo, and CFG.vo: tut_move, tut_jump, tut_guide, tut_guide2, tut_collect, fall, early,
@@ -4909,6 +5357,16 @@ function mountSwiftpalPlatform(root,config,notify){
     return a;
   }
   function preloadVO(ids){ for(const id of ids) if(id) voAudio(id); }
+  /* [S01r10l] At the balloon with cards left: "अभी व्यक्ति के नाम के दो कार्ड रह गए हैं। उन्हें लेकर आइए।"
+     vo_gm_left_<category 1-4>_<cards left 1-3>. Until a clip is recorded, the old 'early' line plays. */
+  const LEFT_CAT={'व्यक्ति':1,'जानवर':2,'चीज़':3,'जगह':4};
+  const leftId=(cat,n)=>'vo_gm_left_'+LEFT_CAT[cat]+'_'+Math.min(3,Math.max(1,n));
+  function leftVO(){
+    const st=CFG.stages[stage], n=items.filter(b=>b.ok&&!b.done).length;
+    if(!n||!LEFT_CAT[st.cat]) return VO('early');
+    const id=leftId(st.cat,n), a=voAudio(id);
+    return a.error?VO('early'):id;
+  }
   let voCur=null;
   function stopFeedback(){
     if(!voCur) return;
@@ -4931,6 +5389,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const end=()=>{ if(fired) return; fired=true; if(voCur===cue) stopFeedback(); if(then&&!disposed) then(); };
     a.onended=end;
     a.onerror=end;
+    cue.end=end;
     cue.cap=setTimeout(end,12000);
     Promise.resolve(a.play()).catch(end);
   }
@@ -4960,8 +5419,23 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.audio.volume+=(target-BED.audio.volume)*.22;
   },55);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){ BED.audio.pause(); balloonBurner.pause(); stopFeedback(); }
-    else if(CFG) BED.play();
+    /* [S01r10p] QA BUG_02: the line Swifty was saying is PAUSED with the tab and picks up where it
+       stopped when the child comes back, instead of being cut off. */
+    if(document.hidden){
+      BED.audio.pause(); balloonBurner.pause();
+      if(voCur){ clearTimeout(voCur.cap); try{ voCur.a.pause(); }catch(e){} voCur.held=true; }
+    }
+    else{
+      if(CFG) BED.play();
+      const cue=voCur;
+      if(cue&&cue.held){
+        cue.held=false;
+        let rest=4;
+        try{ if(isFinite(cue.a.duration)) rest=Math.max(0,cue.a.duration-cue.a.currentTime); }catch(e){}
+        cue.cap=setTimeout(()=>cue.end&&cue.end(),rest*1000+3000);
+        Promise.resolve(cue.a.play()).catch(()=>cue.end&&cue.end());
+      }
+    }
   });
   function enableGameAudio(){
     if(!CFG) return;
@@ -4970,7 +5444,7 @@ function mountSwiftpalPlatform(root,config,notify){
   listen(main,'pointerdown',enableGameAudio);
   listen(document,'keydown',enableGameAudio);
   function sfx(id){
-    const audio=new Audio('assets/Audio/runner_'+id+'.wav');
+    const audio=new Audio(id.includes('.')?'assets/Audio/'+id:'assets/Audio/runner_'+id+'.wav');   // [S01r10j] a file name plays as given
     audio.volume=.48;
     effects.add(audio);
     const release=()=>effects.delete(audio);
@@ -4995,6 +5469,17 @@ function mountSwiftpalPlatform(root,config,notify){
   /* [S01r9x] start-line plate: at = when it pulls free (Infinity = still waiting), done = it hangs up top */
   let plate={at:Infinity,from:null,done:false};
   const PLATE_PULL=420, PLATE_FLY=1350, PLATE_X=182, PLATE_W=150, PLATE_H=51.5;
+  /* [S01r10c] THE CAMERA LOOKS UP. camUp (world px) slides the whole world down when Swifty nears the top
+     of the screen - a big jump, stacked air jumps, or standing on a high box - so she is never out of
+     sight, and eases back as she comes down. */
+  let camUp=0;
+  function followUp(dt,travelling){
+    const head=y-PH()+B.y;                            // px from the top edge of the screen when camUp is 0
+    const want=travelling?0:Math.max(0,110-head);
+    camUp+=(want-camUp)*Math.min(1,.16*dt);
+    if(!travelling) camUp=Math.max(camUp,18-head);    // however fast she climbs, her head stays on screen
+    if(want===0&&camUp<.3) camUp=0;
+  }
   let airJumps=0;                 // [S01r9r] stored air jumps: every gem collected = one extra jump in mid-air
   const AIR_JUMP_SPEED=JUMP_SPEED*.92;
   const intro=$('#intro');
@@ -5005,6 +5490,12 @@ function mountSwiftpalPlatform(root,config,notify){
   let stageStartTotal=0,basketMisses=0,lastInput=0;
   let ride=null;
   const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
+  /* [S01r10g] THE WAITING BALLOON HOVERS a little above the grass (bobbing gently). Walking into it
+     before every card is found, Swifty jumps for the basket, grabs the rim, slips and tumbles back
+     down - and the correct cards still waiting start to glow so she knows what to go back for. */
+  const BALLOON_HOVER=70, SLIP_TIME=1250;
+  const hoverBase=()=>ground-BALLOON_HOVER+(CALM?0:Math.sin(time/700)*4);
+  let slip=null, balloonJolt=-1e9, remindCards=false;
   const flightLabel=$('#flightLabel');
 
   function init(){
@@ -5019,8 +5510,9 @@ function mountSwiftpalPlatform(root,config,notify){
     reminder.querySelector('span').textContent=({'व्यक्ति':'👤','जानवर':'🐾','चीज़':'🎒','जगह':'📍'})[st.cat]||'';
     reminder.querySelector('b').textContent=st.cat;
     reminder.dataset.cat=st.cat;                        // [S01r9t] ring colour + swing-in for each stage
+    buildSlots(st);                                     // [S01r10s] empty card slots for this level
     resetPlate();                                       // [S01r9x] hidden until the ground plate flies up
-    speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;keys={};earlyWarned=false;falls={};safeX=90;
+    speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;camUp=0;keys={};earlyWarned=false;falls={};safeX=90;
     items=st.cards.map((card,i)=>{ const top=BOX_TOP+BOX_OFFSETS[(i+stage*2)%BOX_OFFSETS.length];
       return {...card,x:FIRST_BOX_X+i*BOX_SPACING,top,bottom:top+BOX_SIZE,done:false,hits:0,shakeUntil:0,glowUntil:0,
       hitsToBreak:BRICK_HITS[(i+stage)%BRICK_HITS.length],hitUntil:0}; });
@@ -5028,14 +5520,14 @@ function mountSwiftpalPlatform(root,config,notify){
     logs=co.logs.map(lx=>({x:courseX(lx),w:70}));
     pits=co.pits.map(([px,w])=>({x:courseX(px),w}));
     plats=co.plats.map(([px,w,h])=>({x:courseX(px),w,h}));
-    if(co.firstBoxRock) plats.push({x:items[0].x-250,w:108,h:105});
+    if(co.firstBoxRock) plats.push({x:items[0].x-272,w:108,h:105});
     blocks=[...logs.map(log=>({...log,top:ground-52})),
             ...plats.map(platform=>({...platform,top:ground-platform.h}))];
     launchRock=co.firstBoxRock ? blocks[blocks.length-1] : null;
     // Entries give the gap after a box, the offset from its midpoint, and the lift above the box top.
     diamonds=co.diamondGaps.map(([index,offset,lift])=>({
       x:(items[index].x+items[index+1].x)/2+offset,
-      y:BOX_TOP-Math.round(BOX_SIZE*lift),collected:false
+      y:BOX_BOTTOM+BOX_RAISE-114-Math.round(114*lift),collected:false   // [S01r9z] gem heights do not follow the bigger box
     }));
     /* [S01r9o] more gems: one over every pit (caught mid-jump) and one above every rock ledge */
     const gemFree=(gx,gy)=>!diamonds.some(d=>Math.hypot(d.x-gx,d.y-gy)<120)&&
@@ -5044,7 +5536,7 @@ function mountSwiftpalPlatform(root,config,notify){
     for(const pl of plats){ const gx=pl.x+pl.w/2, gy=ground-pl.h-128; if(gemFree(gx,gy)) diamonds.push({x:gx,y:gy,collected:false}); }
     /* [S01r9p] thorn patches in the gaps between boxes, clear of every block, pit and box, and never
        on the tutorial's run-up to the first box. Stage 1 gets two, the others three. */
-    spikes=[]; spikeHit=null;
+    spikes=[]; spikeHit=null; slip=null; remindCards=false;
     { const clear=(sx)=>sx>COIN_START_X&&sx+SPIKE_W<finishX-260&&
         !blocks.some(b=>sx+SPIKE_W+95>b.x&&sx-95<b.x+b.w)&&
         !pits.some(pt=>sx+SPIKE_W+115>pt.x&&sx-115<pt.x+pt.w)&&
@@ -5087,42 +5579,20 @@ function mountSwiftpalPlatform(root,config,notify){
       addCoin(mid-150,ground-120); addCoin(mid+150,ground-120);
     }
     for(const card of items){
-      addCoin(card.x-48,card.top-52); addCoin(card.x,card.top-78); addCoin(card.x+48,card.top-52);
+      addCoin(card.x-52,card.top-29); addCoin(card.x,card.top-48); addCoin(card.x+52,card.top-29);
     }
     for(let cx=170;cx<FIRST_BOX_X-260;cx+=95) addCoin(cx,ground-66);
     locked=false;
   }
 
   /* ---------------------------------------------------------------- tutorial (stage 1 only) */
-  const cue=$('#tutorialCue'), boxHand=$('#boxHand');
-  let cueRevision=0;
-  function showGestureCue(mode){
-    cue.hidden=!mode;
-    if(mode) cue.dataset.gesture=mode;
-    return ++cueRevision;
-  }
-  function showBoxAssist(travelling){
-    const assisted=basketMisses>=2&&(!earlyWarned||basketMisses>=3)&&total===stageStartTotal;
-    const target=assisted?[...items].reverse().find(box=>box.ok&&!box.done)
-      :stage===0&&tutorial===3&&!items[0].done?items[0]:null;
-    boxHand.hidden=Boolean(travelling||!intro.hidden||!target);
-    if(boxHand.hidden) return;
-
-    const screenX=target.x-cam;
-    const offscreen=screenX<40||screenX>W-40;
-    boxHand.dataset.gesture=offscreen?(screenX<40?'back':'forward'):'swipe';
-    boxHand.style.left=Math.max(56,Math.min(W-56,screenX))/W*100+'%';
-    boxHand.style.top=(offscreen?ground-55:target.bottom+78)/H*100+'%';
-  }
+  /* [S01r10a] no hand during play: the how-to-play screen shows the gestures, the voice guides the rest */
   function guide(n){
     tutorial=n;
-    showGestureCue(n===1?'drag':n===2?'swipe':null);
     if(stage!==0) return;
-    if(n===1) vo(CFG.stages[0].instr,()=>{
-      if(tutorial===1) vo(VO('tut_move'));
-    });
-    else if(n===2) voQueued(VO('tut_jump'));
-    else if(n===3) voQueued(VO('tut_guide'),()=>{ if(tutorial===3) vo(VO('tut_guide2')); });
+    /* [S01r10w] only «व्यक्ति के नाम वाले तीन कार्ड इकट्ठे कीजिए।» at the start; the move / jump /
+       guide lines (tut_move, tut_jump, tut_guide, tut_guide2) are no longer spoken. */
+    if(n===1) vo(CFG.stages[0].instr);
   }
   /* ---------------------------------------------------------------- controls */
   function jump(){ if(!locked&&tutorial!==0){ buffer=8; lastInput=time; } }
@@ -5236,7 +5706,7 @@ function mountSwiftpalPlatform(root,config,notify){
 
   function placeAt(px){
     x=px; y=ground; v=0; speed=0; airT=0; buffer=0; grace=0; jumpActive=false; keys={};
-    fallReaction=null; spikeHit=null; clearGesture();
+    fallReaction=null; spikeHit=null; slip=null; clearGesture();
   }
   function makeTurtle(start,end){
     let low=Math.max(55,start-170), high=Math.min(finishX-100,end+170);
@@ -5305,6 +5775,15 @@ function mountSwiftpalPlatform(root,config,notify){
         if(time>=turtle.retreat.start+TURTLE_RETREAT) turtle.mode='gone';
         continue;
       }
+      /* [S01r11b] a turtle / crab that came out of a WRONG box leaves by itself 7.5s after it landed
+         (same exit as a stomp: the crab digs in, the turtle slides away and fades) */
+      if(turtle.drop&&time>=turtle.drop.start+TURTLE_DROP_DURATION+WRONG_PEST_LIFE){
+        const away=Math.sign(turtle.x-x)||turtle.direction||1;
+        turtle.mode='retreat';
+        turtle.retreat={start:time,from:turtle.x,to:Math.max(turtle.low,Math.min(turtle.high,turtle.x+away*105))};
+        burst(turtle.x,ground-6,'#F2D896');
+        continue;
+      }
       moveTurtle(turtle,dt);
       const top=ground-TURTLE_HEIGHT;
       const overlap=Math.abs(x-turtle.x)<BODY_HALF+TURTLE_HALF;
@@ -5333,6 +5812,30 @@ function mountSwiftpalPlatform(root,config,notify){
   function step(dt){
     if(tutorial===0||!CFG) return;
     if(locked) return;
+    if(slip){                                      // [S01r10g] reach for the basket, slip, tumble back
+      speed=0; buffer=0; jumpActive=false;
+      const t=time-slip.start, ease=q=>q*q*(3-2*q);
+      if(t<420){                                  // hop up to the rim
+        const q=ease(t/420);
+        x=slip.x0+(finishX-30-slip.x0)*q;
+        y=slip.y0+(slip.rim-slip.y0)*q-(CALM?0:46*Math.sin(Math.PI*q));
+        airT=1; v=q<.6?-1:1; face=1;
+      } else if(t<560){                           // clings to the rim for a moment
+        if(balloonJolt<slip.start) balloonJolt=time;
+        x=finishX-30; y=slip.rim;
+      } else {                                    // slips and falls back to the grass
+        const q=Math.min(1,(t-560)/(SLIP_TIME-560));
+        x=finishX-30+(slip.endX-finishX+30)*(1-Math.pow(1-q,2));
+        y=slip.rim+(ground-slip.rim)*q*q-(CALM?0:38*Math.sin(Math.PI*Math.min(1,q*1.6))*(1-q));
+      }
+      if(t>=SLIP_TIME){
+        slip=null; remindCards=true;
+        placeAt(x); face=-1;
+        recoveryDust={x,start:time};
+        sfx('land'); squash('land');
+      }
+      return;
+    }
     if(spikeHit){                                  // [S01r9q] thorn prick: she yelps and hops up and back off the thorns
       speed=0;
       const t=time-spikeHit.start, h=spikeHit;
@@ -5422,8 +5925,8 @@ function mountSwiftpalPlatform(root,config,notify){
       const okLand=!overPit(back)&&!thornTouch(back,ground);
       spikeHit={start:time,x,y0:y,hopX:okLand?back:x+Math.sign(back-x)*OUCH_BACK*.5,endX:okLand?back:safeX};
       speed=0; keys={}; clearGesture();
-      sfx('turtle_bump');
-      vo(VO('fall'));
+      sfx('shidenbeatsmusic-funny-sound-effect-for-quotjack-in-the-boxquot-sound-ver2-110924.mp3');   // [S01r10j] thorn bush touch
+      later(()=>vo(VO('fall')),700);                 // [S01r10k] a beat after the sfx, not over it
     }
     airT=onTop?0:airT+dt;
     if(y===ground&&!overPit(x)){
@@ -5447,10 +5950,6 @@ function mountSwiftpalPlatform(root,config,notify){
       sfx('land');
       falls[k]=(falls[k]||0)+1;
       vo(VO('fall'));
-      if(falls[k]>=2){
-        const hint=showGestureCue('swipe');
-        later(()=>{ if(tutorial!==2&&hint===cueRevision) showGestureCue(null); },2600);
-      }
       post('fall',{stage:stage+1}); }
     /* tutorial progression */
     if(stage===0&&tutorial===1&&x>245) guide(2);
@@ -5486,11 +5985,12 @@ function mountSwiftpalPlatform(root,config,notify){
       else{
         x=finishX-45;
         speed=0;
+        if(!slip) slip={start:time,x0:x,y0:y,rim:hoverBase()-62,endX:slipLanding()};
         if(!earlyWarned){
           earlyWarned=true;
           if(total===stageStartTotal) basketMisses++;
           sfx('wrong');
-          vo(VO('early'));
+          vo(leftVO());                                 // [S01r10l] names the category and how many cards are left
         }
       }
     }
@@ -5502,7 +6002,7 @@ function mountSwiftpalPlatform(root,config,notify){
       dropWrongTurtle(box);
       box.shakeUntil=time+380;
       errors++;
-      sfx('wrong');
+      sfx('sfx_wrong_bonk.ogg');                        // [S01r10u] bonk + uh-oh on a wrong block
       vo(CFG.stages[stage].wrong);
       post('card_wrong',{stage:stage+1,word:box.word,category:CFG.stages[stage].cat});
       return;
@@ -5510,7 +6010,7 @@ function mountSwiftpalPlatform(root,config,notify){
     box.hits++;
     if(box.hits<box.hitsToBreak){
       box.hitUntil=time+185;
-      sfx('land');
+      sfx('sfx_brick_crack.ogg');                       // [S01r10u] crack, not broken yet
       return;
     }
     box.done=true;
@@ -5530,11 +6030,54 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     const guided=stage===0&&tutorial===3&&box===items[0];
     wordDrops.push({word:box.word,x:box.x,fromY:box.bottom-24,start:time});
+    flyToSlot(box);                                     // [S01r10s]
     total++;
+    sfx('sfx_brick_break.ogg');                         // [S01r10u] brick shatters
     sfx('correct');
     if(guided) guide(4);
     vo(box.vo,guided?()=>{ if(!done&&!ride) vo(VO('tut_collect')); }:null);
     post('card_correct',{stage:stage+1,word:box.word,guided});
+  }
+  /* [S01r10s] CARD SLOTS - see the #cardSlots note in the stylesheet. */
+  const SLOT_MARK={'व्यक्ति':'👤','जानवर':'🐾','चीज़':'🎒','जगह':'📍'};
+  let slotFill=0;
+  function buildSlots(st){
+    const host=$('#cardSlots'); if(!host) return;
+    host.querySelectorAll('.cs').forEach(el=>el.remove());
+    root.querySelectorAll('.cs-fly').forEach(el=>el.remove());
+    slotFill=0;
+    const n=st.cards.filter(c=>c.ok).length;
+    for(let i=0;i<n;i++){ const d=document.createElement('div'); d.className='cs'; d.innerHTML='<i>'+(SLOT_MARK[st.cat]||'⭐')+'</i>'; host.appendChild(d); }
+  }
+  function cardFace(box){
+    const im=imgs[box.img];
+    if(im&&im.complete&&im.naturalWidth){ const e=document.createElement('img'); e.src=im.src; e.alt=''; return e; }
+    const e=document.createElement('em'); e.textContent=box.emoji||'⭐'; return e;
+  }
+  function fillSlot(slot,box){ if(!slot) return; slot.appendChild(cardFace(box)); slot.classList.add('got'); }
+  function flyToSlot(box){
+    const host=$('#cardSlots'), slot=host&&host.querySelectorAll('.cs')[slotFill++];
+    if(!slot) return;
+    if(CALM||!main.animate){ fillSlot(slot,box); sfx('sfx_slot_ding.ogg'); return; }
+    const mr=main.getBoundingClientRect(), cr=canvas.getBoundingClientRect(), sr=slot.getBoundingClientRect();
+    const k=mr.width/(main.offsetWidth||mr.width)||1;           // the lesson may scale the whole stage
+    const ux=cr.width/B.w, uy=cr.height/B.h;
+    const size=BOX_SIZE*ux/k*.78;
+    const x0=(cr.left-mr.left+(box.x-cam+B.x)*ux)/k-size/2, y0=(cr.top-mr.top+(box.top+BOX_SIZE*.42+camUp+B.y)*uy)/k-size/2;
+    const x1=(sr.left-mr.left)/k, y1=(sr.top-mr.top)/k, s1=(sr.width/k)/size;
+    const f=document.createElement('div'); f.className='cs-fly'; f.appendChild(cardFace(box));
+    f.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+size+'px;height:'+size+'px;transform-origin:0 0';
+    main.appendChild(f);
+    const dx=x1-x0, dy=y1-y0, mid=Math.min(dy,0)-size*.55;
+    const a=f.animate([
+      {transform:'translate(0,0) scale(1) rotate(0deg)'},
+      {transform:'translate(0,-'+(size*.22)+'px) scale(1.12) rotate(-6deg)',offset:.18},
+      {transform:'translate('+(dx*.55)+'px,'+mid+'px) scale('+((1+s1)/2)+') rotate(8deg)',offset:.62},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+s1+') rotate(0deg)'}
+    ],{duration:900,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'});
+    later(()=>sfx('sfx_card_whoosh.ogg'),120);           // [S01r10u] whoosh as the card flies up
+    const land=()=>{ f.remove(); if(!disposed){ fillSlot(slot,box); sfx('sfx_slot_ding.ogg'); } };   // [S01r10u] ding in the slot
+    a.onfinish=land; later(()=>{ if(f.isConnected) land(); },1400);
   }
   const finishReady=()=>items.every(card=>!card.ok||card.done);
   function startBalloonRide(){
@@ -5542,9 +6085,9 @@ function mountSwiftpalPlatform(root,config,notify){
     loadRoundPictures(stage+1);
     locked=true;
     speed=0; keys={}; face=1;
-    clearGesture(); showGestureCue(null);
+    clearGesture();
     main.classList.add('balloon-flight');
-    ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
+    ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:hoverBase(),fromX:x,fromY:y};
     burst(ride.cx,ground-235,'#FFE69D');
     sfx('stage');
     if(stage<CFG.stages.length-1){
@@ -5571,7 +6114,7 @@ function mountSwiftpalPlatform(root,config,notify){
       case 'board': {
         const t=progress(CALM?180:680);
         x=ride.fromX+(ride.cx-ride.fromX)*smooth(t);
-        y=ride.fromY+(ground-8-ride.fromY)*t-(CALM?0:76*Math.sin(Math.PI*t));
+        y=ride.fromY+(ride.base-8-ride.fromY)*t-(CALM?0:96*Math.sin(Math.PI*t));   // up into the hovering basket
         airT=CALM||t===1?0:1; v=t<.5?-1:1;
         if(t===1){
           if(stage===CFG.stages.length-1) ride.waveStart=time;
@@ -5582,7 +6125,7 @@ function mountSwiftpalPlatform(root,config,notify){
       case 'rise': {
         const t=progress(CALM?250:1550);
         ride.cx=finishX+32+(CALM?0:80*smooth(t));
-        ride.base=ground-(CALM?0:BALLOON_SKY*smooth(t));
+        ride.base=ground-BALLOON_HOVER-(CALM?0:(BALLOON_SKY-BALLOON_HOVER)*smooth(t));
         x=ride.cx; y=ride.base-8;
         if(t<1) break;
         if(stage<CFG.stages.length-1){
@@ -5696,7 +6239,7 @@ function mountSwiftpalPlatform(root,config,notify){
   function T(t,x,y,s,col='#173d59'){g.font=FONT().replace('%s',s);g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
   function RS(x,y,w,h,r,col,stroke,lw){roundedRect(x,y,w,h,r);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.stroke()}}
   function line(x1,y1,x2,y2,col,lw){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
-  function drawScenery(lift){
+  function drawScenery(flight,lift){        // flight fades the fair out (balloon ride); lift only tilts the view up
     const bounds=main.getBoundingClientRect();
     if(!bounds.width) return;
     const scale=bounds.width/W, width=window.innerWidth, height=window.innerHeight;
@@ -5711,7 +6254,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const wide=scene?width/scale:W, tall=scene?height/scale:H;
     if(scene) context.setTransform(scale*dpr,0,0,scale*dpr,bounds.left*dpr,bounds.top*dpr);
     const sky=context.createLinearGradient(0,top,0,top+tall);
-    sky.addColorStop(0,lift?'#866294':'#BB8093');
+    sky.addColorStop(0,flight?'#866294':'#BB8093');
     sky.addColorStop(.55,'#F6B5A1');
     sky.addColorStop(1,'#A95833');
     context.fillStyle=sky;
@@ -5721,10 +6264,16 @@ function mountSwiftpalPlatform(root,config,notify){
       const pan=CALM?0:124;
       const imageScale=Math.max((wide+pan)/image.naturalWidth,(ground+85-top)/image.naturalHeight);
       const imageHeight=image.naturalHeight*imageScale;
-      const imageTop=ground+85-imageHeight+lift*.8;
+      const imageTop=ground+85-imageHeight+Math.max(lift*.8,lift-80);   // never leaves a gap above the ground
       context.save();
-      context.globalAlpha=1-Math.min(1,lift/450);
+      context.globalAlpha=1-Math.min(1,flight/450);
       context.drawImage(image,left-Math.min(pan,cam*.06),imageTop,image.naturalWidth*imageScale,imageHeight);
+      if(imageTop>top){                               // looking up: the sky carries on, mirrored so there is no seam
+        context.save(); context.translate(0,2*imageTop); context.scale(1,-1);
+        context.beginPath(); context.rect(left,imageTop-.5,wide,imageTop-top+1); context.clip();
+        context.drawImage(image,left-Math.min(pan,cam*.06),imageTop,image.naturalWidth*imageScale,imageHeight);
+        context.restore();
+      }
       /* [S01r9o] THE GIANT WHEEL TURNS. The painted wheel sits at (1254.5, 673.7) in the 1600x900
          art, gondola ring ~32px. A soft sky-coloured patch (#FD986A, sampled) hides it and a drawn
          wheel turns in its place, slowly, kept hazy to sit in the painting. Still if reduced motion. */
@@ -5736,11 +6285,13 @@ function mountSwiftpalPlatform(root,config,notify){
     {
       const drift=CALM?0:time*.006;
       context.save();
-      context.globalAlpha=Math.max(0,1-lift/450);
+      context.globalAlpha=Math.max(0,1-flight/450);
       for(const [bx,by,sc,al,sp] of SKY_CLOUDS){
         const span=wide+700;
         const cx=left+(((bx-cam*.05*sp-drift*sp)%span)+span)%span-350;
-        skyCloud(context,cx,top+by*(ground-top)/535,sc,al);
+        const cy=top+by*(ground-top)/535+lift*.45;
+        skyCloud(context,cx,cy,sc,al);
+        if(lift>0) skyCloud(context,cx+260,cy-430,sc,al);   // more clouds higher up
       }
       context.restore();
     }
@@ -6061,43 +6612,111 @@ function mountSwiftpalPlatform(root,config,notify){
   }
   function coinRiver(){ g.beginPath(); g.arc(0,0,16,0,7); g.fillStyle='#f0bd4f'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke();
     g.beginPath(); g.arc(0,0,8,0,7); g.strokeStyle='#a06d1c'; g.lineWidth=2; g.stroke(); }
-  const BRICK_CRACKS=[
-    [[1,48],[11,50],[7,57],[15,64],[10,71],[2,76]],
-    [[112,25],[100,32],[104,42],[96,47],[104,55],[113,58]],
-    [[48,113],[53,103],[61,107],[65,99]]
+  /* [S01r9z] THE PICTURE CARD: glossy brick frame, a large bright picture, and the name on a puffy yellow
+     cloud along the foot (SME pick, option A), set low so the picture stays clear. Each card is painted once at 2x and reused. */
+  const CARD_PAD=12, CARD_CROP={          // what to frame in each picture: centre x, centre y, width used (fractions)
+    obj_dadi:[.5,.42,1],obj_gend:[.5,.525,.95],obj_kisan:[.45,.47,1],obj_school:[.5,.5,1],obj_meena:[.5,.335,.88],
+    obj_kutta:[.5,.485,1],obj_gaay:[.5,.5,1],obj_khargosh:[.5,.446,1],scn_gaon:[.5,.55,1],obj_billi:[.5,.47,.92],scn_lucknow:[.5,.45,1]};
+  const cardCache=new Map();
+  function cardArt(box){
+    const image=imgs[box.img], loaded=Boolean(image&&image.complete&&image.naturalWidth);
+    const key=box.img+'|'+box.word, old=cardCache.get(key);
+    if(old&&old.final) return old;
+    const font=!document.fonts||document.fonts.check('700 30px "Noto Sans Devanagari"',box.word);
+    if(old&&old.loaded===loaded&&old.font===font) return old;
+    const S=BOX_SIZE, art=document.createElement('canvas'), c=art.getContext('2d');
+    art.width=art.height=(S+2*CARD_PAD)*2;
+    c.scale(2,2); c.translate(CARD_PAD,CARD_PAD);
+    const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+      c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
+    const fade=(y0,y1,...stops)=>{ const l=c.createLinearGradient(0,y0,0,y1); stops.forEach(([o,k])=>l.addColorStop(o,k)); return l; };
+    const shadow=(col,blur,dy)=>{ c.shadowColor=col; c.shadowBlur=blur*2; c.shadowOffsetY=dy*2; };
+    const FH=S, T0=11;                                 // frame height, brick thickness
+    c.save(); shadow('#4A1A1066',6,3); c.fillStyle='#7E2414'; rr(0,0,S,FH,11); c.fill(); c.restore();
+    let n=0;
+    const brick=(x,y,w,h)=>{
+      c.fillStyle=fade(y,y+h,[0,'#F58A5E'],[.3,['#E0593A','#D64E2E','#E6633E'][n++%3]],[1,'#BC3C1E']); rr(x,y,w,h,2.6); c.fill();
+      c.fillStyle='#FFC0A099'; rr(x+2.2,y+1.3,Math.max(2,w*.55),1.5,.7); c.fill(); };
+    c.save(); rr(1.2,1.2,S-2.4,FH-2.4,10); c.clip();
+    for(const by of [1.2,FH-T0]) for(let i=0;i<4;i++) brick(i*S/4+1.1,by,S/4-1.8,T0-1.8);
+    const rows=6, rh=(FH-2*T0)/rows;
+    for(const bx of [1.2,S-T0]) for(let i=0;i<rows;i++) brick(bx,T0+i*rh+.3,T0-1.8,rh-1.1);
+    c.restore();
+    const px=T0, py=T0, pw=S-2*T0, ph=108;
+    c.save(); rr(px,py,pw,ph,7); c.clip(); c.fillStyle='#FFF0CF'; c.fillRect(px,py,pw,ph);
+    if(loaded){
+      const [cx,cy,f]=CARD_CROP[box.img]||[.5,.5,1], iw=image.naturalWidth, ih=image.naturalHeight;
+      const sw=Math.min(iw*f,ih*pw/ph), sh=sw*ph/pw;
+      const sx=Math.max(0,Math.min(iw-sw,cx*iw-sw/2)), sy=Math.max(0,Math.min(ih-sh,cy*ih-sh/2));
+      const paint=(mode,alpha)=>{ c.globalCompositeOperation=mode; c.globalAlpha=alpha; c.drawImage(image,sx,sy,sw,sh,px,py,pw,ph); };
+      c.imageSmoothingQuality='high';
+      paint('source-over',1);
+      paint('soft-light',.45);                         // richer colour...
+      paint('screen',.34);                             // ...then brighter
+    } else { c.font='60px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(box.emoji||'',S/2,py+ph/2); }
+    c.restore();
+    c.strokeStyle='#7E2414'; c.lineWidth=1.6; rr(px,py,pw,ph,7); c.stroke();
+    const cloud=(grow)=>{                              // the name cloud: a pill ringed with puffs
+      const x=6, y=121, w=S-12, h=35, puffs=6;
+      c.beginPath();
+      const puff=(px,py,r)=>{ c.moveTo(px+r+grow,py); c.arc(px,py,r+grow,0,Math.PI*2); };
+      for(let i=0;i<puffs;i++){
+        const u=(i+.5)/puffs, px=x+8+u*(w-16), bow=Math.sin(u*Math.PI);
+        puff(px,y+7-bow*2.5,w/puffs*.6); puff(px,y+h-7+bow*2,w/puffs*.58);
+      }
+      puff(x+8,y+h/2,h*.36); puff(x+w-8,y+h/2,h*.36);
+      c.rect(x+8,y+4,w-16,h-8);
+    };
+    c.save(); shadow('#5A1E0066',3,2); c.fillStyle='#D97A06'; cloud(1.7); c.fill(); c.restore();
+    c.fillStyle=fade(112,S+2,[0,'#FFE768'],[.55,'#FFCE2E'],[1,'#FFB508']); cloud(0); c.fill();
+    c.textAlign='center'; c.textBaseline='alphabetic'; c.lineJoin='round';
+    let size=36; c.font=FONT().replace('%s',size);
+    let m=c.measureText(box.word);
+    size*=Math.min(1,124/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight),32/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent));
+    c.font=FONT().replace('%s',String(size)); m=c.measureText(box.word);
+    const wx=S/2+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2, wy=138.5+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+    c.strokeStyle='#FFFFFF'; c.lineWidth=6; c.strokeText(box.word,wx,wy);   // white outline
+    c.strokeStyle=c.fillStyle='#4A1208'; c.lineWidth=.9; c.strokeText(box.word,wx,wy); c.fillText(box.word,wx,wy);
+    const made={art,loaded,font,final:loaded&&font};
+    cardCache.set(key,made);
+    return made;
+  }
+  /* the how-to-play tablet shows the same card */
+  let introCard=null;
+  function dressIntro(){
+    const card=cardArt(CFG.stages[0].cards[0]);
+    if(introCard===card) return;
+    introCard=card;
+    const target=$('.intro-target'), edge=-100*CARD_PAD/BOX_SIZE+'%';
+    target.querySelector('canvas')?.remove();
+    card.art.style.cssText=`position:absolute;left:${edge};top:${edge};width:${100+200*CARD_PAD/BOX_SIZE}%;height:auto`;
+    target.style.background='none';
+    target.prepend(card.art);
+  }
+  const BRICK_CRACKS=[                                 // world px on the card; none crosses the name
+    [[0,40],[13,45],[6,56],[19,66],[11,78],[2,86]],
+    [[160,28],[146,36],[152,50],[140,58],[151,70],[159,75]],
+    [[70,0],[77,9],[67,17],[81,28]]
   ];
   function pictureBox(box){
     const motion=CALM?0:Math.max(0,(box.hitUntil-time)/185);
     const shake=CALM?0:Math.max(0,(box.shakeUntil-time)/380);
     const top=box.top-4*Math.sin(motion*Math.PI);
-    const center=box.x+shake*7*Math.sin(shake*Math.PI*8);
-    const left=center-BOX_HALF;
-    const frame=art.brick_box;
-    R(left+3,top+4,BOX_SIZE,BOX_SIZE,8,'#502B2938');
-    if(frame.complete&&frame.naturalWidth){
-      g.drawImage(frame,left,top,BOX_SIZE,BOX_SIZE);
-    } else {
-      RS(left,top,BOX_SIZE,BOX_SIZE,8,'#C15D40','#8A4937',2);
-      R(left+14,top+14,BOX_SIZE-28,BOX_SIZE-28,6,'#FFF0CF');
+    const left=box.x+shake*7*Math.sin(shake*Math.PI*8)-BOX_HALF;
+    const full=BOX_SIZE+2*CARD_PAD;
+    if(remindCards&&box.ok&&!box.done){                // [S01r10g] still needed: a slow golden pulse
+      const k=CALM?.6:.5+.5*Math.sin(time/420);
+      g.save(); g.shadowColor='#FFE45C'; g.shadowBlur=16+20*k; g.globalAlpha=.45+.45*k;
+      RS(left-7-3*k,top-7-3*k,BOX_SIZE+14+6*k,BOX_SIZE+22+6*k,16,null,'#FFE979',5); g.restore();
     }
-    pic(box,center,top+18,70,55);
+    const z=remindCards&&box.ok&&!box.done&&!CALM?1+.035*(.5+.5*Math.sin(time/420)):1;
     g.save();
-    g.textBaseline='alphabetic';
-    g.font=FONT().replace('%s','23');
-    const ink=g.measureText(box.word);
-    const width=Math.max(ink.width,ink.actualBoundingBoxLeft+ink.actualBoundingBoxRight);
-    const height=ink.actualBoundingBoxAscent+ink.actualBoundingBoxDescent;
-    const size=23*Math.min(1,76/Math.max(1,width),21/Math.max(1,height));
-    g.font=FONT().replace('%s',String(size));
-    const fitted=g.measureText(box.word);
-    const baseline=top+87+(fitted.actualBoundingBoxAscent-fitted.actualBoundingBoxDescent)/2;
-    T(box.word,center,baseline,size,'#563A33');
-    g.strokeStyle='#753723';
-    g.lineWidth=2.1;
-    g.lineJoin='round';
+    if(z!==1){ g.translate(left+BOX_HALF,top+BOX_HALF); g.scale(z,z); g.translate(-left-BOX_HALF,-top-BOX_HALF); }
+    g.drawImage(cardArt(box).art,left-CARD_PAD,top-CARD_PAD,full,full);
+    g.strokeStyle='#5E2412'; g.lineWidth=2.6; g.lineJoin='round';
     for(const points of BRICK_CRACKS.slice(0,box.hits===2?3:box.hits)){
       g.beginPath();
-      points.forEach(([x,y],i)=>i?g.lineTo(left+x,top+y):g.moveTo(left+x,top+y));
+      points.forEach(([px,py],i)=>i?g.lineTo(left+px,top+py):g.moveTo(left+px,top+py));
       g.stroke();
     }
     g.restore();
@@ -6199,6 +6818,23 @@ function mountSwiftpalPlatform(root,config,notify){
   }
   /* [S01r9q] pain hop, drawn from runner_swifty_ouch (6 frames, 180x200, feet at 90,188):
      prick + squash, launch, two air frames with stars, falling, landing */
+  function slipLanding(){                            // the nearest clear grass behind the balloon: no rock, crate, pit or thorns
+    for(let d=125;d<700;d+=15){
+      const px=finishX-d;
+      if(!blocks.some(b=>px+BODY_HALF>b.x&&px-BODY_HALF<b.x+b.w)&&!pits.some(pt=>px+40>pt.x&&px-40<pt.x+pt.w)&&
+         !spikes.some(sp=>px+40>sp.x&&px-40<sp.x+sp.w)) return px;
+    }
+    return safeX;
+  }
+  function drawSlip(){
+    const t=time-slip.start, sheet=art.swifty_ouch;
+    if(t<420||!sheet.complete||!sheet.naturalWidth){ bird(x,y); return; }
+    const s=t-420, frame=s<90?0:s<170?1:t>=SLIP_TIME-140?5:2+Math.min(2,Math.floor((s-170)/((SLIP_TIME-730)/3)));
+    const k=104/140, width=sheet.naturalWidth/6, tilt=CALM?0:-.22*Math.sin(Math.PI*Math.min(1,s/(SLIP_TIME-420)));
+    g.save(); g.translate(x,y); g.rotate(tilt); g.scale(swScale,swScale);
+    g.drawImage(sheet,frame*width,0,width,sheet.naturalHeight,-90*k,-188*k,180*k,200*k);
+    g.restore();
+  }
   function drawSpikeReaction(){
     const sheet=art.swifty_ouch, t=time-spikeHit.start;
     const frame=t<110?0:t<200?1:t>=SPIKE_TIME-140?5:2+Math.min(2,Math.floor((t-200)/((SPIKE_TIME-340)/3)));
@@ -6285,7 +6921,7 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     const can=g.createLinearGradient(cx-11,0,cx+11,0);   // the burner coil
     can.addColorStop(0,'#3B4048'); can.addColorStop(.45,'#B9C2CB'); can.addColorStop(1,'#353A41');
-    g.fillStyle=can; g.beginPath(); g.roundRect(cx-11,by,22,9,3); g.fill();
+    g.fillStyle=can; roundedRect(cx-11,by,22,9,3); g.fill();
     g.strokeStyle='#22262B'; g.lineWidth=1; g.beginPath();
     for(let i=1;i<4;i++){ g.moveTo(cx-11,by+i*2.25); g.lineTo(cx+11,by+i*2.25); } g.stroke();
   }
@@ -6300,6 +6936,9 @@ function mountSwiftpalPlatform(root,config,notify){
     if(cx+120<cam-B.x||cx-120>cam-B.x+B.w||base+lift<-B.y) return;
     if(base>ground-220) E(cx,ground+2,58-(ground-base)*.12,6,'#4F36295A');
     const sprite=art.marigold;
+    const jolt=time-balloonJolt, rock=!passenger&&!CALM&&jolt<1400?.07*Math.sin(jolt/95)*Math.exp(-jolt/420):0;
+    if(rock){ g.save(); g.translate(cx,base-300); g.rotate(rock); g.translate(-cx,-(base-300)); }
+    try{
     if(sprite.complete&&sprite.naturalWidth){
       // [S01r9w] drawn in three slices: envelope and basket 25% bigger, the ropes stretched taller so
       // Swifty stands in the basket with room for the burner above her head.
@@ -6321,6 +6960,7 @@ function mountSwiftpalPlatform(root,config,notify){
       if(ready) E(cx,base-30,5,5,'#DCFFBAA8');
       return;
     }
+    } finally { if(rock) g.restore(); }
     g.save();
     g.translate(cx,base);
     const silk=g.createLinearGradient(-65,-272,60,-170);
@@ -6421,30 +7061,34 @@ function mountSwiftpalPlatform(root,config,notify){
     g.setTransform(canvas.width/B.w,0,0,canvas.height/B.h,B.x*canvas.width/B.w,B.y*canvas.height/B.h);
     const river=theme()==='river';
     const travelling=ride&&ride.phase!=='drift';
-    const lift=travelling?Math.max(0,ground-ride.base-90):0;
-    if((lift>270)!==backdropAirborne){
-      backdropAirborne=lift>270;
+    const flight=travelling?Math.max(0,ground-ride.base-90):0, lift=Math.max(flight,camUp);
+    if((flight>270)!==backdropAirborne){
+      backdropAirborne=flight>270;
       backdropHost.classList.toggle('pg-airborne',backdropAirborne);
     }
     g.clearRect(-B.x,-B.y,B.w,B.h);
-    drawScenery(lift);
-    if(lift>0) drawFlightSky(lift);
+    drawScenery(flight,lift);
+    if(flight>0) drawFlightSky(flight);
     g.save(); g.translate(-cam,lift);
     /* Ground and visible rock faces share the gap edges. */
     const ps=pits.slice().sort((a,b)=>a.x-b.x); let a=Math.min(-200,cam-B.x-40);
     for(const pit of ps) drawRavine(pit);
     for(const p of ps){ grassPath(a,p.x); a=p.x+p.w; }
     grassPath(a,finishX+900+B.x);
+    if(!intro.hidden) dressIntro();
     updatePlate();
     drawStartingFlag(CFG.stages[stage].cat);
     $('#categoryReminder').classList.toggle('idle',plate.done&&!locked&&time-lastInput>=4200);
+    { const sg=$('#categoryReminder'); $('#cardSlots').classList.toggle('off',!plate.done||sg.classList.contains('waiting')||sg.classList.contains('flying')); }   // [S01r10s] slots show with the hung sign
     for(const log of logs) drawObstacle(log.x,ground-52,log.w,52,art.crate,'#B38755');
     for(const platform of plats)
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
     for(const sp of spikes) drawSpikes(sp);
     for(const turtle of turtles) drawTurtle(turtle);
+    /* [S01r10e][S01r10o] no coins, gems or picture cards on screen from boarding the balloon until Swifty steps out on the next level */
+    const lootHidden=Boolean(ride&&ride.phase!=='drift');
     for(const coin of coinList){
-      if(coin.done) continue;
+      if(coin.done||lootHidden) continue;
       g.save();
       g.translate(coin.x,coinY(coin));
       if(!CALM) g.scale(.7+.3*Math.abs(Math.cos(time/220+coin.x*.022)),1);
@@ -6453,7 +7097,7 @@ function mountSwiftpalPlatform(root,config,notify){
       else coinRiver();
       g.restore();
     }
-    for(const box of items){
+    if(!lootHidden) for(const box of items){         // [S01r10o] picture cards hide with the coins during the ride
       if(box.done){
         if(box.glowUntil>time){
           g.save();
@@ -6466,20 +7110,16 @@ function mountSwiftpalPlatform(root,config,notify){
       pictureBox(box);
       line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
     }
-    if(!cue.hidden){
-      cue.style.left=Math.max(78,Math.min(W-78,x-cam))/W*100+'%';
-      cue.style.top=(ground+10)/H*100+'%';
-    }
-    showBoxAssist(travelling);
-    for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
+    if(!lootHidden) for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
     const departing=ride?.fromStage===stage;
-    if(!departing) drawBalloon(finishX+32,ground,finishReady());
+    if(!departing) drawBalloon(finishX+32,hoverBase(),finishReady());
     if(ride) drawBalloon(ride.cx,ride.base,true,travelling,lift);
     if(!travelling){
       const shadow=surfaceBelow(x,y,0);
       if(Number.isFinite(shadow)) E(x,shadow+3,Math.max(12,29-(shadow-y)*.055),6,river?'#5b3a2944':'#2a0e0855');
       drawRecoveryDust();
       if(fallReaction) drawFallReaction();
+      else if(slip) drawSlip();
       else if(spikeHit) drawSpikeReaction();
       else if(time<hurtUntil) drawTurtleReaction();
       else bird(x,y);
@@ -6513,6 +7153,7 @@ function mountSwiftpalPlatform(root,config,notify){
       advanceBalloonRide();
       swScale+=(swTarget-swScale)*Math.min(1,.12*dt);   // [S01r9o] grow smoothly after a gem
       for(let i=0,n=Math.ceil(dt);i<n;i++) step(dt/n);
+      followUp(dt,Boolean(ride&&ride.phase!=='drift'));
       render();
     }
     raf=requestAnimationFrame(loop);
@@ -6645,7 +7286,7 @@ function mountSwiftpalPlatform(root,config,notify){
     "scn_rohan_khana": "🍛",
     "scn_bandar_ped": "🐒",
     "scn_bandar_baag": "🍌",
-    "obj_patang": "🪁",
+    "obj_patang_full": "🪁",
     "obj_peena": "🥛",
     "obj_ghar": "🏠",
     "obj_kitab": "📕",
@@ -7030,7 +7671,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "obj_chhata": "assets/Images/obj_chhata.png",
       "obj_chidiya": "assets/Images/obj_chidiya.png",
       "obj_daudna": "assets/Images/obj_daudna.png",
-      "obj_dhona": "assets/Images/obj_dhona.png",
+      "obj_dhona": "assets/Images/obj_dhona_wide.png",
       "obj_gaay": "assets/Images/obj_gaay.png",
       "obj_gend": "assets/Images/obj_gend.png",
       "obj_ghar": "assets/Images/obj_ghar.png",
@@ -7038,25 +7679,25 @@ function mountSwiftpalPlatform(root,config,notify){
       "obj_jhoolna": "assets/Images/obj_jhoolna.png",
       "obj_khelna": "assets/Images/obj_khelna.png",
       "obj_kitab": "assets/Images/obj_kitab.png",
-      "obj_kursi": "assets/Images/obj_kursi.png",
+      "obj_kursi": "assets/Images/obj_kursi_wide.png",
       "obj_kutta": "assets/Images/obj_kutta.png",
       "obj_likhna": "assets/Images/obj_likhna.png",
       "obj_murga": "assets/Images/obj_murga.png",
       "obj_naav": "assets/Images/obj_naav.png",
       "obj_nachna": "assets/Images/obj_nachna.png",
-      "obj_patang": "assets/Images/obj_patang.png",
+      "obj_patang_full": "assets/Images/obj_patang_full.png",
       "obj_patthar": "assets/Images/obj_patthar.png",
       "obj_ped": "assets/Images/obj_ped.png",
       "obj_peena": "assets/Images/obj_peena.png",
-      "obj_rona": "assets/Images/obj_rona.png",
-      "obj_tairna": "assets/Images/obj_tairna.png",
+      "obj_rona": "assets/Images/obj_rona_wide.png",
+      "obj_tairna": "assets/Images/obj_tairna_wide.png",
       "scn_bachche_maidan": "assets/Images/scn_bachche_maidan.png",
       "scn_bandar_baag": "assets/Images/scn_bandar_baag.png",
       "scn_bandar_ped": "assets/Images/scn_bandar_ped.png",
       "scn_chidiya_aasman": "assets/Images/scn_chidiya_aasman.png",
       "scn_dadi_chai": "assets/Images/scn_dadi_chai.png",
       "scn_meena_jaati": "assets/Images/scn_meena_jaati.png",
-      "scn_rohan_khana": "assets/Images/scn_rohan_khana.png",
+      "scn_rohan_khana": "assets/Images/scn_rohan_khana_wide.png",
       "scn_sonu_subah": "assets/Images/scn_sonu_subah.png",
       "scn_machli_paani": "assets/Images/scn_machli_paani.png"
     },
@@ -7515,7 +8156,7 @@ function mountSwiftpalPlatform(root,config,notify){
         "cards": [
           {
             "word": "पतंग",
-            "img": "obj_patang",
+            "img": "obj_patang_full",
             "emoji": "🪁",
             "audio": "vo_name_patang",
             "correct": false
@@ -8719,7 +9360,7 @@ function _playNow(src, onEnd, myGen){
        visibilitychange handler can only pause what was already playing; this covers the element
        that starts afterwards, and hands it to the same list so it resumes with everything else. */
     const _pr = a.play();
-    if(_pr && _pr.then) _pr.then(()=>{ if(_pageHidden) _holdForHide(a); }, ()=>{});
+    if(_pr && _pr.then) _pr.then(()=>{ if(_pageHidden){ a.__voKind = 1; _holdForHide(a); } }, ()=>{});
     if(_pr && _pr.catch) _pr.catch((err)=>{
       const nm = err && err.name;
       if(nm === "NotAllowedError" || nm === "AbortError"){
@@ -8757,8 +9398,17 @@ function _playNow(src, onEnd, myGen){
    not stalled, so there is nothing for the net to rescue until the tab is visible again. */
 function _whenVisible(fn){
   if(!_pageHidden){ fn(); return; }
+  /* [S01r10p] QA BUG_02 "multiple echo sound" after coming back to the tab. The net that came due
+     while hidden fired the INSTANT the tab returned - but the paused clip resumes at that same
+     instant, so the net started the next clip on top of it (measured: vo_t1_prompt resumed @3.8s
+     while vo_t1_w1 started). Now the net re-arms for whatever the resumed clip has left, plus the
+     usual 1.5s; if the clip ends first its own onEnd advances and this late net is a no-op. */
   const h = ()=>{ if(_pageHidden) return;
-                  document.removeEventListener("visibilitychange", h); fn(); };
+                  document.removeEventListener("visibilitychange", h);
+                  let rest = 0;
+                  try{ const a = currentAudio;
+                       if(a && !a.ended && isFinite(a.duration)) rest = Math.max(0, a.duration - a.currentTime) * 1000; }catch(e){}
+                  if(rest > 0) setTimeout(()=> _whenVisible(fn), rest + 1500); else fn(); };
   document.addEventListener("visibilitychange", h);
 }
 function playThen(src, cb){
@@ -9425,6 +10075,9 @@ function balMusicStop(){
    A plain pause leaves that state exactly as it was. */
 function _pauseForHide(){
   _pageHidden = true;
+  /* [S01r10p] tag the two VOICE elements, so a voice that is no longer current when the child
+     comes back is not resumed - see _resumeAfterShow */
+  try{ if(currentAudio) currentAudio.__voKind = 1; if(_wordVoice) _wordVoice.__voKind = 2; }catch(e){}
   _holdForHide(currentAudio);
   _holdForHide(_wordVoice);
   try{ for(const a of _verdictSfx.slice()) _holdForHide(a); }catch(e){}
@@ -9435,6 +10088,11 @@ function _resumeAfterShow(){
   _pageHidden = false;
   while(_hidePaused.length){
     const el = _hidePaused.pop();
+    /* [S01r10p] QA BUG_02 "multiple echo sound". A chain can move on while the tab is away (its
+       next clip is held the moment it starts), so the list can hold the OLD line and the NEW one.
+       Resuming both played two voices at once. Only the voice that is still current comes back. */
+    if(el.__voKind === 1 && el !== currentAudio) continue;
+    if(el.__voKind === 2 && el !== _wordVoice) continue;
     try{ const pr = el.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
   }
 }
@@ -9594,13 +10252,61 @@ function autoPlayChain(slide, onDone){
 
 /* nav button: enable/disable the kit-style pill. When it becomes active (the
    activity is done) but the child doesn't tap आगे, the hand-nudge points at it. */
+/* [S01r10q] QA BUG_06 + user ruling: "when the similar screens appear dont show the button; when a
+   different screen comes then only the next button will appear". A page whose NEXT page is the same
+   mechanic in the same phase (G1->G2, G4->G5, G7->G8) hands over by itself once it is solved and
+   everything has gone quiet (voice, confetti, hidden tab); a page followed by a different screen keeps
+   the pulsing आगे exactly as before. */
+function _nextIsSimilar(){
+  /* [S01r10y] QA BUG_06 retest + user ruling 2026-12-23: EVERY answer screen (G1-G8) moves on by
+     itself once the answer, confetti and voice are done - not only when the next screen is the same
+     kind. The explanation pages (T1-T3), the game and the celebration keep their own flow. */
+  try{ const a = CARD.slides[state.idx], b = CARD.slides[state.idx + 1];
+       return !!(a && b && /^G\d+$/.test(String(a.id || "")) && a.phase !== "tutorial"); }catch(e){ return false; }
+}
+function _armAutoNext(){
+  const mine = state.idx, start = state.slideStart;
+  if(state._autoArmed === start) return;
+  state._autoArmed = start;
+  let quiet = 0;
+  const t = setInterval(()=>{
+    if(state.idx !== mine || state.slideStart !== start){ clearInterval(t); return; }
+    if(_voiceBusy() || _pageHidden || document.querySelector(".conf-shot, .fx-confetti")){ quiet = 0; return; }
+    quiet += 150;
+    if(quiet < 1000) return;
+    clearInterval(t);
+    const btn = $("navBtn"), f = btn && btn.onclick;
+    if(f) f.call(btn); else completeSlide(true);
+  }, 150);
+}
+/* [S01r10q] QA BUG_05: the explanation pages end with the same confetti the answer pages use - once,
+   at the moment the explanation has finished (which is when आगे first comes on). */
+const _EXPLAIN_CONFETTI = { T1:1, T2a:1, T2b:1, T3a:1, T3b:1 };   /* S02 ids: T2, T3 are split into a/b */
 function setNavActive(on){
   const btn = $("navBtn");
+  if(on){ const _cs = CARD.slides[state.idx];
+    if(_cs && _EXPLAIN_CONFETTI[_cs.id] && state._confettiFor !== state.slideStart){
+      state._confettiFor = state.slideStart; try{ confettiCannon(); }catch(e){} } }
+  if(on && _nextIsSimilar()){
+    state._navWanted = false; state._navForced = false;
+    btn.disabled = true; btn.classList.remove("active", "idle-pulse", "nav-wait");
+    $("stage").classList.add("solved");
+    state._autoLock = true; _paintChips(true);   /* [S01r11d] the page turns by itself: the speaker stays grey and dead until it does */
+    clearTimeout(state.navNudgeTimer);
+    try{ stopNavPulse(); }catch(e){}
+    _armAutoNext();
+    return;
+  }
   /* [HI02H11 r40 port] REMEMBER THE SLIDE'S OWN INTENT. आगे is also gated on the voice: it is forced
      dead while a clip sounds and restored (pulsing) when it ends - but only to what the slide asked
      for, so a screen that keeps आगे dead until the child answers is not handed it by the VO ending. */
   state._navWanted = !!on;
-  if(on && _voiceBusy()){ on = false; state._navForced = true; }
+  if(!on) btn.classList.remove("nav-wait");   /* [S01r10p] */
+  /* [S01r10p] QA BUG_07: on an answer page आगे only comes on once the page is SOLVED, so that is the
+     moment the leftover options stop answering to hover and tap (tutorial pages are left alone). */
+  if(on){ const _sl = CARD.slides[state.idx]; if(_sl && _sl.phase !== "tutorial") $("stage").classList.add("solved"); }
+  if(on && _voiceBusy()){ on = false; state._navForced = true; if(state._navShown) btn.classList.add("nav-wait"); }
+  if(on) state._navShown = true;   /* [S01r10p] it has really appeared on this page */
   btn.disabled = !on;
   btn.classList.toggle("active", on);
   clearTimeout(state.navNudgeTimer);
@@ -10148,16 +10854,28 @@ function armIdleVo(){
    her for the rest of the slide. Only `tryagain` is reset: `hint` belongs with a hand that is still
    pointing, and `teach`/`celebrate` are replaced by the beat that comes next anyway. */
 const VO_SETTLE_MS = 600;
+let _replayHoldUntil = 0;   /* [S01r10r] QA BUG_01 - see replaySlideAudio */
 function _voiceBusy(){
   if(isPlaying) return true;
+  if(Date.now() < _replayHoldUntil) return true;
   if(_lastAudioEnd && Date.now() - _lastAudioEnd < VO_SETTLE_MS) return true;
   try{ if(state.revealing || state.demoRunning) return true; }catch(e){}
   return false;
 }
+/* [S01r10r] the speaker's grey + lock written ON the chips as well as through the body class, so it
+   holds even where a stylesheet rule loses out (QA BUG_01 could not be reproduced in Chrome). */
+function _paintChips(busy){
+  document.body.classList.toggle("vo-chip-off", busy);
+  document.querySelectorAll(".audio-chip, .tut-audio, .sg-vo").forEach(c => {
+    c.style.pointerEvents = busy ? "none" : "";
+    c.style.opacity = busy ? ".45" : "";
+    c.style.filter = busy ? "grayscale(.75)" : "";
+  });
+}
 setInterval(()=>{
   try{
     const busy = _voiceBusy();
-    document.body.classList.toggle("vo-chip-off", busy);
+    _paintChips(busy || !!state._autoLock);   /* [S01r11d] */
     /* [HI02H11 r40 port] आगे IS OFF WHILE THE SPEAKER IS GREY - the page's VO, a replay from the
        speaker, a hint - and comes back (pulsing) when it is live again, but only if the slide had
        it on (state._navWanted). Same signal as the speaker, with its settle window, so it does not
@@ -10168,8 +10886,11 @@ setInterval(()=>{
         if(!state._navForced){ state._navWanted = !nav.disabled; state._navForced = true; }
         if(!nav.disabled || nav.classList.contains("active")){
           nav.disabled = true; nav.classList.remove("active", "idle-pulse"); }
+        nav.classList.toggle("nav-wait", !!(state._navWanted && state._navShown));   /* [S01r10p] grey while it waits - only once it has appeared */
       } else if(state._navForced){
         state._navForced = false;
+        nav.classList.remove("nav-wait");
+        if(state._navWanted) state._navShown = true;
         if(state._navWanted){ nav.disabled = false; nav.classList.add("active"); armNavPulse(300); nav.classList.add("idle-pulse"); }   /* [S01r9g] it reappears already pulsing - armNavPulse stays armed for the 3s re-pulse after a tap */
       }
     }
@@ -10652,10 +11373,41 @@ function imgOrEmoji(imgKey, emoji, imgClass, emojiClass){
   }
   return `<span class="${emojiClass}">${emoji||"❓"}</span>`;
 }
+const PHOTO_AR = {"obj_chhata": 0.914, "obj_chidiya": 1.5, "obj_daudna": 0.89, "obj_dhona": 1.0, "obj_dhona_wide": 1.0, "obj_gaay": 1.208, "obj_gend": 1.0, "obj_ghar": 1.105, "obj_ghonsla": 1.339, "obj_jhoolna": 0.751, "obj_khelna": 0.849, "obj_kitab": 0.928, "obj_kursi": 1.0, "obj_kursi_wide": 1.0, "obj_kutta": 1.208, "obj_likhna": 0.863, "obj_murga": 1.006, "obj_naav": 1.5, "obj_nachna": 0.787, "obj_patang": 0.7, "obj_patang_full": 1.0, "obj_patthar": 0.86, "obj_ped": 0.793, "obj_peena": 1.052, "obj_rona": 1.0, "obj_rona_wide": 1.0, "obj_tairna": 1.0, "obj_tairna_wide": 1.0, "scn_bachche_maidan": 1.0, "scn_bandar_baag": 1.0, "scn_bandar_ped": 1.0, "scn_chidiya_aasman": 1.0, "scn_dadi_chai": 1.0, "scn_machli_paani": 1.0, "scn_meena_jaati": 1.0, "scn_rohan_khana": 1.0, "scn_rohan_khana_wide": 1.0, "scn_sonu_subah": 1.0};
+const SCENE_MOTIONS = {
+  scn_bandar_ped: ["climb", "tree.png", "climb-reach.png", "climb-step.png"],
+  scn_bandar_baag: ["eat", "branch.png", "banana-hold.png", "banana-bite.png"],
+  scn_chidiya_aasman: ["bird", "sky.png", "bird-up.png", "bird-down.png"],
+  scn_machli_paani: ["fish", "../../kriya_mela/underwater-3d/ocean.jpg", "../../kriya_mela/underwater-3d/fish.png"],
+  scn_bachche_maidan: ["play", "playground-clear.png"],
+};
+function lessonMotion(img){
+  const scene = SCENE_MOTIONS[img];
+  if(!scene) return "";
+  const [kind, background, pose, alternate] = scene;
+  const picture = (file, cls) => '<img src="assets/Images/lesson-motion/' + file + '" class="' + cls + '" alt="">';
+  let actor;
+  if(kind === "play"){
+    actor = ["blue", "yellow", "pink"].map(k => picture("kid-" + k + ".png", "play-kid " + k)).join("");
+  } else if(kind === "climb"){
+    actor = '<span class="motion-actor">' + picture(pose, "seam-a") + picture(pose, "seam-b") + picture(pose, "leg-a") + picture(pose, "leg-b") +
+      picture(pose, "motion-pose climb-body") + picture(alternate, "motion-alt climb-body") + "</span>";
+  } else if(kind === "fish"){
+    actor = '<span class="motion-actor"><span class="fish-body">' + picture(pose, "motion-pose") +
+      '<span class="fish-eye"><span class="fish-iris"></span><span class="fish-lid"></span></span>' +
+      '<span class="fish-lid far"></span></span></span>';
+  } else {
+    actor = '<span class="motion-actor">' + picture(pose, "motion-pose") +
+      (alternate ? picture(alternate, "motion-alt") : "") + "</span>";
+  }
+  return '<span class="lesson-motion lesson-motion-' + kind + '" aria-hidden="true">' + picture(background, "motion-bg") + actor + "</span>";
+}
 function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
   const foreground = imgOrEmoji(img, emoji, imageClass, emojiClass);
   if(!img) return frameClass === "rp-pic" ? '<span class="rp-pic">' + foreground + "</span>" : foreground;
-  return '<span class="lesson-photo ' + frameClass + '">' + foreground + "</span>";
+  const r = PHOTO_AR[img];
+  const motion = frameClass === "lesson-scene-photo" ? lessonMotion(img) : "";
+  return '<span class="lesson-photo ' + frameClass + (r ? ' has-ar" style="--ar:' + r : "") + '">' + foreground + motion + "</span>";
 }
 function letterCell(letter){
   const cell = document.createElement("div");
@@ -11278,7 +12030,7 @@ function celebrateThenAdvance(slide, revealed){
   };
   if(!revealed){ sfxCorrect(); confettiCannon(); setSwMood("celebrate"); }
   play(audioFor(slide, revealed ? "reveal" : "correct") || null, go);
-  setTimeout(go, CAP);
+  setTimeout(()=> _whenVisible(go), CAP);   /* [S01r10p] */
 }
 
 /* ---------- 11b. REPEATED-SOUND HELPERS (HI02H11_L01_S01 · SME round 4) ----------
@@ -16107,7 +16859,7 @@ const SlideModules = {
                word deferred by 0.26s could have its consequence run before it had finished
                speaking - which is the overlap this round exists to remove, reintroduced by the
                safety net meant to protect it. */
-            const wd = setTimeout(go, Math.round(dur * 1000) + 500 + _sfxWaitMs());
+            const wd = setTimeout(()=> _whenVisible(go), Math.round(dur * 1000) + 500 + _sfxWaitMs());   /* [S01r10p] */
             if(name) play(name, go); else setTimeout(go, 120);
           };
 
@@ -16480,7 +17232,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       if(state.idx !== mineIdx || state.slideStart !== mineStart) return;
       if(next) next(); };
     try { play(clip(src) || null, go); } catch(e){ go(); return; }
-    setTimeout(go, 9000);
+    setTimeout(()=> _whenVisible(go), 9000);   /* [S01r10p] the net waits while the tab is away */
   }
   function sayAll(list, next){
     let i = 0;
@@ -18441,8 +19193,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
            three — the SME's stated exception, because this screen tests meaning, not the matra.
            Without it the rung plays three nulls and the child hears silence where the compare is. */
         if(o.sent) b.dataset.sent = o.sent;
-        b.innerHTML = lessonPhoto(o.img, o.emoji, "sc-optpic", "sc-optemoji", "sc-option-photo") +
-                      '<span class="sc-optlbl">' + o.word + "</span>";
+        b.innerHTML = '<span class="sc-optlbl">' + o.word + "</span>";
         optRow.appendChild(b);
       });
 
@@ -18591,8 +19342,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
             const replacement = d.demo.replacements?.[option.dataset.word];
             if(!replacement) return;
             option.dataset.word = replacement.word;
-            option.innerHTML = lessonPhoto(replacement.img, replacement.emoji, "sc-optpic", "sc-optemoji", "sc-option-photo") +
-              '<span class="sc-optlbl">' + replacement.word + "</span>";
+            option.innerHTML = '<span class="sc-optlbl">' + replacement.word + "</span>";
           });
           const target = [...demo.querySelectorAll(".sc-opt")].find(el => el.dataset.word === d.demo.answer);
           if(!target){ readPractice(); return; }
@@ -19062,11 +19812,13 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     mount(host, slide){
       noHeadSync(state.idx);
       const d = slide.data, a = slide.audio || {};
-      const lines = d.tokens.filter(t => t.br).length + 1;
+      const visualBreaks = slide.id === "G3" ? [4] : slide.id === "G6" ? [5, 9] : null;
+      const lines = (visualBreaks ? visualBreaks.length : d.tokens.filter(t => t.br).length) + 1;
       const wrap = document.createElement("div");
       const side = d.auto || lines > 1 || !d.no_heading;
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       wrap.classList.toggle("wh-large", slide.id !== "G6");
+      wrap.classList.toggle("wh-story-rows", slide.id === "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
       wrap.classList.toggle("wh-guided-example", slide.id === "T3a" || slide.id === "T3b");
       host.appendChild(wrap);
@@ -19083,7 +19835,11 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       let line = document.createElement("div"); line.className = "wh-line";
       const chips = [];
       d.tokens.forEach((t, i) => {
-        if(t.br){ card.appendChild(line); line = document.createElement("div"); line.className = "wh-line"; return; }
+        // Visual reflow preserves token indices used by narration and answer hints.
+        if(visualBreaks ? visualBreaks.includes(i) : t.br){
+          card.appendChild(line); line = document.createElement("div"); line.className = "wh-line";
+        }
+        if(t.br) return;
         const sp = document.createElement("span");
         sp.className = "wh-w";
         sp.dataset.i = String(i);
@@ -19167,7 +19923,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         const preHung = rope.slots.map(s => s.hang.firstChild);
         const finish = ()=>{
           state.demoRunning = false;
-          state.replayAudio = ()=> readLine();
+          state.replayAudio = ()=> readSummary();   /* [S01r10r] QA BUG_05 case 2: after the explanation the speaker gives its conclusion, not the bare sentence again */
           $("navBtn").onclick = ()=> completeSlide(true);
           setNavActive(true);
         };
@@ -19231,7 +19987,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
                 if(typeof setSwMood === "function") setSwMood("celebrate");
                 SwiftPAL.emit("word_hunt_complete", { slide_id: slide.id, phase: slide.phase, guided: true,
                   first_try: true, attempts: 1, latency_ms: Date.now() - state.slideStart });
-                state.replayAudio = ()=> readLine();
+                state.replayAudio = ()=> readSummary();   /* [S01r10r] QA BUG_05 case 2 */
                 $("navBtn").onclick = ()=> completeSlide(true);
                 setNavActive(true);
               });
@@ -19424,7 +20180,11 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
        wrong 3  a naming card: glow it + its clip, hand, only that card + clip accept, its reveal line
                 a distractor: its «… इसे नीचे रहने दीजिए।» line, then guide the first remaining
                 naming card in tray order as above
-     A drop outside the clips, on a full clip, or a tap (name only) is never counted. */
+     A drop outside the clips or on a full clip is never counted.
+     [S01r10b] TAP WORKS TOO (every earlier screen is tap-only); dragging still does.
+       one kind of clip (Page 8)   tap a card: a naming word flies to the next free clip, an action
+                                   word counts as a wrong answer
+       several kinds (Page 9)      tap a card to choose it (its name is read), then tap a clip */
   SlideModules.ROPE_SORT = {
     mount(host, slide){
       noHeadSync(state.idx);
@@ -19530,6 +20290,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         if(!armed || state.locked || state.revealing) return;
         const i = +tile.dataset.idx, c = d.cards[i];
         if(placed.has(i)) return;
+        pick(-1);
         if(guide >= 0 && (i !== guide || (guideZone && zone !== guideZone))){ shakeEl(tile); return; }
         hints.touch();
         if(c.bin && c.bin === zone.dataset.key){
@@ -19556,6 +20317,34 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           hints.wrong(i, i);
         }
       }
+      const oneKind = new Set(d.clips.map(c => c.key)).size === 1;
+      const busy = ()=> (typeof _voiceBusy === "function" ? _voiceBusy() : isPlaying);
+      let picked = -1;
+      function pick(i){
+        picked = i;
+        tiles.forEach((el, n) => el.classList.toggle("rs-picked", n === i));
+        zones.forEach(z => z.classList.toggle("rs-ready", i >= 0));
+      }
+      /* answer by tap: same rules as a drop, plus a short flight from the tray to the clip */
+      function send(i, zone){
+        const t = tiles[i], a = t.getBoundingClientRect();
+        onDrop(zone, t);
+        if(!placed.has(i) || !t.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const b = t.getBoundingClientRect(), sc = _sc();
+        t.style.zIndex = "50";
+        t.animate([{ translate: ((a.left - b.left) / sc) + "px " + ((a.top - b.top) / sc) + "px" }, { translate: "0px 0px" }],
+          { duration: 480, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = ()=>{ t.style.zIndex = ""; };
+      }
+      function tapCard(i){
+        if(!armed || state.locked || state.revealing || isPlaying || placed.has(i)) return;
+        if(guide >= 0){ send(i, guideZone); return; }          // the answer is already being shown
+        if(oneKind){ const z = zones.find(z => !z.classList.contains("filled")); if(z) send(i, z); return; }
+        hints.touch(); pick(i);
+        sayLocked(host, clip(d.cards[i].audio), null, tiles[i]);
+      }
+      zones.forEach((z, i) => rope.slots[i].el.addEventListener("click", ()=>{
+        if(picked >= 0 && !busy() && !z.classList.contains("filled")) send(picked, z);
+      }));
       tiles.forEach((t, i) => {
         makeDraggable(t, onDrop, {
           /* [S01r9l] NO PICK-UP WHILE SWIFTIE TALKS. SME: "VO chalte hue drag kar pa raha hu, drop nahi -
@@ -19563,9 +20352,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
              press itself is refused, so the card never leaves the tray. Same busy signal as the grey
              speaker (_voiceBusy: a clip, its settle gap, a reveal or a demo). */
           canPick: ()=> armed && !state.locked && !state.revealing &&
-                        !(typeof _voiceBusy === "function" ? _voiceBusy() : isPlaying),
-          onTap: ()=>{ if(armed && !state.locked && !isPlaying && !state.revealing && !placed.has(i))
-                         sayLocked(host, clip(d.cards[i].audio), null, t); }
+                        !busy(),
+          onTap: ()=> tapCard(i)
         });
       });
       /* prompt, then every card's name in tray order; no grabs until the names are read */
@@ -20073,6 +20861,7 @@ function mountSlide(idx){
   state.attempts = 0; state.selectedKey = null; state.locked = false;
   state.hintUsed = false; state.nudgeUsed = false; state.scaffoldLevel = 0; state.hintActive = false; state.helpShown = false;
   state.audioReplays = 0; state.gateNavUntilAudio = false; state.endBtnPending = false;
+  state._navShown = false; state._navForced = false; state._navWanted = false; state._autoLock = false; $("navBtn").classList.remove("nav-wait"); $("stage").classList.remove("solved");   /* [S01r10p] per-page आगे memory */
   state.replayAudio = null;   // a module may set a slide-specific replay (e.g. teach slides whose
                               // audio roles aren't in the autoPlayChain order); else the chip replays the chain
   state.ownsAudio = false;    // a module that drives its OWN audio sequence sets this → skip autoPlayChain
@@ -20126,7 +20915,13 @@ function mountSlide(idx){
   // reveal_seq/sort reveal runs (no stomping the one-by-one narration); while a self-driving demo
   // chain runs (a replay would gen-kill its chain); and on self-driving slides that offer no replay.
   const replaySlideAudio = ()=>{
-    if(isPlaying || state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)) return;
+    if(isPlaying || _voiceBusy() || state._autoLock || state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)) return;
+    /* [S01r10r] QA BUG_01 "tapping on speaker doesn't turn it grey, and it stays tappable". The grey
+       came from a 150ms ticker and from setPlaying, i.e. only once a clip had actually started - so a
+       replay that opens with a beat of animation, or a clip slow to load, left the chip live and blue
+       in between. It now goes grey and dead on the tap itself, and is held busy for at least 1.2s. */
+    _replayHoldUntil = Date.now() + 1200;
+    _paintChips(true);
     state.audioReplays++;
     SwiftPAL.emit("audio_replay", { slide_id: slide.id, phase: slide.phase, count: state.audioReplays });
     if(state.replayAudio){ state.replayAudio(); navUnlock(); } else autoPlayChain(slide, navUnlock);
@@ -20744,6 +21539,7 @@ function boot(){
     const b = $("sgBtn");
     if(!b) return;
     b.disabled = !ready;
+    if(ready && b.classList.contains("sg-busy")){ b.classList.remove("sg-busy"); b.classList.add("sg-back"); }   /* [S01r11a] grey ends with the clip, same instant */
     b.classList.toggle("sg-waiting", !ready);
     b.classList.toggle("idle-pulse", ready);
   };
@@ -20807,9 +21603,28 @@ function boot(){
      exactly this. */
   const sgVo = $("sgVo");
   if(sgVo){
-    sgVo.onclick = (e)=>{ e.stopPropagation(); if(isPlaying) return; playLanding(); };
-    const syncVoBtn = ()=>{ try{ sgVo.disabled = !!isPlaying;
-                                 sgVo.classList.toggle("sg-vo-off", !!isPlaying); }catch(e){} };
+    /* [S01r10y] QA BUG_01 retest (landing): the cover's speaker has its own handler, so the r10r
+       grey-on-tap never reached it - it stayed blue until the greeting had loaded and started.
+       It now goes grey and dead on the tap itself, and follows the same busy signal as the
+       slide speakers (incl. the settle gap between clips). */
+    sgVo.onclick = (e)=>{ e.stopPropagation(); if(isPlaying || _voiceBusy()) return;
+      _replayHoldUntil = Date.now() + 1200; _paintChips(true);
+      sgVo.disabled = true; sgVo.classList.add("sg-vo-off"); sgReplaying = !!window.__greetingDone; sgPlayBusy(true);
+      playLanding(); };
+    /* [S01r10y] QA BUG_01 (the PLAY button): when the speaker replays the greeting after the play
+       button has appeared, the play button turns grey (the SME's waiting art) and cannot be tapped
+       until the clip is over; then it is yellow and pulsing again. Before the greeting has finished
+       it stays hidden as before (r8n). */
+    /* [S01r11a] only a SPEAKER replay greys it: when the greeting itself ends, the button appears
+       active at once (the 600ms settle after the clip used to show it grey for a moment). */
+    let sgReplaying = false;
+    const sgPlayBusy = (busy)=>{ const pb = $("sgBtn"); if(!pb || !window.__greetingDone) return;
+      if(busy && !sgReplaying) return;
+      if(!busy) sgReplaying = false;
+      if(busy){ pb.disabled = true; pb.classList.add("sg-busy"); pb.classList.remove("idle-pulse"); }
+      else if(pb.classList.contains("sg-busy")){ pb.classList.add("sg-back"); pb.classList.remove("sg-busy"); pb.disabled = false; pb.classList.add("idle-pulse"); } };
+    const syncVoBtn = ()=>{ try{ const b = !!isPlaying || _voiceBusy(); sgVo.disabled = b;
+                                 sgVo.classList.toggle("sg-vo-off", b); sgPlayBusy(!!isPlaying || Date.now() < _replayHoldUntil); }catch(e){} };   /* [S01r11a] the play button follows the clip itself */
     setInterval(syncVoBtn, 120); syncVoBtn();
   }
   // ---- [engine JS] r4/P2 boot loader: loader.gif until assets warm, then it dismisses ITSELF into

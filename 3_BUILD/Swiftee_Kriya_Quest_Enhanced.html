@@ -100,61 +100,25 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 .dmg .scorch{fill:#7b3709;opacity:0;transition:opacity .2s}
 #sub[data-damage="3"] .scorch{opacity:.36}
 
-/* ===== Shell Cradle and Turtle Float answer bubbles ===== */
+/* ===== Shell Cradle answer bubbles ===== */
 #world{position:absolute;inset:0;z-index:8;pointer-events:none}
 .pod{position:absolute;left:0;top:0;width:var(--d);height:var(--d);pointer-events:auto;cursor:pointer;will-change:transform}
 .pod.waiting{visibility:hidden}
 .pod .shell,.pod .content{position:absolute;inset:0}
-.pod .glass{position:absolute;inset:0;border-radius:50%;border:3px solid var(--c1);
-  background:radial-gradient(ellipse at 27% 19%,#fff9 0 8%,transparent 9%) 0 0/100% 100%,
-    radial-gradient(ellipse at 17% 32%,#fff7 0 3%,transparent 4%) 0 0/100% 100%,
-    radial-gradient(circle at 42% 30%,var(--c1),var(--c2) 66%,var(--c3));
-  box-shadow:0 5px 12px #01233d65,inset 0 0 15px #fff6}
-.pod .glass::before{content:"";position:absolute;inset:3px;border-radius:50%;
-  border:1px solid #efffff87;pointer-events:none}
-.pod.cradle{--cradle-art:url("assets/kriya_mela/bubbles/shell-cradle-coral.png")}
-.pod.cradle[data-cradle-color="lavender"]{--cradle-art:url("assets/kriya_mela/bubbles/shell-cradle-lavender.png")}
-.pod.cradle .glass{inset:-8% 0 -8%;border:0;border-radius:0;box-shadow:none;
-  background:var(--cradle-art) center/contain no-repeat}
-.pod.cradle .glass::before{content:none}
-.pod.cradle .pic,.pod.cradle .emo{margin-top:-28%}
-.pod .turtle-head,.pod .flipper{position:absolute;border:2px solid var(--c1);
-  background:linear-gradient(155deg,var(--c1),var(--c2) 75%,var(--c3));
-  box-shadow:inset 0 1px 2px #fff9,0 2px 4px #03283e50}
-.pod .turtle-head{left:-3%;top:-12%;width:33%;height:34%;border-radius:50%;rotate:-13deg;
-  background:radial-gradient(ellipse at 17% 28%,var(--c3) 0 5%,transparent 6%),
-    radial-gradient(ellipse at 79% 17%,var(--c3) 0 6%,transparent 7%),
-    radial-gradient(circle at 24% 54%,#ff9199b5 0 6%,transparent 7%),
-    radial-gradient(circle at 75% 54%,#ff9199b5 0 6%,transparent 7%),
-    linear-gradient(155deg,var(--c1),var(--c2))}
-.pod .turtle-eyes::before,.pod .turtle-eyes::after{content:"";position:absolute;top:34%;width:13%;height:10%;
-  border:solid #183c46;border-width:2px 2px 0;border-radius:12px 12px 0 0}
-.pod .turtle-eyes::before{left:26%}
-.pod .turtle-eyes::after{right:26%}
-.pod .turtle-smile{position:absolute;top:51%;left:40%;width:22%;height:13%;
-  border-radius:25% 25% 70% 70%;background:#553841;
-  box-shadow:inset 0 -2px #f195a3}
-.pod .flipper{bottom:-2%;width:28%;height:16%;border-radius:50%;
-  background:radial-gradient(ellipse at 23% 41%,var(--c3) 0 9%,transparent 10%),
-    radial-gradient(ellipse at 42% 67%,var(--c3) 0 6%,transparent 7%),
-    linear-gradient(155deg,var(--c1),var(--c2) 72%,var(--c3))}
-.pod .flipper.l{left:-2%;rotate:-42deg}
-.pod .flipper.r{right:-2%;rotate:42deg;scale:-1 1}
+.pod{--cradle-art:url("assets/kriya_mela/bubbles/shell-cradle-coral.png")}
+.pod[data-cradle-color="lavender"]{--cradle-art:url("assets/kriya_mela/bubbles/shell-cradle-lavender.png")}
+#stage:has(#sentence.on) .pod{--cradle-art:url("assets/Images/lesson-motion/cover-cradle-coral.png")}
+#stage:has(#sentence.on) .pod[data-cradle-color="lavender"]{--cradle-art:url("assets/Images/lesson-motion/cover-cradle-lavender.png")}
+.pod .glass{position:absolute;inset:-8% 0 -8%;background:var(--cradle-art) center/contain no-repeat}
 .pod .content{display:flex;align-items:center;justify-content:center;pointer-events:none}
-.pod .pic{width:63%;height:58%;object-fit:contain;margin-top:-20%;filter:drop-shadow(0 2px 3px #04233e3d)}
-.pod .emo{font-size:calc(var(--d) * .34);line-height:1;margin-top:-20%;filter:drop-shadow(0 2px 3px #04233e3d)}
-.pod .plate{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);box-sizing:border-box;
-  max-width:86%;width:max-content;white-space:normal;text-align:center;padding:3px 12px;border-radius:999px;
-  background:#fff5db;border:1px solid #fffdf5;color:#12314f;font-weight:800;
-  font-size:calc(var(--d) * .175);line-height:1.35;box-shadow:0 2px 4px #11456945}
-.pod.textonly .plate{bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--d) * .2);
-  padding:6px 12px;border-radius:19px}
-.pod.cradle .plate{top:84%;bottom:auto;transform:translate(-50%,-50%);width:58%;
-  max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;background:none;
-  font-size:calc(var(--d) * .17);line-height:1.15}
-.pod.cradle.textonly .plate{width:56%;font-size:calc(var(--d) * .155)}
-.pod .fizz{position:absolute;inset:14%;border-radius:50%;overflow:hidden;pointer-events:none}
-.pod.cradle .fizz{inset:2% 17% 36%}
+.pod .pic{width:63%;height:58%;object-fit:contain;margin-top:-28%;filter:drop-shadow(0 2px 3px #04233e3d)}
+.pod .emo{font-size:calc(var(--d) * .34);line-height:1;margin-top:-28%;filter:drop-shadow(0 2px 3px #04233e3d)}
+.pod .plate{position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);width:58%;
+  text-align:center;color:#12314f;font-weight:800;font-size:calc(var(--d) * .17);line-height:1.15}
+.pod.textonly .plate{width:56%;font-size:calc(var(--d) * .155)}
+#stage:has(#sentence.on) .pod.textonly .plate{
+  top:32%;width:74%;font-size:calc(var(--d) * .225);text-shadow:0 1px 2px #fff9}
+.pod .fizz{position:absolute;inset:2% 17% 36%;border-radius:50%;overflow:hidden;pointer-events:none}
 .pod .fizz i{position:absolute;bottom:2%;width:7%;aspect-ratio:1;border-radius:50%;opacity:0;
   border:1.5px solid #ffffffd0;background:radial-gradient(circle at 35% 30%,#fff 0 22%,#ffffff38 42%,transparent 70%);
   animation:fizz 3.2s linear infinite;animation-delay:var(--dl,0s)}
@@ -170,13 +134,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 @media (prefers-reduced-motion:reduce){.pod .pic,.pod .emo,.pod .shell,.pod .fizz i{animation:none}}
 .pod.ann{z-index:2}.pod.ann .shell{animation:ann .5s ease-in-out infinite alternate}
 @keyframes ann{to{transform:scale(1.1);filter:brightness(1.25) drop-shadow(0 0 16px #fff)}}
-.pod.guide .glass{animation:guide .7s ease-in-out infinite alternate}
-@keyframes guide{to{box-shadow:0 0 0 8px #fff6a0,0 0 46px 14px #ffd54a,inset 0 0 20px #fff}}
-.pod.cradle.guide .glass{animation:cradleGuide .7s ease-in-out infinite alternate}
+.pod.guide .glass{animation:cradleGuide .7s ease-in-out infinite alternate}
 @keyframes cradleGuide{to{filter:drop-shadow(0 0 9px #fff6a0) brightness(1.15)}}
 .pod.off{pointer-events:none;opacity:.38;filter:grayscale(.6)}
-.pod.locked .glass::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:3px dashed #bff8ff;animation:lock .3s ease-out forwards}
-@keyframes lock{from{transform:scale(1.4) rotate(40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
 .pod.hitglow .glass{filter:brightness(1.6) saturate(1.3)}
 .shield{position:absolute;inset:-20px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,transparent 56%,#8ff8ff30 66%,#e6ffffb0 73%,transparent 75%),
@@ -235,23 +195,30 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 #radar.kriya .rword{color:#ffd54a}
 #radar.swap .rword{animation:wordIn .45s cubic-bezier(.3,1.5,.5,1)}
 @keyframes wordIn{from{transform:translateY(-14px) scale(.7);opacity:0}}
-#sentence{left:20px;top:124px;height:64px;padding:0 26px;display:none;align-items:center;font-size:32px;font-weight:800;color:#fff;
+#sentence{left:50%;top:23px;transform:translateX(-50%);height:64px;padding:0 26px;display:none;align-items:center;font-size:32px;font-weight:800;color:#fff;
   text-shadow:0 2px 0 #02263a;white-space:nowrap;border-radius:22px}
 #sentence.on{display:flex}
 #sentence .k{transition:color .3s}
 #sentence.hit .k{color:#ffb347}
 #sentence .w.now{color:#ffe27a}
-#tracker{right:20px;top:16px;height:78px;display:flex;align-items:center;gap:12px;padding:0 20px}
-.tg{position:relative;width:46px;height:46px}
-.tg svg{width:100%;height:100%}
+#tracker{right:20px;top:16px;height:78px;display:flex;align-items:center;gap:9px;padding:0 16px}
+.tg{position:relative;width:58px;height:48px;display:grid;place-items:center}
+.tg svg{width:46px;height:46px}
 .tg .ring{fill:#063b4c;stroke:#5f8ea0;stroke-width:3}
 .tg .x{stroke:#5f8ea0;stroke-width:3}
 .tg .core{fill:#5f8ea0}
-.tg.on .ring{fill:#18b3c7;stroke:#bff8ff}.tg.on .x{stroke:#e6ffff}.tg.on .core{fill:#fff}
-.tg.on svg{filter:drop-shadow(0 0 8px #5ff4ff)}
-.tg .tick{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#2fb35a;border:2px solid #fff;
-  display:none;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900;line-height:1}
+.tg.on svg{visibility:hidden}
+.tg .tick{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#2fb35a;border:1.5px solid #fff;
+  display:none;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;line-height:1}
 .tg.on .tick{display:flex}
+.tracker-answer{display:grid;place-items:center;box-sizing:border-box;padding:3px;border:1.5px solid #8ff3ec;border-radius:13px;
+  background:linear-gradient(155deg,#efffff,#bdeceb);color:#103454;font-weight:800;line-height:1.1;text-align:center}
+.tg .tracker-answer{position:absolute;inset:0;font-size:14px}
+.tg .tracker-answer.emoji{font-size:25px}
+.tracker-answer img{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+.tracker-answer.flying{position:absolute;left:0;top:0;width:82px;height:65px;z-index:35;pointer-events:none;
+  box-shadow:0 3px 14px #6be9fc8f;font-size:19px}
+.tracker-answer.flying.emoji{font-size:35px}
 .tg.pop{animation:tgPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tgPop{40%{transform:scale(1.4)}}
 #tracker.full .tg{animation:tgPop .6s ease-in-out infinite alternate}
@@ -424,23 +391,16 @@ const WORDS_READY=Promise.race([new Promise(r=>setTimeout(r,1500)),Promise.all(O
 function picSrc(v){return v.startsWith('art:')?ART+v.slice(4)+'.png':v.startsWith('img:')?v.slice(4):''}
 const TUTORIAL={answer:'नाचना',wrong:['पेड़','मछली']};
 const LEVELS=[
-  {key:'target',area:'reef',size:150,approach:45,bubbleStyle:'cradle',
+  {key:'target',area:'reef',size:150,approach:45,
     questions:[['हँसना','दौड़ना','सेब'],['दौड़ना','बैठना','गेंद'],['पढ़ना','लिखना','किताब'],['खेलना','सोना','खिलौना'],['लिखना','खाना','पेंसिल']]
       .map(([answer,...wrong])=>({answer,wrong}))},
-  {key:'action',area:'wreck',size:136,approach:52,bubbleStyle:'turtle',
+  {key:'action',area:'wreck',size:136,approach:52,
     questions:[['कूदना','पेड़','गेंद'],['चलना','जूते','सड़क'],['सोना','तकिया','बिस्तर'],['नाचना','फूल','मोर'],['पीना','गिलास','बोतल']]
       .map(([answer,...wrong])=>({answer,wrong}))},
-  {key:'sentence',area:'cave',size:142,approach:45,text:true,bubbleStyle:'mixed',
+  {key:'sentence',area:'cave',size:142,approach:45,text:true,
     questions:[['रीना किताब पढ़ती है।','पढ़ती है','रीना','किताब'],['मोहन गेंद से खेलता है।','खेलता है','मोहन','गेंद'],
       ['बच्चा पानी पीता है।','पीता है','बच्चा','पानी'],['राधा चित्र बनाती है।','बनाती है','राधा','चित्र'],
       ['चिड़िया आकाश में उड़ती है।','उड़ती है','चिड़िया','आकाश']].map(([sentence,answer,...wrong])=>({sentence,answer,wrong}))},
-];
-const TURTLE_PALETTES=[
-  ['#bcf8d2','#70d79d','#33a879'],
-  ['#c2f1ff','#74c9f0','#439bd1'],
-  ['#b9f7ec','#64d6ca','#329e9d'],
-  ['#d3f6b7','#9bd77e','#65a65c'],
-  ['#c7e9ff','#88b9eb','#568dca'],
 ];
 const PRAISE=['बहुत बढ़िया!','शाबाश!','सही पहचाना!'];
 
@@ -542,11 +502,8 @@ function sentenceHTML(question){const i=question.sentence.indexOf(question.answe
   return question.sentence.slice(0,i)+`<span class="k">${question.answer}</span>`+question.sentence.slice(i+question.answer.length)}
 
 /* ===== capsules ===== */
-function podHTML(word,textOnly,style){
-  const turtle=`<span class="flipper l"></span><span class="flipper r"></span>
-    <span class="turtle-head"><span class="turtle-eyes"></span><span class="turtle-smile"></span></span>`;
+function podHTML(word,textOnly){
   return `<div class="shell" aria-hidden="true">
-      ${style==='turtle'?turtle:''}
       <div class="glass"></div>
       <span class="fizz"><i></i><i></i><i></i></span>
     </div>
@@ -557,16 +514,14 @@ function spawnPods(question,{near=false}={}){
   const L=LEVELS[level],size=question.tutorial?150:L.size,textOnly=!question.tutorial&&!!L.text;
   const words=shuffle([question.answer,...question.wrong]);
   const lanes=shuffle([.35,.56,.79].map(fraction=>viewHeight*fraction));
-  const stag=shuffle([0,110,220]),pal=shuffle(TURTLE_PALETTES);
-  const styles=L.bubbleStyle==='mixed'?shuffle(['cradle','turtle',qi%2?'turtle':'cradle']):words.map(()=>L.bubbleStyle);
+  const stag=shuffle([0,110,220]);
   const x0=near?viewWidth*.63:viewWidth-273;
   pods=words.map((word,i)=>{
-    const style=styles[i],el=document.createElement('div');
-    el.className='pod '+style+(textOnly||!PICS[word]?' textonly':'');
+    const el=document.createElement('div');
+    el.className='pod'+(textOnly||!PICS[word]?' textonly':'');
     el.style.setProperty('--d',size+'px');el.style.setProperty('--dl',(-Math.random()*3).toFixed(2)+'s');
-    if(style==='cradle')el.dataset.cradleColor=(i+qi)%2?'lavender':'coral';
-    else ['--c1','--c2','--c3'].forEach((v,j)=>el.style.setProperty(v,pal[i][j]));
-    el.innerHTML=podHTML(word,textOnly,style);world.appendChild(el);
+    el.dataset.cradleColor=(i+qi)%2?'lavender':'coral';
+    el.innerHTML=podHTML(word,textOnly);world.appendChild(el);
     const enter=near?0:380;
     const p={el,word,ok:word===question.answer,size,x:near?x0+stag[i]*.6:viewWidth+size/2+stag[i]*1.4,
       y0:lanes[i]+(Math.random()-.5)*30,ph:Math.random()*6.3,off:false,dead:false,enter,riseAt:null,vx:near?0:-240,vy:0};
@@ -749,44 +704,82 @@ async function shoot(p,{auto=false}={}){
   p.el.classList.remove('locked');
   if(p.ok)await hitCorrect(p,ray);else await hitWrong(p,ray,hitPt());
 }
+async function trackAnswer(slot,source,word,picture){
+  const badge=document.createElement('span');
+  badge.className='tracker-answer';
+  if(picture){
+    const art=source.cloneNode(true);art.removeAttribute('class');
+    badge.appendChild(art);
+    if(source.classList.contains('emo'))badge.classList.add('emoji');
+  }else badge.textContent=word;
+  badge.setAttribute('aria-hidden','true');
+
+  if(!reduced){
+    const rect=source.getBoundingClientRect(),origin=stage.getBoundingClientRect();
+    const from={x:(rect.left+rect.width/2-origin.left)/K,y:(rect.top+rect.height/2-origin.top)/K};
+    const flight=badge.cloneNode(true);flight.classList.add('flying');stage.appendChild(flight);
+    try{
+      await tween(880,t=>{
+        const target=slot.getBoundingClientRect(),field=stage.getBoundingClientRect();
+        const to={x:(target.left+target.width/2-field.left)/K,y:(target.top+target.height/2-field.top)/K};
+        const control={x:lerp(from.x,to.x,.68),y:Math.max(to.y+26,from.y*.24)};
+        const x=lerp(lerp(from.x,control.x,t),lerp(control.x,to.x,t),t);
+        const y=lerp(lerp(from.y,control.y,t),lerp(control.y,to.y,t),t);
+        flight.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${lerp(1,.72,t)})`;
+      },easeInOut);
+    }finally{flight.remove()}
+  }
+
+  if(!slot.isConnected)return;
+  slot.insertBefore(badge,slot.querySelector('.tick'));
+  slot.setAttribute('role','img');
+  slot.setAttribute('aria-label',word);
+  slot.classList.add('on','pop');
+  SYN.progress();
+}
+function showTutorialAnswer(p,pic,plate){
+  if(pic){
+    const r=pic.getBoundingClientRect(),s=stage.getBoundingClientRect();
+    const fp=pic.cloneNode(true);fp.classList.add('free-pic');
+    fp.style.cssText+=`left:${(r.left-s.left)/K}px;top:${(r.top-s.top)/K}px;width:${r.width/K}px;height:${r.height/K}px;margin:0;font-size:${p.size*.34}px`;
+    stage.appendChild(fp);
+    fp.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-30px) scale(1.15)',opacity:1,offset:.5},
+      {transform:'translateY(-70px) scale(1.1)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>fp.remove();
+  }
+  const r=plate.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const word=document.createElement('div');word.className='free-word';word.textContent=p.word;
+  word.style.left=(r.left+r.width/2-s.left)/K+'px';word.style.top=(r.top+r.height/2-s.top)/K+'px';
+  stage.appendChild(word);
+  word.animate([{opacity:1},{opacity:0,transform:'translate(-50%,-90%) scale(.9)'}],
+    {duration:450,delay:1500,fill:'forwards'}).onfinish=()=>word.remove();
+}
 async function hitCorrect(p,ray){
   SYN.impact();flash(p.x,p.y);fadeRay(ray);p.el.classList.add('hitglow');
   await wait(100);
   p.dead=true;p.el.style.pointerEvents='none';
   const shell=p.el.querySelector('.shell');shell.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.28)',opacity:0}],{duration:200,fill:'forwards',easing:'ease-out'});
   burstShell(p);SYN.pop();sfx('burst',.3);setTimeout(()=>SYN.chime(),140);
-  // the picture inside is freed, it floats up gently; the word stays a moment to be read
   const pic=p.el.querySelector('.pic,.emo'),plate=p.el.querySelector('.plate');
-  if(pic){const r=pic.getBoundingClientRect(),s=stage.getBoundingClientRect();
-    const fp=pic.cloneNode(true);fp.classList.add('free-pic');fp.style.cssText+=`left:${(r.left-s.left)/K}px;top:${(r.top-s.top)/K}px;width:${r.width/K}px;height:${r.height/K}px;margin:0;font-size:${p.size*.34}px`;
-    stage.appendChild(fp);fp.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-30px) scale(1.15)',opacity:1,offset:.5},{transform:'translateY(-70px) scale(1.1)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>fp.remove()}
-  const fw=document.createElement('div');fw.className='free-word';fw.textContent=p.word;
-  fw.style.left=p.x+'px';fw.style.top=(p.y+(pic?p.size*.28:0))+'px';stage.appendChild(fw);
-  fw.animate([{transform:'translate(-50%,-50%) scale(.5)'},{transform:'translate(-50%,-50%) scale(1.12)',offset:.5},{transform:'translate(-50%,-50%) scale(1)'}],{duration:380,easing:'ease-out'});
-  p.el.querySelector('.content').style.visibility='hidden';
-  pods.filter(o=>o!==p).forEach(o=>fadeOut(o));
-  if(q.sentence)$('#sentence').classList.add('hit');
   const isTut=!!q.tutorial;
-  // progress: a spark flies to the next target icon
-  if(!isTut){
-    const tg=$('#tracker').children[qi],r=tg.getBoundingClientRect(),s=stage.getBoundingClientRect();
-    const to={x:(r.left+r.width/2-s.left)/K,y:(r.top+r.height/2-s.top)/K};
-    const orb=particle('dot',p.x,p.y,{width:'18px',height:'18px',margin:'-9px',background:'#bff8ff',boxShadow:'0 0 14px #5ff4ff'});
-    orb.animate([{transform:'translate(0,0)'},{transform:`translate(${to.x-p.x}px,${to.y-p.y}px) scale(.8)`}],{duration:650,delay:250,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'})
-      .onfinish=()=>{orb.remove();tg.classList.add('on','pop');SYN.progress()};
+  let arrival;
+  if(isTut)showTutorialAnswer(p,pic,plate);
+  else{
+    arrival=trackAnswer($('#tracker').children[qi],pic||plate,p.word,!!pic);
     const first=attempts===0&&hintLvl===0;
     post('answer_correct',{level:level+1,question:qi+1,word:p.word,attempt:attempts+1,hint:hintLvl,ms:Math.round(performance.now()-qStart)});
     post(first?'first_try_correct':(hintLvl?'hint_assisted_correct':'answer_correct_retry'),{level:level+1,question:qi+1});
   }
+  p.el.querySelector('.content').style.visibility='hidden';
+  pods.filter(o=>o!==p).forEach(o=>fadeOut(o));
+  if(q.sentence)$('#sentence').classList.add('hit');
   setTimeout(()=>repairOne(),700);
   const praise=PRAISE[(qi+level)%PRAISE.length];
   const line2=isTut?'बहुत बढ़िया! आपने सही शब्द पहचान लिया।':q.sentence?`${praise} ${q.sentence}`:`${praise} ${p.word} एक काम है।`;
   const spoken=say(line2);
-  fw.animate([{opacity:1},{opacity:0,transform:'translate(-50%,-90%) scale(.9)'}],{duration:450,delay:1500,fill:'forwards'}).onfinish=()=>fw.remove();
   active=false;busy=false;
   if(isTut){await spoken;return}
   if(guided){guided=false;post('tutorial_completed')}
-  await Promise.race([spoken,wait(2600)]);await wait(200);
+  await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await wait(200);
   next();
 }
 async function hitWrong(p,ray,at){
@@ -939,7 +932,7 @@ async function moveHand(x,y,ms=600){const x0=parseFloat(hand.dataset.x||x),y0=pa
 // translate too and throw the hand sideways on every press (it looked like a drag)
 function placeHand(x,y){hand.dataset.x=x;hand.dataset.y=y;hand.style.left=(x-31)+'px';hand.style.top=(y-6)+'px'}
 // the hand points up at a bubble from just below it, never covering the picture or the word
-function handSpot(p){const bottom=p.size*(p.el.classList.contains('cradle')?.58:.54);return{x:p.x,y:p.y+bottom+5}}
+function handSpot(p){return{x:p.x,y:p.y+p.size*.58+5}}
 async function tutorial(){
   tutorialOn=true;level=0;resetTracker();setArea('reef');
   q={...TUTORIAL,tutorial:true};setRadar(q);radar.style.visibility='hidden';$('#tracker').style.visibility='hidden';
