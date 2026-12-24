@@ -503,7 +503,9 @@
       "scn_chidiya_aasman": "assets/Images/scn_chidiya_aasman.png",
       "scn_dadi_chai": "assets/Images/scn_dadi_chai.png",
       "scn_meena_jaati": "assets/Images/scn_meena_jaati.png",
+      "scn_meena_walks_to_school": "assets/Images/scn_meena_walks_to_school.gif",
       "scn_rohan_khana": "assets/Images/scn_rohan_khana_wide.png",
+      "scn_rohan_khana_animated": "assets/Images/scn_rohan_khana_animated.gif",
       "scn_sonu_subah": "assets/Images/scn_sonu_subah.png",
       "scn_machli_paani": "assets/Images/scn_machli_paani.png"
     },
@@ -774,7 +776,7 @@
           }
         ],
         "no_heading": true,
-        "scene_img": "scn_meena_jaati",
+        "scene_img": "scn_meena_walks_to_school",
         "scene_emoji": "🎒"
       }
     },
@@ -811,7 +813,7 @@
           }
         ],
         "no_heading": true,
-        "scene_img": "scn_rohan_khana",
+        "scene_img": "scn_rohan_khana_animated",
         "scene_emoji": "🍛"
       }
     },

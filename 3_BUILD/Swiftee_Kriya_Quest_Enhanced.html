@@ -231,6 +231,33 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 @keyframes tgPop{40%{transform:scale(1.4)}}
 #tracker.full .tg{animation:tgPop .6s ease-in-out infinite alternate}
 
+/* ===== «कैसे खेलें» demo: plays before the game, like the first file's game demo ===== */
+#howto{position:absolute;inset:0;z-index:80;display:none;place-items:center;background:#03203a80;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#howto.on{display:grid}
+#howto article{width:820px;padding:26px 40px 34px;border-radius:30px;background:#fffaf0;border:4px solid #5b3a1e;
+  box-shadow:0 18px 50px #0008;display:flex;flex-direction:column;align-items:center;gap:20px;animation:htIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes htIn{from{transform:scale(.85);opacity:0}}
+#howto.out article{animation:htOut .4s ease-in forwards}#howto.out{animation:htFade .4s ease-in forwards}
+@keyframes htOut{to{transform:scale(.92);opacity:0}}@keyframes htFade{to{background:#03203a00}}
+#howto h1{margin:0;font-size:50px;line-height:1.1;color:#3b2412;font-weight:800}
+.ht-tablet{padding:20px;border-radius:38px;background:linear-gradient(#3c5a7e,#2a3f5d);box-shadow:0 10px 22px #0005,inset 0 2px 0 #8fb1d6}
+.ht-screen{position:relative;width:720px;height:405px;border-radius:22px;overflow:hidden;background:#07375d}
+.ht-scene{position:absolute;left:0;top:0;width:1333px;height:750px;transform:scale(.54);transform-origin:0 0}
+.ht-sea{position:absolute;inset:0;background:url("assets/kriya_mela/underwater-3d/ocean.jpg") center/cover}
+.ht-scene .plaque{position:absolute}
+.ht-radar{left:20px;top:16px;height:96px;display:flex;align-items:center;gap:16px;padding:0 34px 0 8px}
+.ht-radar .rword{color:#fff;font-size:44px;font-weight:800;line-height:1;text-shadow:0 3px 0 #02263a;white-space:nowrap}
+.ht-tracker{right:20px;top:16px;height:78px;display:flex;align-items:center;gap:9px;padding:0 16px}
+.ht-scene .pod{pointer-events:none}
+.ht-sub{position:absolute;left:70px;top:250px;width:322px;height:245px;z-index:9}
+.ht-fx{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;overflow:visible}
+.ht-fx line{stroke-linecap:round}
+.ht-hand{position:absolute;left:0;top:0;width:120px;z-index:20;opacity:0;filter:drop-shadow(0 6px 8px #0007);transform-origin:44% 6%}
+.ht-ring{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 14px #bff8ff;z-index:19;pointer-events:none}
+.ht-pop{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;z-index:13;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff 0 25%,#bff8ffb0 50%,transparent 72%)}
+@media (prefers-reduced-motion:reduce){#howto article{animation:none}}
+
 /* ghost hand: onboarding and hint 3 only */
 #hand{position:absolute;left:0;top:0;width:70px;z-index:50;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 4px 6px #0007)}
 #hand.on{opacity:1}
@@ -301,6 +328,21 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
     <div class="rword"></div></div>
   <div id="sentence" class="plaque"></div>
   <div id="tracker" class="plaque" aria-label="लक्ष्य"></div>
+  <div id="howto" aria-live="polite"><article>
+    <h1>कैसे खेलें</h1>
+    <div class="ht-tablet" aria-hidden="true"><div class="ht-screen"><div class="ht-scene">
+      <div class="ht-sea"></div>
+      <div class="ht-radar plaque"><div class="scope"><div class="grid"></div><div class="sweep"></div><img class="rimg" alt=""><div class="remo"></div></div><div class="rword"></div></div>
+      <div class="ht-tracker plaque"></div>
+      <div class="ht-sub"><div class="ht-shake"><div class="sprite">
+        <div class="prop"><img src="assets/kriya_mela/sub2d/sub_propeller_sheet.png" alt=""></div><div class="wash"></div>
+        <img class="ship" src="assets/kriya_mela/sub2d/sub_body.png" alt="">
+        <img class="peri" src="assets/kriya_mela/sub2d/sub_periscope.png" alt="">
+      </div></div></div>
+      <svg class="ht-fx" viewBox="0 0 1333 750"><defs><filter id="htblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs></svg>
+      <img class="ht-hand" src="assets/UI/nudge_hand_new.svg" alt="">
+    </div></div></div>
+  </article></div>
   <img id="hand" src="assets/UI/nudge_hand_new.svg" alt="">
 </div>
 
@@ -388,7 +430,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause(
 /* ===== content (spec section 4). Icons: 'art:<name>' = existing picture, otherwise an emoji stand-in until the art is made ===== */
 const PICS={'हँसना':'art:laugh','दौड़ना':'art:run','पढ़ना':'art:read','लिखना':'art:write','किताब':'art:book','गेंद':'art:ball',
   'सोना':'art:sleep','खाना':'art:eat','पेड़':'art:tree','चलना':'art:walk','नाचना':'art:dance','पीना':'art:drink','खेलना':'art:tumble',
-  'मछली':'art:fish','सेब':'🍎','बैठना':'🪑','खिलौना':'🧸','पेंसिल':'✏️','कूदना':'🤸','जूते':'👟','सड़क':'🛣️','तकिया':'🛏️',
+  'मछली':'art:fish','सेब':'🍎','आम':'art:mango','बैठना':'🪑','खिलौना':'🧸','पेंसिल':'✏️','कूदना':'🤸','जूते':'👟','सड़क':'🛣️','तकिया':'🛏️',
   'बिस्तर':'🛌','फूल':'🌸','मोर':'🦚','गिलास':'🥛','बोतल':'🍶'};
 /* new word pictures (codex.md Part D) replace the emoji as soon as the file exists */
 const WORDART='assets/kriya_mela/words/';
@@ -400,7 +442,7 @@ function picSrc(v){return v.startsWith('art:')?ART+v.slice(4)+'.png':v.startsWit
 const TUTORIAL={answer:'नाचना',wrong:['पेड़','मछली']};
 const LEVELS=[
   {key:'target',area:'reef',size:150,approach:45,
-    questions:[['हँसना','दौड़ना','सेब'],['दौड़ना','बैठना','गेंद'],['पढ़ना','लिखना','किताब'],['खेलना','सोना','खिलौना'],['लिखना','खाना','पेंसिल']]
+    questions:[['हँसना','दौड़ना','आम'],['दौड़ना','बैठना','गेंद'],['पढ़ना','लिखना','किताब'],['खेलना','सोना','खिलौना'],['लिखना','खाना','पेंसिल']]
       .map(([answer,...wrong])=>({answer,wrong}))},
   {key:'action',area:'wreck',size:136,approach:52,
     questions:[['कूदना','पेड़','गेंद'],['चलना','जूते','सड़क'],['सोना','तकिया','बिस्तर'],['नाचना','फूल','मोर'],['पीना','गिलास','बोतल']]
@@ -985,6 +1027,97 @@ async function tutorial(){
   startLevel(0);
 }
 
+/* ===== «कैसे खेलें» demo (before the game) =====
+   A small tablet plays the game while the voice explains it: the radar word, steering the submarine
+   by dragging, tapping the right bubble (the ray fires and the bubble bursts, the word goes to the
+   tracker), a wrong bubble (the ray bounces back), and five words to finish a level. */
+async function howTo(){
+  const box=$('#howto'),scene=box.querySelector('.ht-scene'),sub=box.querySelector('.ht-sub'),shake=box.querySelector('.ht-shake');
+  const handEl=box.querySelector('.ht-hand'),svg=box.querySelector('.ht-fx'),rad=box.querySelector('.ht-radar'),trk=box.querySelector('.ht-tracker');
+  const ANSWER='नाचना',WRONG=['पेड़','मछली'];
+  // radar shows the word with its picture, as in level 1
+  rad.querySelector('.rword').textContent=ANSWER;
+  const v=PICS[ANSWER]||'',src=picSrc(v),ri=rad.querySelector('.rimg');
+  if(src){ri.src=src}else{ri.style.display='none';rad.querySelector('.remo').textContent=v}
+  trk.innerHTML=Array.from({length:5},()=>`<div class="tg">${TG_SVG}</div>`).join('');
+  const spots={[ANSWER]:[900,300],[WRONG[0]]:[1140,520],[WRONG[1]]:[700,560]};
+  const pods={};
+  [ANSWER,...WRONG].forEach((w,i)=>{const el=document.createElement('div');el.className='pod'+(PICS[w]?'':' textonly');
+    el.style.setProperty('--d','150px');el.style.setProperty('--dl',(-i*1.1)+'s');el.dataset.cradleColor=i%2?'lavender':'coral';
+    el.innerHTML=podHTML(w,false);el.style.transform=`translate(${spots[w][0]-75}px,${spots[w][1]-75}px)`;
+    scene.appendChild(el);pods[w]=el;
+    el.animate([{translate:'0 -8px'},{translate:'0 8px'}],{duration:2600+i*400,direction:'alternate',iterations:Infinity,easing:'ease-in-out'})});
+  let subY=0;const placeSub=()=>{sub.style.transform=`translateY(${subY}px)`};
+  const nose=()=>({x:70+322,y:250+176+subY});
+  const D=ms=>reduced?Math.min(ms,120):ms;
+  const handAt=(x,y)=>{handEl.style.left=(x-53)+'px';handEl.style.top=(y-8)+'px'};
+  const showHand=on=>handEl.animate([{opacity:on?0:1},{opacity:on?1:0}],{duration:250,fill:'forwards'}).finished;
+  const moveHand=async(x,y,ms=700)=>{const x0=parseFloat(handEl.style.left)+53,y0=parseFloat(handEl.style.top)+8;
+    await tween(D(ms),t=>handAt(lerp(x0,x,t),lerp(y0,y,t)),easeInOut)};
+  const press=async(x,y)=>{handEl.animate([{scale:1},{scale:.84},{scale:1}],{duration:D(380),easing:'ease-in-out'});
+    const r=document.createElement('div');r.className='ht-ring';r.style.left=x+'px';r.style.top=y+'px';scene.appendChild(r);
+    r.animate([{opacity:.95,scale:.4},{opacity:0,scale:1.5}],{duration:D(600),easing:'ease-out'}).finished.then(()=>r.remove());await wait(D(380))};
+  const ray=(amber)=>{const g=document.createElementNS(SVGNS,'g');g.setAttribute('class','ray'+(amber?' amber':''));
+    ['o','m','c'].forEach(k=>{const l=document.createElementNS(SVGNS,'line');l.setAttribute('class',k);if(k==='o')l.setAttribute('filter','url(#htblur)');g.appendChild(l)});
+    svg.appendChild(g);return{g,set(a,b){g.querySelectorAll('line').forEach(l=>{l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y)})},
+      fade(){g.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).finished.then(()=>g.remove())}}};
+  const shoot=async(to,amber)=>{const r=ray(amber),a=nose();SYN.charge&&SYN.charge();
+    await tween(D(300),t=>r.set(a,{x:lerp(a.x,to.x,t),y:lerp(a.y,to.y,t)}),easeOut);await wait(D(120));return r};
+  const burst=(x,y)=>{for(let i=0;i<12;i++){const d=document.createElement('div');d.className='ht-pop';d.style.left=x+'px';d.style.top=y+'px';scene.appendChild(d);
+    const a=i/12*Math.PI*2,r=90+Math.random()*50;
+    d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(.4)`,opacity:0}],{duration:D(650),easing:'ease-out'}).finished.then(()=>d.remove())}};
+
+  box.classList.add('on');
+  await wait(500);
+  // 1. the radar word
+  rad.animate([{transform:'scale(1)'},{transform:'scale(1.1)',boxShadow:'0 6px 0 #03243a,0 0 36px 10px #7ff3ff'},{transform:'scale(1)'}],{duration:900,iterations:reduced?1:3});
+  await say('ऊपर रडार में एक काम वाला शब्द दिखेगा।');
+  // 2. steering: drag the submarine up and down
+  handAt(250,430);await showHand(true);
+  const sayDrag=say('पनडुब्बी को उँगली से ऊपर-नीचे खींचकर चलाइए।');
+  handEl.animate([{scale:1},{scale:.9}],{duration:200,fill:'forwards'});
+  const drag=async(dy,ms)=>{const y0=subY,h0=parseFloat(handEl.style.top);await tween(D(ms),t=>{subY=lerp(y0,dy,t);placeSub();handEl.style.top=(h0+(subY-y0))+'px'},easeInOut)};
+  await drag(-150,1100);await drag(120,1500);await drag(0,900);
+  handEl.animate([{scale:.9},{scale:1}],{duration:200,fill:'forwards'});
+  await sayDrag;
+  // 3. tap the right bubble: the ray fires, the bubble bursts, the word goes to the tracker
+  const [ax,ay]=spots[ANSWER];
+  await moveHand(ax+10,ay+40,800);
+  const sayTap=say('जिस बुलबुले पर वही शब्द है, उस पर टैप कीजिए।');
+  await press(ax+10,ay+40);await showHand(false);
+  const r1=await shoot({x:ax,y:ay},false);
+  pods[ANSWER].animate([{scale:1,opacity:1},{scale:1.3,opacity:0}],{duration:D(260),fill:'forwards',easing:'ease-out'});
+  burst(ax,ay);sfx('burst',.3);SYN.chime();r1.fade();
+  const slot=trk.children[0],sb=slot.getBoundingClientRect(),cb=scene.getBoundingClientRect(),sc=cb.width/1333;
+  const tx=(sb.left+sb.width/2-cb.left)/sc,ty=(sb.top+sb.height/2-cb.top)/sc;
+  const badge=document.createElement('span');badge.className='tracker-answer flying';
+  const pv=PICS[ANSWER]||'';if(picSrc(pv)){const im=document.createElement('img');im.src=picSrc(pv);badge.appendChild(im)}else badge.textContent=pv||ANSWER;
+  scene.appendChild(badge);
+  await tween(D(900),t=>{const x=lerp(ax,tx,t),y=lerp(ay,ty,t)-Math.sin(Math.PI*t)*80;badge.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${lerp(1.2,.72,t)})`},easeInOut);
+  badge.remove();const b2=badge.cloneNode(true);b2.className='tracker-answer';b2.removeAttribute('style');slot.insertBefore(b2,slot.querySelector('.tick'));slot.classList.add('on','pop');SYN.progress();
+  await say('पनडुब्बी किरण छोड़ेगी और बुलबुला फूट जाएगा।');await sayTap;
+  // 4. a wrong bubble: the shield holds and the ray bounces back
+  const [wx,wy]=spots[WRONG[1]];
+  handAt(wx+10,wy+40);await showHand(true);
+  const sayWrong=say('गलत बुलबुले पर टैप करेंगे, तो किरण वापस लौट आएगी।');
+  await press(wx+10,wy+40);await showHand(false);
+  const at={x:wx-70,y:wy-40},r2=await shoot(at,true);
+  const sh=document.createElement('div');sh.className='shield';pods[WRONG[1]].appendChild(sh);setTimeout(()=>sh.remove(),800);SYN.shield();
+  r2.fade();const back=ray(true),n=nose();
+  await tween(D(420),t=>back.set(at,{x:lerp(at.x,n.x,t),y:lerp(at.y,n.y,t)}),easeOut);back.fade();
+  SYN.damage();shake.animate([{transform:'translate(0,0)'},{transform:'translate(-10px,3px) rotate(-4deg)'},{transform:'translate(8px,-2px) rotate(3deg)'},{transform:'translate(-4px,1px) rotate(-1deg)'},{transform:'translate(0,0)'}],{duration:D(550)});
+  await sayWrong;
+  // 5. five words finish a level
+  const sayEnd=say('पाँच सही शब्द ढूँढिए और अगले स्तर पर जाइए। चलिए, शुरू करें!');
+  const more=['हँसना','दौड़ना','पढ़ना','खेलना'];
+  for(let i=1;i<5;i++){await wait(D(380));const s2=trk.children[i],w=more[i-1],pv2=PICS[w]||'',b=document.createElement('span');b.className='tracker-answer';
+    if(picSrc(pv2)){const im=document.createElement('img');im.src=picSrc(pv2);b.appendChild(im)}else{b.textContent=pv2||w;if(pv2)b.classList.add('emoji')}
+    s2.insertBefore(b,s2.querySelector('.tick'));s2.classList.add('on','pop');SYN.progress()}
+  shake.animate([{transform:'none'},{transform:'translateY(-34px) rotate(-6deg) scale(1.05)'},{transform:'translateY(4px) rotate(2deg)'},{transform:'none'}],{duration:D(800),easing:'ease-out'});
+  await sayEnd;await wait(400);
+  box.classList.add('out');await wait(420);box.classList.remove('on','out');
+}
+
 /* ===== input: drag to steer; a short tap on a capsule fires ===== */
 let ptr=null;
 stage.addEventListener('pointerdown',e=>{
@@ -1054,7 +1187,7 @@ post('ready');post('started');
 WORDS_READY.then(()=>{
   if(params.has('level')){level=clamp(+params.get('level')-1,0,2);startLevel(level)}
   else if(params.has('skip')){guided=false;startLevel(0)}
-  else tutorial();
+  else howTo().then(()=>{guided=true;startLevel(0)});
 });
 </script>
 </body>

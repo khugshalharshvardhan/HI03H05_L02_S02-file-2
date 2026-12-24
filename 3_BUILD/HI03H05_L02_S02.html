@@ -4640,6 +4640,11 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 .rs-stage .rs-card.no-pic, .rs-stage.rs-n3 .rs-card.no-pic{ width:236px !important; max-width:none; }
 /* == S02 ADDITIONS :: END == */
 
+/* Cover title lettering */
+.sg-title.lr-title:has(.lr-title-art)::after{ content:none; }
+.lr-title-art{ display:block; width:590px; max-width:100%; height:auto; }
+
+
 /* == TRAIN STYLES :: END == */
 </style>
 </head>
@@ -7725,7 +7730,9 @@ function mountSwiftpalPlatform(root,config,notify){
       "scn_chidiya_aasman": "assets/Images/scn_chidiya_aasman.png",
       "scn_dadi_chai": "assets/Images/scn_dadi_chai.png",
       "scn_meena_jaati": "assets/Images/scn_meena_jaati.png",
+      "scn_meena_walks_to_school": "assets/Images/scn_meena_walks_to_school.gif",
       "scn_rohan_khana": "assets/Images/scn_rohan_khana_wide.png",
+      "scn_rohan_khana_animated": "assets/Images/scn_rohan_khana_animated.gif",
       "scn_sonu_subah": "assets/Images/scn_sonu_subah.png",
       "scn_machli_paani": "assets/Images/scn_machli_paani.png"
     },
@@ -7996,7 +8003,7 @@ function mountSwiftpalPlatform(root,config,notify){
           }
         ],
         "no_heading": true,
-        "scene_img": "scn_meena_jaati",
+        "scene_img": "scn_meena_walks_to_school",
         "scene_emoji": "🎒"
       }
     },
@@ -8033,7 +8040,7 @@ function mountSwiftpalPlatform(root,config,notify){
           }
         ],
         "no_heading": true,
-        "scene_img": "scn_rohan_khana",
+        "scene_img": "scn_rohan_khana_animated",
         "scene_emoji": "🍛"
       }
     },
@@ -11401,7 +11408,7 @@ function imgOrEmoji(imgKey, emoji, imgClass, emojiClass){
   }
   return `<span class="${emojiClass}">${emoji||"❓"}</span>`;
 }
-const PHOTO_AR = {"obj_chhata": 0.914, "obj_chidiya": 1.5, "obj_daudna": 0.89, "obj_dhona": 1.0, "obj_dhona_wide": 1.0, "obj_gaay": 1.208, "obj_gend": 1.0, "obj_ghar": 1.105, "obj_ghonsla": 1.339, "obj_jhoolna": 0.751, "obj_khelna": 0.849, "obj_kitab": 0.928, "obj_kursi": 1.0, "obj_kursi_wide": 1.0, "obj_kutta": 1.208, "obj_likhna": 0.863, "obj_murga": 1.006, "obj_naav": 1.5, "obj_nachna": 0.787, "obj_patang": 0.7, "obj_patang_full": 1.0, "obj_patthar": 0.86, "obj_ped": 0.793, "obj_peena": 1.052, "obj_rona": 1.0, "obj_rona_wide": 1.0, "obj_tairna": 1.0, "obj_tairna_wide": 1.0, "scn_bachche_maidan": 1.0, "scn_bandar_baag": 1.0, "scn_bandar_ped": 1.0, "scn_chidiya_aasman": 1.0, "scn_dadi_chai": 1.0, "scn_machli_paani": 1.0, "scn_meena_jaati": 1.0, "scn_rohan_khana": 1.0, "scn_rohan_khana_wide": 1.0, "scn_sonu_subah": 1.0};
+const PHOTO_AR = {"obj_chhata": 0.914, "obj_chidiya": 1.5, "obj_daudna": 0.89, "obj_dhona": 1.0, "obj_dhona_wide": 1.0, "obj_gaay": 1.208, "obj_gend": 1.0, "obj_ghar": 1.105, "obj_ghonsla": 1.339, "obj_jhoolna": 0.751, "obj_khelna": 0.849, "obj_kitab": 0.928, "obj_kursi": 1.0, "obj_kursi_wide": 1.0, "obj_kutta": 1.208, "obj_likhna": 0.863, "obj_murga": 1.006, "obj_naav": 1.5, "obj_nachna": 0.787, "obj_patang": 0.7, "obj_patang_full": 1.0, "obj_patthar": 0.86, "obj_ped": 0.793, "obj_peena": 1.052, "obj_rona": 1.0, "obj_rona_wide": 1.0, "obj_tairna": 1.0, "obj_tairna_wide": 1.0, "scn_bachche_maidan": 1.0, "scn_bandar_baag": 1.0, "scn_bandar_ped": 1.0, "scn_chidiya_aasman": 1.0, "scn_dadi_chai": 1.0, "scn_machli_paani": 1.0, "scn_meena_jaati": 1.0, "scn_meena_walks_to_school": 1.0, "scn_rohan_khana": 1.0, "scn_rohan_khana_animated": 1.0, "scn_rohan_khana_wide": 1.0, "scn_sonu_subah": 1.0};
 const SCENE_MOTIONS = {
   scn_bandar_ped: ["climb", "tree.png", "climb-reach.png", "climb-step.png"],
   scn_bandar_baag: ["eat", "branch.png", "banana-hold.png", "banana-bite.png"],
@@ -21290,7 +21297,16 @@ function boot(){
   // god-mode visual theme (opt-in via CARD.theme) — warms the whole stage; scoped CSS under .thm-*
   if(CARD.theme) $("stage").classList.add("thm-" + CARD.theme);
   // banner title = skill name only (strip "(भाग…)" and the ": letters" list)
-  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();
+  const coverTitle = $("sgTitle");
+  const coverTitleText = (CARD.title.hi || "").split(/[:：(]/)[0].trim();
+  coverTitle.textContent = coverTitleText;
+  if(coverTitleText === "काम वाले शब्द"){
+    const artwork = new Image(2172, 500);
+    artwork.className = "lr-title-art";
+    artwork.alt = coverTitleText;
+    artwork.onload = () => coverTitle.replaceChildren(artwork);
+    artwork.src = "assets/UI/cover-title-kaam-wale-shabd.png";
+  }
   // 16j: landing subtitle line (r4 dropped it) + fix the stale document <title> (was hardcoded to
   // the ordering game on every FLN build). Both come from the card now.
   { const _sub = $("sgSub"); if(_sub) _sub.textContent = (CARD.subtitle_hi || ""); }

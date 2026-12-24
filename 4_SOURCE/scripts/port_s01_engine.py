@@ -88,6 +88,12 @@ def build_card(s01_card):
         return vid
 
     by = {s["id"]: s for s in card["slides"]}
+    for sid, scene in (
+        ("T2a", "scn_meena_walks_to_school"),
+        ("T2b", "scn_rohan_khana_animated"),
+    ):
+        A["image"][scene] = f"assets/Images/{scene}.gif"
+        by[sid]["data"]["scene_img"] = scene
     # S01 review: guided pages show their heading; the transition plays only where a slide asks
     for sid in ("T3a", "T3b", "G3", "G5", "G6"):
         by[sid]["data"]["no_heading"] = False
@@ -460,6 +466,11 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 .rs-stage:has(.rp-piclabels) .rs-cell{ width:240px; }
 .rs-stage .rs-card.no-pic, .rs-stage.rs-n3 .rs-card.no-pic{ width:236px !important; max-width:none; }
 /* == S02 ADDITIONS :: END == */
+
+/* Cover title lettering */
+.sg-title.lr-title:has(.lr-title-art)::after{ content:none; }
+.lr-title-art{ display:block; width:590px; max-width:100%; height:auto; }
+
 """
 
 IFRAME_MODULE = r"""
@@ -518,15 +529,21 @@ IFRAME_MODULE = r"""
 
 def apply_lesson_photos(html, card):
     anchor = "function letterCell(letter){"
-    # each frame takes its own picture's shape (measured here from the PNG header), so the picture
+    # each frame takes its own picture's shape (measured from the image header), so the picture
     # fills it edge to edge: no stretch, no white bands, and only extreme shapes lose a sliver
     ar = {}
     img_dir = os.path.join(S02_BUILD, "assets", "Images")
     for name in sorted(os.listdir(img_dir)):
-        if name.endswith(".png"):
-            head = open(os.path.join(img_dir, name), "rb").read(24)
+        stem, ext = os.path.splitext(name)
+        if ext not in (".png", ".gif"):
+            continue
+        with open(os.path.join(img_dir, name), "rb") as image:
+            head = image.read(24)
+        if ext == ".gif":
+            w, h = struct.unpack("<HH", head[6:10])
+        else:
             w, h = struct.unpack(">II", head[16:24])
-            ar[name[:-4]] = round(min(1.5, max(0.7, w / h)), 3)
+        ar[stem] = round(min(1.5, max(0.7, w / h)), 3)
     for key, rel in card["assets"]["image"].items():
         stem = os.path.splitext(os.path.basename(rel))[0]
         if stem in ar:
@@ -599,6 +616,20 @@ def port_engine(html, card):
         sys.exit("X  no cardData block")
     body = "\n" + json.dumps(card, ensure_ascii=False, indent=2) + "\n"
     html = html[:m.start(2)] + body + html[m.end(2):]
+
+    html = edit(html,
+        """  $("sgTitle").textContent = (CARD.title.hi || "").split(/[:：(]/)[0].trim();""",
+        """  const coverTitle = $("sgTitle");
+  const coverTitleText = (CARD.title.hi || "").split(/[:：(]/)[0].trim();
+  coverTitle.textContent = coverTitleText;
+  if(coverTitleText === "काम वाले शब्द"){
+    const artwork = new Image(2172, 500);
+    artwork.className = "lr-title-art";
+    artwork.alt = coverTitleText;
+    artwork.onload = () => coverTitle.replaceChildren(artwork);
+    artwork.src = "assets/UI/cover-title-kaam-wale-shabd.png";
+  }""",
+        "cover title artwork")
 
     # 2. S02 styles
     html = edit(html, "/* == TRAIN STYLES :: END == */", S02_CSS + "\n/* == TRAIN STYLES :: END == */", "css")
