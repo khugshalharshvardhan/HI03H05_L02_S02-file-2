@@ -471,6 +471,7 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 .lesson-video{ display:block; width:100%; height:100%; object-fit:cover; }
 /* Page 11: the animal pictures can be tapped to hear the animal. */
 .rp-cliplabel.has-sound{ cursor:pointer; pointer-events:auto; }
+.nudge-hand.nh-wait{ opacity:0 !important; visibility:hidden !important; }
 /* == S02 ADDITIONS :: END == */
 
 /* Cover title lettering */
@@ -584,6 +585,38 @@ function lessonMotion(img){
   }
   return '<span class="lesson-motion lesson-motion-' + kind + '" aria-hidden="true">' + picture(background, "motion-bg") + actor + "</span>";
 }
+/* HAND NUDGE WAITS FOR «… पर टैप कीजिए». The hand (#nudgeHand) is kept hidden while Swiftee is speaking,
+   and appears when the clip reaches its tap sentence. TAP_ONSETS: seconds into each clip where the
+   «X पर टैप कीजिए» sentence starts, measured from the recordings (speech envelope; for two-sentence
+   clips, the pause before the last sentence). Re-measure if a clip is re-recorded. With no voice
+   playing (an idle cue), the hand shows as before. */
+const TAP_ONSETS = {"vo_t3a_ask1": 0.23, "vo_t3a_early1": 0.14, "vo_t3b_ask1": 0.18, "vo_t3b_early1": 0.17, "vo_g1_prompt": 0.13, "vo_g1_hint1": 1.25, "vo_g1_hint2": 0.26, "vo_g1_hint3": 2.62, "vo_g2_prompt": 0.22, "vo_g2_hint1": 0.92, "vo_g2_hint2": 0.24, "vo_g2_hint3": 2.18, "vo_rev_g3_banati_hain": 3.7, "vo_rev_g3_padhti_hain": 4.22, "vo_g3_prompt": 0.13, "vo_rev_g6_uthta_hai": 4.02, "vo_rev_g6_saaf_karta_hai": 3.5, "vo_rev_g6_nahata_hai": 4.03, "vo_rev_g6_naashta_karta_hai": 4.43, "vo_g6_prompt": 0.2, "vo_g7_hint3": 3.35, "vo_g8_hint3": 3.24};
+(function tapHandGate(){
+  let shownAt = 0, revealed = false, wasShown = false, watched = null;
+  (function frame(){ check(); requestAnimationFrame(frame); })();
+  function check(){
+    const nh = document.getElementById("nudgeHand");
+    if(nh && watched !== nh){ watched = nh;   // act in the same task the hand is switched on: no one-frame flash
+      new MutationObserver(check).observe(nh, { attributes: true, attributeFilter: ["class"] }); }
+    if(nh){
+      const on = nh.classList.contains("show");
+      if(on && !wasShown){ shownAt = performance.now(); revealed = false; }
+      wasShown = on;
+      if(on && !revealed){
+        const a = typeof currentAudio !== "undefined" ? currentAudio : null;
+        const playing = !!(a && !a.paused && !a.ended);
+        const id = playing ? decodeURIComponent((a.src || "").split("/").pop() || "").replace(/\.[a-z0-9]+(\?.*)?$/i, "") : "";
+        const busy = typeof _voiceBusy === "function" ? _voiceBusy() : (typeof isPlaying !== "undefined" && isPlaying);
+        let hide;
+        if(playing && id in TAP_ONSETS) hide = a.currentTime < TAP_ONSETS[id];
+        else if(playing || busy) hide = true;
+        else hide = performance.now() - shownAt < 450;
+        if(!hide) revealed = true;
+        nh.classList.toggle("nh-wait", hide);
+      } else if(nh.classList.contains("nh-wait")) nh.classList.remove("nh-wait");
+    }
+  }
+})();
 /* Page 12: the story scene is a video. Its four 2-second scenes match the story's four actions, so
    the part being read aloud (or the action word just tapped) plays its own scene. */
 const SCENE_VIDEOS = {
