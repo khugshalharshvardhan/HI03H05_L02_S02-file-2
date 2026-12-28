@@ -153,6 +153,10 @@ def build_card(s01_card):
     card["word_cues"] = {k: cues[k] for k in ("line", "summary", "sentence", "labels", "cat")}
     by["T1"]["data"]["word_onsets"] = [cues["word"][c["audio_word"]] for c in by["T1"]["data"]["cards"]]
     by["G7"]["data"]["demo"]["cues"] = cues["demo"]["vo_g7_demo_recap"]
+    # the 28 Dec recordings are saved as assets/Audio/<id>.wav: use them over the older .ogg
+    for vid, rel in list(audio.items()):
+        if rel.startswith("assets/Audio/") and os.path.exists(os.path.join(S02_BUILD, "assets", "Audio", vid + ".wav")):
+            audio[vid] = "assets/Audio/%s.wav" % vid
     # every clip's real length, for the engine's audio nets
     dur = {}
     for vid, rel in audio.items():
@@ -477,14 +481,54 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 /* Page 11: the animal pictures can be tapped to hear the animal. */
 .rp-cliplabel.has-sound{ cursor:pointer; pointer-events:auto; }
 .nudge-hand.nh-wait{ opacity:0 !important; visibility:hidden !important; }
-/* Title screen (review 26 Dec): only the Play button moves - its pulse starts after the greeting VO.
-   Light rays, bubbles, turtle, jellyfish, starfish and the floating cards stay still. */
-#startGate .cv-light, #startGate .cv-sea .reef-bubble{ display:none !important; }
-#startGate :is(.cv-turtle, .cv-turtle-turn, .cv-turtle-turn img, .cv-jelly, .cv-jelly img, .cv-star){ animation:none !important; }
-#startGate .lr-float > .rp-card, body.loaded:not(.rot-blocked) #startGate .lr-float > .rp-card{ animation:none !important; }
-/* ...and the drifting sparkles behind the card and the breathing glow on the title screen */
-body.is-start .sg-sky{ display:none !important; }
-body.is-start .sg-glow{ animation:none !important; }
+/* Title screen (review 28 Dec, replaces the 26 Dec freeze): everything moves once while Swiftee greets
+   the child - light rays, bubbles, turtle, jellyfish, starfish, the floating cards, the star bubbles
+   behind the card and the glow. The moment the Play button appears (body.cover-still, set by
+   coverOnce below) the whole scene stops where it is; only the Play button keeps its pulse. */
+body.cover-still #startGate :not(.sg-btn), body.cover-still #startGate :not(.sg-btn)::before,
+body.cover-still #startGate :not(.sg-btn)::after{ animation-play-state:paused !important; }
+/* (29 Dec) only the card stops: the star bubbles and the glow behind it keep moving */
+body.cover-still .sg-sky, body.cover-still .sg-sky *, body.cover-still .sg-sky *::before,
+body.cover-still .sg-sky *::after, body.cover-still .sg-glow{ animation-play-state:running !important; }
+/* ...and so the scene always stops in its approved layout (28 Dec): during the 5.9 s greeting the
+   turtle walks in from the right edge, stepping all the way, and reaches its spot as the greeting
+   ends; the jellyfish bubbles rise up from the sand one after another and settle in their places. */
+/* (29 Dec) the jellyfish bubbles float in from the middle of their own side - the left one from the
+   left edge, the right ones from the right edge - so they never cross Swiftee or the turtle */
+#startGate .cv-jelly{ animation:cvJellyArrive 4.6s cubic-bezier(.25,.6,.35,1) 1 both; }
+#startGate .cv-jelly.a{ --fx:-230px; --fy:-95px; animation-duration:4.8s; animation-delay:.2s; }
+#startGate .cv-jelly.b{ --fx:230px; --fy:-125px; animation-duration:4.6s; animation-delay:.6s; }
+#startGate .cv-jelly.c{ --fx:200px; --fy:-50px; animation-duration:4.4s; animation-delay:1s; }
+@keyframes cvJellyArrive{
+  0%{ translate:var(--fx) var(--fy); opacity:0; } 14%{ opacity:.95; }
+  45%{ translate:calc(var(--fx) * .45) calc(var(--fy) * .3 - 14px); }
+  75%{ translate:calc(var(--fx) * .12) calc(var(--fy) * .05 + 8px); }
+  100%{ translate:0 0; opacity:1; }
+}
+/* (29 Dec) no starfish on the title screen */
+#startGate .cv-star{ display:none; }
+/* (29 Dec) the heading and the rope of pictures sit higher, so the Play button has room below the cards */
+#startGate #sgTitle{ translate:0 -26px; }
+#startGate #sgHero{ translate:0 -44px; }
+#startGate .cv-turtle{ animation:cvTurtleArrive 5.6s linear 1 both; }
+#startGate .cv-turtle-turn{ animation:none; }
+#startGate .cv-crawl-anchor{ animation:cvAnchor 1.12s steps(1,end) 5 both; }
+#startGate .cv-crawl-pull{ animation:cvPull 1.12s steps(1,end) 5 both; }
+#startGate .cv-crawl-recover{ animation:cvRecover 1.12s steps(1,end) 5 both; }
+@keyframes cvTurtleArrive{ from{ left:calc(100% - 40px); } to{ left:calc(100% - 350px); } }
+/* the walk-in and the rise start once the cover is on screen, not behind the loading spinner */
+body:not(.loaded) #startGate :is(.cv-jelly, .cv-turtle, .cv-crawl-anchor, .cv-crawl-pull, .cv-crawl-recover){ animation-play-state:paused !important; }
+/* Page 13 (review 28 Dec): the scene waits, still, until its sentence is completed with the right
+   word - then the fish swims (the example) and the bird flies (the question). The bird's first glide
+   starts from where it rests, so nothing jumps when it sets off. */
+.sc-stage:not(:has(.sc-blank.filled)) .lesson-motion, .sc-stage:not(:has(.sc-blank.filled)) .lesson-motion *{ animation-play-state:paused !important; }
+.lesson-motion-bird .motion-actor{ animation:birdGlideIn 5.8s ease-in-out 1, birdGlide 5.8s ease-in-out 5.8s infinite; }
+@keyframes birdGlideIn{
+  0%{ left:43%; top:32%; opacity:1; } 38%{ left:26%; top:13%; } 65%{ left:13%; top:21%; }
+  88%{ opacity:1; } 100%{ left:-10%; top:15%; opacity:0; }
+}
+/* Page 10 (review 28 Dec): the see-through card the demo hand carries */
+.rs-ghost{ opacity:0; filter:saturate(.9) drop-shadow(0 8px 14px rgba(20,40,80,.25)); transform-origin:50% 50%; }
 /* Title screen (review 28 Dec): the jellyfish bubbles sit higher so they clear Swiftee (left) and the
    turtle (right); the turtle is a step further forward (it faces left). */
 #startGate .cv-jelly{ bottom:150px; }
@@ -606,10 +650,10 @@ function lessonMotion(img){
 }
 /* HAND NUDGE WAITS FOR «… पर टैप कीजिए». The hand (#nudgeHand) is kept hidden while Swiftee is speaking,
    and appears when the clip reaches its tap sentence. TAP_ONSETS: seconds into each clip where the
-   «X पर टैप कीजिए» sentence starts, measured from the recordings (speech envelope; for two-sentence
+   «X पर टैप कीजिए» sentence starts, measured from the 28 Dec recordings (speech envelope; for two-sentence
    clips, the pause before the last sentence). Re-measure if a clip is re-recorded. With no voice
    playing (an idle cue), the hand shows as before. */
-const TAP_ONSETS = {"vo_t3a_ask1": 0.23, "vo_t3a_early1": 0.14, "vo_t3b_ask1": 0.18, "vo_t3b_early1": 0.17, "vo_g1_prompt": 0.13, "vo_g1_hint1": 1.25, "vo_g1_hint2": 0.26, "vo_g1_hint3": 2.62, "vo_g2_prompt": 0.22, "vo_g2_hint1": 0.92, "vo_g2_hint2": 0.24, "vo_g2_hint3": 2.18, "vo_rev_g3_banati_hain": 3.7, "vo_rev_g3_padhti_hain": 4.22, "vo_g3_prompt": 0.13, "vo_rev_g6_uthta_hai": 4.02, "vo_rev_g6_saaf_karta_hai": 3.5, "vo_rev_g6_nahata_hai": 4.03, "vo_rev_g6_naashta_karta_hai": 4.43, "vo_g6_prompt": 0.2, "vo_g7_hint3": 3.35, "vo_g8_hint3": 3.24};
+const TAP_ONSETS = {"vo_t3a_ask1": 0.28, "vo_t3a_early1": 0.27, "vo_t3b_ask1": 0.29, "vo_t3b_early1": 0.29, "vo_g1_prompt": 0.28, "vo_g1_hint1": 1.88, "vo_g1_hint2": 0.3, "vo_g1_hint3": 2.39, "vo_g2_prompt": 0.28, "vo_g2_hint1": 1.88, "vo_g2_hint2": 0.3, "vo_g2_hint3": 2.58, "vo_rev_g3_banati_hain": 4.41, "vo_rev_g3_padhti_hain": 4.36, "vo_g3_prompt": 0.28, "vo_rev_g6_uthta_hai": 4.11, "vo_rev_g6_saaf_karta_hai": 4.26, "vo_rev_g6_nahata_hai": 4.8, "vo_rev_g6_naashta_karta_hai": 4.61, "vo_g6_prompt": 0.33, "vo_g7_hint3": 3.06, "vo_g8_hint3": 3.53};
 (function tapHandGate(){
   let shownAt = 0, revealed = false, wasShown = false, watched = null;
   (function frame(){ check(); requestAnimationFrame(frame); })();
@@ -627,7 +671,8 @@ const TAP_ONSETS = {"vo_t3a_ask1": 0.23, "vo_t3a_early1": 0.14, "vo_t3b_ask1": 0
         const id = playing ? decodeURIComponent((a.src || "").split("/").pop() || "").replace(/\.[a-z0-9]+(\?.*)?$/i, "") : "";
         const busy = typeof _voiceBusy === "function" ? _voiceBusy() : (typeof isPlaying !== "undefined" && isPlaying);
         let hide;
-        if(playing && id in TAP_ONSETS) hide = a.currentTime < TAP_ONSETS[id];
+        if(nh.classList.contains("nh-demo")) hide = false;   /* a demo hand shows at once (page 10) */
+        else if(playing && id in TAP_ONSETS) hide = a.currentTime < TAP_ONSETS[id];
         else if(playing || busy) hide = true;
         else hide = performance.now() - shownAt < 450;
         if(!hide) revealed = true;
@@ -642,8 +687,9 @@ const SCENE_VIDEOS = {
   scn_sonu_subah: { src: "assets/video/sonu_subah.mp4", segs: [[0, 2], [2, 4], [4, 6], [6, 8.04]],
     words: { 0:0, 1:0, 2:0, 3:0, 5:1, 6:1, 7:1, 8:2, 9:2, 11:3, 12:3, 13:3 }, actions: 4,
     /* the story clip and when each scene's words begin in it (s), from word_cues.line.vo_g6_line:
-       «सोनू…उठता है।» 0.29 · «वह दाँत साफ़ करता है» 2.54 · «और नहाता है।» 4.02 · «फिर…नाश्ता करता है।» 5.43 · end 6.93 */
-    sync: { clip: "vo_g6_line", starts: [0.29, 2.54, 4.02, 5.43], end: 6.93 } },
+       «सोनू…उठता है।» 0.28 · «वह दाँत साफ़ करता है» 2.58 · «और नहाता है।» 4.32 · «फिर…नाश्ता करता है।» 5.73 · end 7.34
+       (28 Dec recording) */
+    sync: { clip: "vo_g6_line", starts: [0.28, 2.58, 4.32, 5.73], end: 7.34 } },
 };
 /* The video waits on its first frame until the story is read. While the story clip plays, the video
    follows its clock: each scene plays at the speed that makes it end as its line ends. Tapping a word
@@ -698,6 +744,61 @@ new MutationObserver(()=> document.querySelectorAll("video.lesson-video:not([dat
 /* GIFs that stay on their first frame and play one loop on cue (review 26 Dec).
    ms = one loop, from the GIF's frame delays. clip: plays as that VO starts. start: plays when the
    page opens. after_correct: plays again once the right-answer feedback has finished. */
+/* Title screen (review 28 Dec): the cover plays once - it moves while the greeting plays and stops for
+   good when the Play button appears (the button waits hidden, .sg-waiting, until then). If the
+   greeting never plays, it stops 8 s after the page opens. */
+(function coverOnce(){
+  const b = document.getElementById("sgBtn"); if(!b) return;
+  let seenWaiting = b.classList.contains("sg-waiting");
+  const still = ()=>{ document.body.classList.add("cover-still"); mo.disconnect(); };
+  const mo = new MutationObserver(()=>{
+    if(b.classList.contains("sg-waiting")){ seenWaiting = true; return; }
+    if(seenWaiting) still();
+  });
+  mo.observe(b, { attributes: true, attributeFilter: ["class"] });
+  setTimeout(()=>{ if(!document.body.classList.contains("cover-still") && !b.classList.contains("sg-waiting")) still(); }, 8000);
+})();
+/* Page 10 (review 28 Dec): before the child's turn, a see-through copy of a right card glides with the
+   hand from the tray to a clip, waits there a moment and fades - it shows the move without making it. */
+function ghostSortDemo(tile, zone, done){
+  const nh = $("nudgeHand"), sw = document.querySelector(".slide-stage");
+  if(!tile || !zone || !nh || !sw || typeof nh.animate !== "function" ||
+     (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ done(); return; }
+  if(typeof stopNudge === "function") stopNudge();
+  const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+  const s = sw.getBoundingClientRect();
+  const box = el => { const r = el.getBoundingClientRect();
+    return { x:(r.left - s.left)/scale, y:(r.top - s.top)/scale, w:r.width/scale, h:r.height/scale }; };
+  const t = box(tile), z = box(zone);
+  const ghost = tile.cloneNode(true);
+  ghost.removeAttribute("id"); ghost.classList.remove("is-reading", "is-nudge"); ghost.classList.add("rs-ghost");
+  ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, { position:"absolute", left:t.x + "px", top:t.y + "px", width:t.w + "px", height:t.h + "px",
+    margin:"0", pointerEvents:"none", zIndex:String((parseInt(getComputedStyle(nh).zIndex, 10) || 50) - 1) });
+  sw.appendChild(ghost);
+  const dx = z.x + z.w/2 - (t.x + t.w/2), dy = z.y + z.h/2 - (t.y + t.h/2);
+  const hx = t.x + t.w/2 - 48, hy = t.y + t.h/2 - 8;     /* the fingertip on the card's middle */
+  nh.classList.remove("nh-cursor", "nh-wait"); nh.style.left = hx + "px"; nh.style.top = hy + "px";
+  nh.classList.add("nh-demo", "show");
+  const D = 2800, at = (o, a, b, c)=> Object.assign({ offset:o }, a, b, c);
+  const ga = ghost.animate([
+    at(0,   { transform:"translate(0,0) scale(1)" },              { opacity:0 }),
+    at(.16, { transform:"translate(0,0) scale(1.05)" },           { opacity:.62 }),
+    at(.66, { transform:`translate(${dx}px,${dy}px) scale(1.05)` }, { opacity:.62 }),
+    at(.84, { transform:`translate(${dx}px,${dy}px) scale(1.05)` }, { opacity:.62 }),
+    at(1,   { transform:`translate(${dx}px,${dy}px) scale(.96)` },  { opacity:0 }) ],
+    { duration:D, easing:"ease-in-out", fill:"forwards" });
+  const ha = nh.animate([
+    at(0,   { left:hx + "px", top:hy + "px" }), at(.16, { left:hx + "px", top:hy + "px" }),
+    at(.66, { left:hx + dx + "px", top:hy + dy + "px" }), at(1, { left:hx + dx + "px", top:hy + dy + "px" }) ],
+    { duration:D, easing:"ease-in-out" });
+  state._handTravel = ha;
+  let over = false;
+  const finish = ()=>{ if(over) return; over = true; ga.cancel(); ghost.remove(); nh.classList.remove("nh-demo");
+    if(state._handTravel === ha){ state._handTravel = null; if(typeof stopNudge === "function") stopNudge(); else nh.classList.remove("show"); }
+    done(); };
+  ha.onfinish = finish; ha.oncancel = finish;
+}
 const GIF_ONCE = {
   scn_meena_walks_to_school: { gif: "assets/Images/scn_meena_walks_to_school.gif", ms: 4530, clip: "vo_t2a_line" },
   scn_rohan_khana_animated: { gif: "assets/Images/scn_rohan_khana_animated.gif", ms: 2400, clip: "vo_t2b_line" },
@@ -936,7 +1037,7 @@ def port_engine(html, card):
     html = edit(html, """      state.ownsAudio = true; state.demoRunning = true; setNavActive(false);
       if(typeof setSwMood === "function") setSwMood("teach");
       const onsets = """,
-        """      /* vo_t1_cN says «दौड़ना एक काम है। राजू दौड़ता है।»: the word, a gap, then the sentence */
+        """      /* vo_t1_cN says «दौड़ना शब्द एक काम बताता है। राजू दौड़ता है।»: the word, a gap, then the sentence */
       const sayCat = (i, next)=>{
         const c = d.cards[i], cat = cards[i].querySelector(".rp-cat");
         if(cat && !cat.querySelector(".cat-w"))
@@ -1007,7 +1108,10 @@ def port_engine(html, card):
           const pre = [];""", "G4 hint2 reads all options: close")
     html = edit(html, """      lockInput(host, true);
       sayPrompt(()=> liveSeq(""", """      lockInput(host, true);
-      if(d.silent_options) sayPrompt(()=>{ if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); });
+      /* the prompt, then (review 28 Dec) the hand shows the move once with a see-through card, then the child's turn */
+      if(d.silent_options) sayPrompt(()=>{ if(state.idx !== mineIdx) return;
+        ghostSortDemo(tiles[d.cards.findIndex(c => c.bin)], zones[0], ()=>{
+          if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); }); });
       else sayPrompt(()=> liveSeq(""", "G4 silent options")
     html = edit(html, "const _EXPLAIN_CONFETTI = { T1:1, T2:1, T3:1 };",
                 "const _EXPLAIN_CONFETTI = { T1:1, T2a:1, T2b:1, T3a:1, T3b:1 };   /* S02 ids: T2, T3 are split into a/b */",

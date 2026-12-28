@@ -335,6 +335,31 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 #rotate{display:none;position:fixed;inset:0;background:#2a9fd6;color:#fff;z-index:99;align-items:center;justify-content:center;flex-direction:column;font-size:30px;font-weight:700}
 @media (orientation:portrait){#rotate{display:flex}}
 @media (prefers-reduced-motion:reduce){.water-light,.reef-bubble{display:none}}
+/* 28 Dec review: wrong hit - the worried face fades in, Swiftee's eyes close for a moment, then open */
+.sprite .ship.worried{opacity:0;transition:opacity .28s ease}
+#sub.worried .sprite .ship.worried{opacity:1}
+.sprite .lids{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lids .lid{transform:translateY(-62px)}
+.lids .lid.lo{transform:translateY(34px)}
+#sub.blink-sad .lids .lid{animation:lidClose 1.25s cubic-bezier(.45,0,.35,1) .18s both}
+#sub.blink-sad .lids .lid.lo{animation-name:lidCloseLo}
+@keyframes lidClose{0%{transform:translateY(-62px)}28%,68%{transform:translateY(0)}100%{transform:translateY(-62px)}}
+@keyframes lidCloseLo{0%{transform:translateY(34px)}28%,68%{transform:translateY(0)}100%{transform:translateY(34px)}}
+@media (prefers-reduced-motion:reduce){.sprite .ship.worried{transition:none}#sub.blink-sad .lids .lid{animation:none}}
+/* 28 Dec review: faint far swimmers change with the level - fish, then jellyfish, then a turtle */
+.far-fish.jelly img{transform:none;animation:jellyPulse 1.6s ease-in-out infinite alternate}
+@keyframes jellyPulse{from{scale:1 1;translate:0 -4px}to{scale:1.06 .92;translate:0 4px}}
+.far-fish.turtle img{transform:none;animation:turtlePaddle 1.4s ease-in-out infinite alternate}
+@keyframes turtlePaddle{from{rotate:-3deg;translate:0 -3px}to{rotate:3deg;translate:0 3px}}
+/* 28 Dec review: the treasure - a shell with a pearl inside rises out of the chest to the front */
+.pearl-show{position:absolute;z-index:14;width:230px;pointer-events:none;filter:drop-shadow(0 0 26px #fff3b0) drop-shadow(0 12px 18px #0007)}
+.pearl-show img{display:block;width:100%}
+.pearl-show .glint{position:absolute;left:47%;top:57%;width:46px;height:46px;translate:-50% -50%;
+  background:radial-gradient(circle,#fff 0 12%,#fff8 28%,transparent 62%);animation:pearlGlint 1.6s ease-in-out infinite}
+.pearl-show .glint::before,.pearl-show .glint::after{content:"";position:absolute;left:50%;top:50%;width:84px;height:4px;
+  translate:-50% -50%;border-radius:4px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.pearl-show .glint::after{rotate:90deg}
+@keyframes pearlGlint{0%,100%{scale:.6;opacity:.55;rotate:0deg}50%{scale:1.15;opacity:1;rotate:45deg}}
 </style>
 </head>
 <body>
@@ -350,7 +375,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
   <div id="world"></div>
   <div id="sub"><div class="tilt"><div class="shake"><div class="sprite">
     <div class="prop"><img src="assets/kriya_mela/sub2d/sub_propeller_sheet.png" alt=""></div><div class="wash"></div>
-    <img class="ship" src="assets/kriya_mela/sub2d/sub_body.png" alt="">
+    <img class="ship" src="assets/kriya_mela/sub2d/sub_body.png" alt=""><img class="ship worried" src="assets/kriya_mela/sub2d/sub_body_worried.png" alt=""><svg class="lids" viewBox="0 0 680 551" aria-hidden="true"><defs><clipPath id="eyeL"><ellipse cx="493.5" cy="313" rx="22.5" ry="24"/></clipPath><clipPath id="eyeR"><ellipse cx="552.5" cy="307.5" rx="14.5" ry="21"/></clipPath></defs><g clip-path="url(#eyeL)"><g class="lid lo"><path d="M467.0 318Q493.5 328 520.0 318V365H467.0Z" fill="#fcf1e7"/></g><g class="lid"><path d="M467.0 221H520.0V318Q493.5 328 467.0 318Z" fill="#fcf1e7"/></g><g class="lid"><path d="M474.0 318Q493.5 328 513.0 318" fill="none" stroke="#262838" stroke-width="3.6" stroke-linecap="round"/></g></g><g clip-path="url(#eyeR)"><g class="lid lo"><path d="M534.0 313Q552.5 321 571.0 313V356.5H534.0Z" fill="#fcf1e7"/></g><g class="lid"><path d="M534.0 218.5H571.0V313Q552.5 321 534.0 313Z" fill="#fcf1e7"/></g><g class="lid"><path d="M541.0 313Q552.5 321 564.0 313" fill="none" stroke="#262838" stroke-width="3.4" stroke-linecap="round"/></g></g></svg>
     <img class="peri" src="assets/kriya_mela/sub2d/sub_periscope.png" alt="">
     <svg class="dmg" viewBox="0 0 302 245" aria-hidden="true">
       <ellipse class="scorch" cx="72" cy="179" rx="17" ry="20"/>
@@ -491,20 +516,54 @@ function engineOn(){const c=ac();if(!c||engine)return;
     const o=c.createOscillator();o.type='triangle';o.frequency.value=48;const og=c.createGain();og.gain.value=.5;
     const g=c.createGain();g.gain.value=0;
     src.connect(f).connect(g);o.connect(og).connect(g);g.connect(c.destination);src.start();o.start();
-    engine={c,g,f,o}}catch(e){}}
+    // propeller: a soft whirr, noise chopped at the blade rate
+    const ps=c.createBufferSource();ps.buffer=noiseBuffer(c);ps.loop=true;
+    const pb=c.createBiquadFilter();pb.type='bandpass';pb.frequency.value=520;pb.Q.value=1.4;
+    const pg=c.createGain();pg.gain.value=0;const chop=c.createGain();chop.gain.value=.55;
+    const lfo=c.createOscillator();lfo.type='sine';lfo.frequency.value=10;const lg=c.createGain();lg.gain.value=.45;
+    lfo.connect(lg).connect(chop.gain);ps.connect(pb).connect(chop).connect(pg).connect(c.destination);ps.start(c.currentTime+.01,.7);lfo.start();
+    engine={c,g,f,o,pg,pb,lfo}}catch(e){}}
 function engineLevel(speed){if(!engine)return;const {c,g,f,o}=engine,t=c.currentTime;
   const on=!muted&&audioOn&&!document.hidden&&c.state==='running';
   const k=Math.min(1,speed/260);
   g.gain.setTargetAtTime(on?.014+.04*k+.05*swimBoost:0,t,.18);
   f.frequency.setTargetAtTime(220+520*k+700*swimBoost,t,.2);
-  o.frequency.setTargetAtTime(46+26*k+30*swimBoost,t,.2)}
+  o.frequency.setTargetAtTime(46+26*k+30*swimBoost,t,.2);
+  if(engine.pg){engine.pg.gain.setTargetAtTime(on?.022+.03*k+.05*swimBoost:0,t,.2);
+    engine.lfo.frequency.setTargetAtTime(9+5*k+6*swimBoost,t,.25);engine.pb.frequency.setTargetAtTime(460+260*k+380*swimBoost,t,.25)}}
+/* the bubbles streaming off the propeller: a few soft blips a second, more while swimming fast */
+let bubAcc=0;
+function bubbleBlip(){const c=ac();if(!c||muted||!audioOn||document.hidden||c.state!=='running')return;
+  const t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f0=380+Math.random()*520;
+  o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*(1.9+Math.random()*.8),t+.055);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018+Math.random()*.014,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.1)}
 
 /* ===== voice: one Hindi voice, no overlaps, music ducks while it speaks ===== */
 let hiVoice=null;
 function pickVoice(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();
   hiVoice=v.find(x=>/^hi[-_]IN/i.test(x.lang)&&/female|lekha|google/i.test(x.name))||v.find(x=>/^hi/i.test(x.lang))||null}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}
+/* recorded lines (28 Dec VO): a line with a recording plays it; anything else falls back to the device voice */
+const VO_CLIP={"ऊपर रडार में एक काम वाला शब्द दिखेगा।": "assets/kriya_mela/vo_sub/vo_sub_demo_1.wav", "पनडुब्बी को उँगली से ऊपर-नीचे खींचकर चलाइए।": "assets/kriya_mela/vo_sub/vo_sub_demo_2.wav", "जिस बुलबुले पर वही शब्द है, उस पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_demo_3.wav", "पनडुब्बी किरण छोड़ेगी और बुलबुला फूट जाएगा।": "assets/kriya_mela/vo_sub/vo_sub_demo_4.wav", "गलत बुलबुले पर टैप करेंगे, तो किरण वापस लौट आएगी।": "assets/kriya_mela/vo_sub/vo_sub_demo_5.wav", "पाँच सही शब्द ढूँढिए और अगले स्तर पर जाइए। चलिए, शुरू करें!": "assets/kriya_mela/vo_sub/vo_sub_demo_6.wav", "बहुत बढ़िया! हँसना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l1_ok1.wav", "हँसना एक काम है। हँसना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l1_hint3_1.wav", "शाबाश! दौड़ना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l1_ok2.wav", "दौड़ना एक काम है। दौड़ना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l1_hint3_2.wav", "सही पहचाना! पढ़ना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l1_ok3.wav", "पढ़ना एक काम है। पढ़ना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l1_hint3_3.wav", "बहुत बढ़िया! खेलना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l1_ok4.wav", "खेलना एक काम है। खेलना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l1_hint3_4.wav", "शाबाश! लिखना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l1_ok5.wav", "लिखना एक काम है। लिखना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l1_hint3_5.wav", "रडार में दिए गए शब्द को फिर से देखिए।": "assets/kriya_mela/vo_sub/vo_sub_l1_hint1.wav", "सोचिए, कौन-सा शब्द किसी काम को बता रहा है?": "assets/kriya_mela/vo_sub/vo_sub_hint2.wav", "बहुत बढ़िया! अब अगले स्तर पर चलते हैं।": "assets/kriya_mela/vo_sub/vo_sub_levelup.wav", "काम बताने वाला शब्द खोजिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_start.wav", "शाबाश! कूदना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l2_ok1.wav", "कूदना एक काम है। कूदना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_hint3_1.wav", "सही पहचाना! चलना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l2_ok2.wav", "चलना एक काम है। चलना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_hint3_2.wav", "बहुत बढ़िया! सोना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l2_ok3.wav", "सोना एक काम है। सोना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_hint3_3.wav", "शाबाश! नाचना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l2_ok4.wav", "नाचना एक काम है। नाचना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_hint3_4.wav", "सही पहचाना! पीना एक काम है।": "assets/kriya_mela/vo_sub/vo_sub_l2_ok5.wav", "पीना एक काम है। पीना पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_hint3_5.wav", "काम बताने वाले शब्द को पहचानिए।": "assets/kriya_mela/vo_sub/vo_sub_l2_hint1.wav", "रीना किताब पढ़ती है।": "assets/kriya_mela/vo_sub/vo_sub_l3_s1.wav", "पढ़ती है एक काम है। पढ़ती है पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l3_hint3_1.wav", "मोहन गेंद से खेलता है।": "assets/kriya_mela/vo_sub/vo_sub_l3_s2.wav", "खेलता है एक काम है। खेलता है पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l3_hint3_2.wav", "बच्चा पानी पीता है।": "assets/kriya_mela/vo_sub/vo_sub_l3_s3.wav", "पीता है एक काम है। पीता है पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l3_hint3_3.wav", "राधा चित्र बनाती है।": "assets/kriya_mela/vo_sub/vo_sub_l3_s4.wav", "बनाती है एक काम है। बनाती है पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l3_hint3_4.wav", "चिड़िया आकाश में उड़ती है।": "assets/kriya_mela/vo_sub/vo_sub_l3_s5.wav", "उड़ती है एक काम है। उड़ती है पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_l3_hint3_5.wav", "बहुत बढ़िया!": "assets/kriya_mela/vo_sub/vo_sub_praise_badhiya.wav", "शाबाश!": "assets/kriya_mela/vo_sub/vo_sub_praise_shabash.wav", "सही पहचाना!": "assets/kriya_mela/vo_sub/vo_sub_praise_sahi.wav", "वाक्य को फिर से सुनिए।": "assets/kriya_mela/vo_sub/vo_sub_l3_hint1.wav", "सोचिए, वाक्य में कौन-सा शब्द काम बता रहा है?": "assets/kriya_mela/vo_sub/vo_sub_l3_hint2.wav", "हँसना": "assets/kriya_mela/vo_sub/vo_sub_w_hansna.wav", "दौड़ना": "assets/kriya_mela/vo_sub/vo_sub_w_daudna.wav", "आम": "assets/kriya_mela/vo_sub/vo_sub_w_aam.wav", "बैठना": "assets/kriya_mela/vo_sub/vo_sub_w_baithna.wav", "गेंद": "assets/kriya_mela/vo_words/gend.wav", "पढ़ना": "assets/kriya_mela/vo_sub/vo_sub_w_padhna.wav", "लिखना": "assets/kriya_mela/vo_sub/vo_sub_w_likhna.wav", "किताब": "assets/kriya_mela/vo_words/kitaab.wav", "खेलना": "assets/kriya_mela/vo_sub/vo_sub_w_khelna.wav", "सोना": "assets/kriya_mela/vo_sub/vo_sub_w_sona.wav", "खिलौना": "assets/kriya_mela/vo_sub/vo_sub_w_khilauna.wav", "खाना": "assets/kriya_mela/vo_sub/vo_sub_w_khaana.wav", "पेंसिल": "assets/kriya_mela/vo_sub/vo_sub_w_pencil.wav", "कूदना": "assets/kriya_mela/vo_sub/vo_sub_w_koodna.wav", "पेड़": "assets/kriya_mela/vo_sub/vo_sub_w_ped.wav", "चलना": "assets/kriya_mela/vo_sub/vo_sub_w_chalna.wav", "जूते": "assets/kriya_mela/vo_sub/vo_sub_w_joote.wav", "सड़क": "assets/kriya_mela/vo_sub/vo_sub_w_sadak.wav", "तकिया": "assets/kriya_mela/vo_sub/vo_sub_w_takiya.wav", "बिस्तर": "assets/kriya_mela/vo_sub/vo_sub_w_bistar.wav", "नाचना": "assets/kriya_mela/vo_sub/vo_sub_w_naachna.wav", "फूल": "assets/kriya_mela/vo_sub/vo_sub_w_phool.wav", "मोर": "assets/kriya_mela/vo_sub/vo_sub_w_mor.wav", "पीना": "assets/kriya_mela/vo_sub/vo_sub_w_peena.wav", "गिलास": "assets/kriya_mela/vo_sub/vo_sub_w_gilaas.wav", "बोतल": "assets/kriya_mela/vo_sub/vo_sub_w_botal.wav", "रीना": "assets/kriya_mela/vo_words/reena.wav", "पढ़ती है": "assets/kriya_mela/vo_words/padhti_hai.wav", "मोहन": "assets/kriya_mela/vo_words/mohan.wav", "से": "assets/kriya_mela/vo_words/se.wav", "खेलता है": "assets/kriya_mela/vo_words/khelta_hai.wav", "बच्चा": "assets/kriya_mela/vo_words/bachcha.wav", "पानी": "assets/kriya_mela/vo_words/paani.wav", "पीता है": "assets/kriya_mela/vo_words/peeta_hai.wav", "राधा": "assets/kriya_mela/vo_words/radha.wav", "चित्र": "assets/kriya_mela/vo_words/chitra.wav", "बनाती है": "assets/kriya_mela/vo_words/banati_hai.wav", "चिड़िया": "assets/kriya_mela/vo_words/chidiya.wav", "आकाश": "assets/kriya_mela/vo_words/aakash.wav", "में": "assets/kriya_mela/vo_words/mein.wav", "उड़ती है": "assets/kriya_mela/vo_words/udti_hai.wav", "शाबाश! आपने तीनों स्तर पूरे कर लिए। चलिए, आगे चलते हैं!": "assets/kriya_mela/vo_sub/vo_sub_end_1.wav", "अरे! यह देखिए, एक रहस्यमयी बक्सा! इस पर ताला लगा है। बक्से पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_end_2.wav", "ताला तोड़ने के लिए बक्से पर टैप कीजिए।": "assets/kriya_mela/vo_sub/vo_sub_end_3.wav", "वाह! खज़ाना मिल गया! आपने काम बताने वाले शब्दों को पहचान लिया।": "assets/kriya_mela/vo_sub/vo_sub_end_4.wav"};
+const voCache={};let voNow=null;
+function voAudio(src){if(!voCache[src]){const a=new Audio(src);a.preload='auto';voCache[src]=a}return voCache[src]}
+Object.values(VO_CLIP).forEach(voAudio);   // load them early
 function say(text){
+  const src=VO_CLIP[text];
+  if(!src||muted)return ttsSay(text);
+  return new Promise(resolve=>{
+    hush();voAudio(src);const a=new Audio(src);voNow=a;let over=false;   // a fresh element per line: a stopped one can't end the next
+    const end=()=>{a.onended=a.onerror=a.onpause=null;clearTimeout(t);if(voNow===a)voNow=null};
+    const done=()=>{if(over)return;over=true;end();bgm.volume=.18;resolve()};
+    const t=setTimeout(done,text.length*140+5000);   // never hangs on a clip that stalls
+    a.onended=done;a.onpause=()=>{if(!a.ended)done()};   // hush() stops it, like cancelling the voice
+    a.onerror=()=>{if(over)return;over=true;end();ttsSay(text).then(resolve)};
+    try{a.currentTime=0}catch(e){}
+    bgm.volume=.06;a.volume=1;a.play().catch(()=>a.onerror&&a.onerror());
+  });
+}
+function ttsSay(text){
   return new Promise(resolve=>{
     const fallback=setTimeout(done,text.length*95+1400);
     function done(){clearTimeout(fallback);bgm.volume=.18;resolve()}
@@ -514,7 +573,7 @@ function say(text){
     u.onend=u.onerror=done;bgm.volume=.06;speechSynthesis.speak(u);
   });
 }
-function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}if(voNow){const a=voNow;voNow=null;try{a.pause()}catch(e){}}}
 let audioOn=false;
 function unlockAudio(){ac();engineOn();if(!audioOn){audioOn=true;bgm.play().catch(()=>{audioOn=false})}}
 addEventListener('pointerdown',unlockAudio,true);
@@ -596,10 +655,18 @@ function setArea(area){
 }
 let fishIn=3+Math.random()*3;
 function farFish(){
-  const n=1+(Math.random()*3|0),y=200+Math.random()*420,w=26+Math.random()*16;
-  for(let i=0;i<n;i++){const f=document.createElement('div');f.className='far-fish';f.style.width=w+'px';f.innerHTML=`<img src="${ART}fish.png" alt="">`;
-    decor.appendChild(f);const dy=y+i*22,dur=14000+Math.random()*5000;
-    f.animate([{transform:`translate(${viewWidth+27+i*40}px,${dy}px)`},{transform:`translate(${-80+i*40}px,${dy-30}px)`}],{duration:dur,easing:'linear'}).onfinish=()=>f.remove()}
+  if(level===1)return farSwimmer('jelly','assets/Images/lesson-motion/jelly-'+(Math.random()<.5?'blue':'purple')+'.png',1+(Math.random()*2|0),34+Math.random()*14,19000);
+  if(level===2)return farSwimmer('turtle','assets/kriya_mela/sealife/carrier_turtle.png',1,62+Math.random()*18,24000);
+  farSwimmer('fish',ART+'fish.png',1+(Math.random()*3|0),26+Math.random()*16,14000);
+}
+function farSwimmer(kind,src,n,w,base){
+  const y=200+Math.random()*420;
+  for(let i=0;i<n;i++){const f=document.createElement('div');f.className='far-fish '+kind;f.style.width=w+'px';f.innerHTML=`<img src="${src}" alt="">`;
+    decor.appendChild(f);const dy=y+i*(kind==='jelly'?46:22),dur=base+Math.random()*5000,x0=viewWidth+27+i*(kind==='jelly'?70:40),x1=-110+i*40;
+    const path=kind==='jelly'   // a jellyfish drifts with a slow rise and fall
+      ?[0,.25,.5,.75,1].map((u,k)=>({transform:`translate(${lerp(x0,x1,u)}px,${dy+(k%2?-40:10)}px)`}))
+      :[{transform:`translate(${x0}px,${dy}px)`},{transform:`translate(${x1}px,${dy-30}px)`}];
+    f.animate(path,{duration:dur,easing:kind==='jelly'?'ease-in-out':'linear'}).onfinish=()=>f.remove()}
 }
 function wake(){
   const p=toStage(14,166),r=4+Math.random()*9,b=document.createElement('div');b.className='mini';
@@ -620,7 +687,9 @@ let emAng=0;
 function setEm(){arm.style.transform=`rotate(${emAng-tilt}deg)`}
 function muzzle(){const p=toStage(PIVOT.x,PIVOT.y),a=emAng*Math.PI/180;return{x:p.x+Math.cos(a)*BARREL,y:p.y+Math.sin(a)*BARREL}}
 function angTo(pod){const p=toStage(PIVOT.x,PIVOT.y);return clamp(Math.atan2(pod.y-p.y,pod.x-p.x)*180/Math.PI,-55,55)}
-function face(kind){$('#sub .ship').src=SUB2D+(kind==='worried'?'sub_body_worried.png':'sub_body.png')}
+function face(kind){const w=kind==='worried';subEl.classList.toggle('worried',w);
+  if(w&&!reduced){subEl.classList.remove('blink-sad');void subEl.offsetWidth;subEl.classList.add('blink-sad')}
+  else if(!w)subEl.classList.remove('blink-sad')}
 function bump(cls){shakeEl.classList.remove('hit','happy','recoil');void shakeEl.offsetWidth;shakeEl.classList.add(cls)}
 
 /* ===== HUD ===== */
@@ -748,13 +817,13 @@ function placePod(p){p.el.style.transform=`translate(${p.x-p.size/2}px,${p.y-p.s
    still while a shot is on, and slow down with the hints (slow). */
 const GAP=95;   // the smallest clear space between two bubbles, in px
 function podArea(p){const L=LEVELS[level],r=p.size/2;
-  return{x0:Math.max(subX+400+r,viewWidth*.42),x1:viewWidth-r-40,
+  return{x0:Math.max(subX+330+r,viewWidth*.36),x1:viewWidth-r-24,
     y0:Math.max(L.text?300:240,150+r),y1:viewHeight-p.size*.58-105}}   // room below for the 88px hand
 function pickTarget(p,first=false){
   const A=podArea(p);let best=null,bestD=-Infinity;
   for(let k=0;k<30;k++){
     const x=lerp(A.x0,A.x1,Math.random()),y=lerp(A.y0,A.y1,Math.random());
-    if(!first&&Math.hypot(x-p.x,y-p.y)<140)continue;   // a real move, not a twitch
+    if(!first&&Math.hypot(x-p.x,y-p.y)<200)continue;   // a real move, not a twitch
     let d=Infinity;const m=toStage(PIVOT.x,PIVOT.y);
     for(const o of pods){if(o===p||o.dead||o.tx===undefined)continue;
       const need=(o.size+p.size)/2;
@@ -1021,7 +1090,7 @@ async function hitWrong(p,ray,at){
     [{stroke:'#fff2b0',strokeWidth:6},{stroke:'#66360b',strokeWidth:3}],
     {duration:reduced?130:340,easing:'ease-out'});
   flash(h.x,h.y,true);sparks(h.x,h.y);SYN.damage();bump('hit');
-  face('worried');setTimeout(()=>face('normal'),1200);
+  face('worried');setTimeout(()=>face('normal'),1650);
   smoke(2+damage,damage>=3?1.3:1);setTimeout(()=>SYN.hiss(),120);
   attempts++;
   post('answer_wrong',{level:level+1,question:qi+1,word:p.word,attempt:attempts,hint:hintLvl,ms:Math.round(performance.now()-qStart)});
@@ -1270,6 +1339,15 @@ async function finale(){
       {transform:`translate(${dx}px,${dy}px) scale(1) rotate(0)`,opacity:1}],{duration:reduced?1:1100,delay:reduced?0:i*90,fill:'forwards',easing:'cubic-bezier(.2,.8,.3,1)'});
     setTimeout(()=>twinkle(cx-42+dx+42,cy-60+dy+42,6,40),(reduced?0:i*90)+1100)});
   confetti(70);setTimeout(()=>twinkle(cx,cy-40,18,220),500);
+  // the prize up close: the open shell with its pearl lifts out of the chest and comes to the front
+  const ps=document.createElement('div');ps.className='pearl-show';
+  ps.innerHTML=`<img src="${ART}pearl-shell.png" alt=""><span class="glint"></span>`;
+  const VW=viewWidth,VH=viewHeight,px=VW*.5-115,py=VH*.5-170;ps.style.left=px+'px';ps.style.top=py+'px';stage.appendChild(ps);
+  ps.animate([{transform:`translate(${cx-VW*.5}px,${cy-VH*.5+60}px) scale(.25)`,opacity:0},
+    {transform:`translate(${(cx-VW*.5)*.4}px,${(cy-VH*.5)*.4-60}px) scale(.8)`,opacity:1,offset:.55},
+    {transform:'translate(0,0) scale(1)',opacity:1}],{duration:reduced?1:1300,delay:reduced?0:500,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'})
+    .finished.then(()=>{if(!reduced)ps.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'}],{duration:1400,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+      twinkle(px+108,py+138,10,70);if(SYN.hint)SYN.hint()});
   bump('happy');face('normal');
   await say('वाह! खज़ाना मिल गया! आपने काम बताने वाले शब्दों को पहचान लिया।');
   await wait(600);
@@ -1445,6 +1523,7 @@ function tick(now){
     subEl.style.left=subX+'px';subEl.style.top=subTop()+'px';tiltEl.style.transform=`rotate(${tilt.toFixed(2)}deg)`;
     if(!busy){emAng+=(0-emAng)*Math.min(1,dt*3)}setEm();
     wakeAcc+=dt*(14+18*swimBoost);while(wakeAcc>=1){wakeAcc--;wake()}
+    bubAcc+=dt*(1.6+5*swimBoost)*(.5+Math.random());if(bubAcc>=1){bubAcc=0;bubbleBlip()}
     if(damage>=2){smokeAcc+=dt;if(smokeAcc>(damage===3?.55:1.6)){smokeAcc=0;smoke(1,damage===3?1.1:.8)}}
     const L=LEVELS[level];
     for(const p of pods)if(!p.dead)movePod(p,dt,L.approach);

@@ -16,18 +16,21 @@ BUILD = os.path.join(S02, "3_BUILD")
 OUT = os.path.join(S02, "4_SOURCE", "word_cues.json")
 card = json.load(open(os.path.join(BUILD, "card.json"), encoding="utf-8"))
 AUDIO, TEXT = card["assets"]["audio"], card["assets"]["audio_text"]
+for _v in AUDIO:                              # the newer .wav recording wins over an older .ogg
+    if os.path.exists(os.path.join(BUILD, "assets", "Audio", _v + ".wav")):
+        AUDIO[_v] = "assets/Audio/%s.wav" % _v
 by = {s["id"]: s for s in card["slides"]}
 model = WhisperModel(os.environ.get("WHISPER", "small"), device="cpu", compute_type="int8",
                      download_root=os.environ.get("WHISPER_DIR"))
 
 
-def starts(vid):
+def starts(vid, text=None):
     """-> ([start of every word in the text], [where the sound stops before each word], end)"""
     path = os.path.join(BUILD, AUDIO[vid])
     segs, _ = model.transcribe(path, language="hi", word_timestamps=True, beam_size=5,
-                               initial_prompt=TEXT[vid], condition_on_previous_text=False)
+                               initial_prompt=text or TEXT[vid], condition_on_previous_text=False)
     words = [w for s in segs for w in s.words]
-    want = TEXT[vid].replace("—", " ").split()
+    want = (text or TEXT[vid]).replace("—", " ").split()
     if len(words) != len(want):
         sys.exit("X  %s: heard %d words, expected %d: %s" % (vid, len(words), len(want), [w.word for w in words]))
     x, sr = sf.read(path)
@@ -70,9 +73,12 @@ for sid in ("T2a", "T2b", "T3a", "T3b", "G3", "G6"):
         at, _, end = starts(v)
         cues["summary"][v] = [at[-2], end]    # «...काम वाला शब्द है: जाती है।»: the last two words
 for c in by["T1"]["data"]["cards"]:
-    cues["word"][c["audio_word"]] = starts(c["audio_word"])[0][-1]
+    try:
+        cues["word"][c["audio_word"]] = starts(c["audio_word"])[0][-1]
+    except SystemExit:                        # the 28 Dec recordings say the word alone, without «यह है»
+        cues["word"][c["audio_word"]] = starts(c["audio_word"], TEXT[c["audio_word"]].split()[-1])[0][-1]
     at, _, end = starts(c["audio"])           # «दौड़ना | एक काम है। | राजू | दौड़ता | है।»
-    cues["cat"][c["audio"]] = [at[0], at[1]] + at[4:] + [end]
+    cues["cat"][c["audio"]] = [at[0], at[1]] + at[-len(c["cat"].split()):] + [end]   # word, gap, the card's sentence
 for sid in ("G7", "G8"):
     d = by[sid]["data"]
     v = next(o["sent"] for o in d["options"] if o["word"] == d["answer"])

@@ -4645,14 +4645,54 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 /* Page 11: the animal pictures can be tapped to hear the animal. */
 .rp-cliplabel.has-sound{ cursor:pointer; pointer-events:auto; }
 .nudge-hand.nh-wait{ opacity:0 !important; visibility:hidden !important; }
-/* Title screen (review 26 Dec): only the Play button moves - its pulse starts after the greeting VO.
-   Light rays, bubbles, turtle, jellyfish, starfish and the floating cards stay still. */
-#startGate .cv-light, #startGate .cv-sea .reef-bubble{ display:none !important; }
-#startGate :is(.cv-turtle, .cv-turtle-turn, .cv-turtle-turn img, .cv-jelly, .cv-jelly img, .cv-star){ animation:none !important; }
-#startGate .lr-float > .rp-card, body.loaded:not(.rot-blocked) #startGate .lr-float > .rp-card{ animation:none !important; }
-/* ...and the drifting sparkles behind the card and the breathing glow on the title screen */
-body.is-start .sg-sky{ display:none !important; }
-body.is-start .sg-glow{ animation:none !important; }
+/* Title screen (review 28 Dec, replaces the 26 Dec freeze): everything moves once while Swiftee greets
+   the child - light rays, bubbles, turtle, jellyfish, starfish, the floating cards, the star bubbles
+   behind the card and the glow. The moment the Play button appears (body.cover-still, set by
+   coverOnce below) the whole scene stops where it is; only the Play button keeps its pulse. */
+body.cover-still #startGate :not(.sg-btn), body.cover-still #startGate :not(.sg-btn)::before,
+body.cover-still #startGate :not(.sg-btn)::after{ animation-play-state:paused !important; }
+/* (29 Dec) only the card stops: the star bubbles and the glow behind it keep moving */
+body.cover-still .sg-sky, body.cover-still .sg-sky *, body.cover-still .sg-sky *::before,
+body.cover-still .sg-sky *::after, body.cover-still .sg-glow{ animation-play-state:running !important; }
+/* ...and so the scene always stops in its approved layout (28 Dec): during the 5.9 s greeting the
+   turtle walks in from the right edge, stepping all the way, and reaches its spot as the greeting
+   ends; the jellyfish bubbles rise up from the sand one after another and settle in their places. */
+/* (29 Dec) the jellyfish bubbles float in from the middle of their own side - the left one from the
+   left edge, the right ones from the right edge - so they never cross Swiftee or the turtle */
+#startGate .cv-jelly{ animation:cvJellyArrive 4.6s cubic-bezier(.25,.6,.35,1) 1 both; }
+#startGate .cv-jelly.a{ --fx:-230px; --fy:-95px; animation-duration:4.8s; animation-delay:.2s; }
+#startGate .cv-jelly.b{ --fx:230px; --fy:-125px; animation-duration:4.6s; animation-delay:.6s; }
+#startGate .cv-jelly.c{ --fx:200px; --fy:-50px; animation-duration:4.4s; animation-delay:1s; }
+@keyframes cvJellyArrive{
+  0%{ translate:var(--fx) var(--fy); opacity:0; } 14%{ opacity:.95; }
+  45%{ translate:calc(var(--fx) * .45) calc(var(--fy) * .3 - 14px); }
+  75%{ translate:calc(var(--fx) * .12) calc(var(--fy) * .05 + 8px); }
+  100%{ translate:0 0; opacity:1; }
+}
+/* (29 Dec) no starfish on the title screen */
+#startGate .cv-star{ display:none; }
+/* (29 Dec) the heading and the rope of pictures sit higher, so the Play button has room below the cards */
+#startGate #sgTitle{ translate:0 -26px; }
+#startGate #sgHero{ translate:0 -44px; }
+#startGate .cv-turtle{ animation:cvTurtleArrive 5.6s linear 1 both; }
+#startGate .cv-turtle-turn{ animation:none; }
+#startGate .cv-crawl-anchor{ animation:cvAnchor 1.12s steps(1,end) 5 both; }
+#startGate .cv-crawl-pull{ animation:cvPull 1.12s steps(1,end) 5 both; }
+#startGate .cv-crawl-recover{ animation:cvRecover 1.12s steps(1,end) 5 both; }
+@keyframes cvTurtleArrive{ from{ left:calc(100% - 40px); } to{ left:calc(100% - 350px); } }
+/* the walk-in and the rise start once the cover is on screen, not behind the loading spinner */
+body:not(.loaded) #startGate :is(.cv-jelly, .cv-turtle, .cv-crawl-anchor, .cv-crawl-pull, .cv-crawl-recover){ animation-play-state:paused !important; }
+/* Page 13 (review 28 Dec): the scene waits, still, until its sentence is completed with the right
+   word - then the fish swims (the example) and the bird flies (the question). The bird's first glide
+   starts from where it rests, so nothing jumps when it sets off. */
+.sc-stage:not(:has(.sc-blank.filled)) .lesson-motion, .sc-stage:not(:has(.sc-blank.filled)) .lesson-motion *{ animation-play-state:paused !important; }
+.lesson-motion-bird .motion-actor{ animation:birdGlideIn 5.8s ease-in-out 1, birdGlide 5.8s ease-in-out 5.8s infinite; }
+@keyframes birdGlideIn{
+  0%{ left:43%; top:32%; opacity:1; } 38%{ left:26%; top:13%; } 65%{ left:13%; top:21%; }
+  88%{ opacity:1; } 100%{ left:-10%; top:15%; opacity:0; }
+}
+/* Page 10 (review 28 Dec): the see-through card the demo hand carries */
+.rs-ghost{ opacity:0; filter:saturate(.9) drop-shadow(0 8px 14px rgba(20,40,80,.25)); transform-origin:50% 50%; }
 /* Title screen (review 28 Dec): the jellyfish bubbles sit higher so they clear Swiftee (left) and the
    turtle (right); the turtle is a step further forward (it faces left). */
 #startGate .cv-jelly{ bottom:150px; }
@@ -7367,46 +7407,46 @@ function mountSwiftpalPlatform(root,config,notify){
   },
   "assets": {
     "audio": {
-      "vo_cel_prompt": "assets/Audio/vo_cel_prompt.ogg",
-      "vo_g1_correct": "assets/Audio/vo_g1_correct.ogg",
-      "vo_g1_hint1": "assets/Audio/vo_g1_hint1.ogg",
-      "vo_g1_hint2": "assets/Audio/vo_g1_hint2.ogg",
-      "vo_g1_hint3": "assets/Audio/vo_g1_hint3.ogg",
-      "vo_g1_prompt": "assets/Audio/vo_g1_prompt.ogg",
-      "vo_g2_correct": "assets/Audio/vo_g2_correct.ogg",
-      "vo_g2_hint1": "assets/Audio/vo_g2_hint1.ogg",
-      "vo_g2_hint2": "assets/Audio/vo_g2_hint2.ogg",
-      "vo_g2_hint3": "assets/Audio/vo_g2_hint3.ogg",
-      "vo_g2_prompt": "assets/Audio/vo_g2_prompt.ogg",
-      "vo_g3_correct": "assets/Audio/vo_g3_correct.ogg",
-      "vo_g3_hint1": "assets/Audio/vo_g3_hint1.ogg",
-      "vo_g3_hint2": "assets/Audio/vo_g3_hint2.ogg",
-      "vo_g3_line": "assets/Audio/vo_g3_line.ogg",
-      "vo_g3_prompt": "assets/Audio/vo_g3_prompt.ogg",
-      "vo_g4_hint1": "assets/Audio/vo_g4_hint1.ogg",
+      "vo_cel_prompt": "assets/Audio/vo_cel_prompt.wav",
+      "vo_g1_correct": "assets/Audio/vo_g1_correct.wav",
+      "vo_g1_hint1": "assets/Audio/vo_g1_hint1.wav",
+      "vo_g1_hint2": "assets/Audio/vo_g1_hint2.wav",
+      "vo_g1_hint3": "assets/Audio/vo_g1_hint3.wav",
+      "vo_g1_prompt": "assets/Audio/vo_g1_prompt.wav",
+      "vo_g2_correct": "assets/Audio/vo_g2_correct.wav",
+      "vo_g2_hint1": "assets/Audio/vo_g2_hint1.wav",
+      "vo_g2_hint2": "assets/Audio/vo_g2_hint2.wav",
+      "vo_g2_hint3": "assets/Audio/vo_g2_hint3.wav",
+      "vo_g2_prompt": "assets/Audio/vo_g2_prompt.wav",
+      "vo_g3_correct": "assets/Audio/vo_g3_correct.wav",
+      "vo_g3_hint1": "assets/Audio/vo_g3_hint1.wav",
+      "vo_g3_hint2": "assets/Audio/vo_g3_hint2.wav",
+      "vo_g3_line": "assets/Audio/vo_g3_line.wav",
+      "vo_g3_prompt": "assets/Audio/vo_g3_prompt.wav",
+      "vo_g4_hint1": "assets/Audio/vo_g4_hint1.wav",
       "vo_g4_hint2": "assets/Audio/vo_g4_hint2.ogg",
-      "vo_g4_prompt": "assets/Audio/vo_g4_prompt.ogg",
-      "vo_g5_hint1": "assets/Audio/vo_g5_hint1.ogg",
-      "vo_g5_hint2": "assets/Audio/vo_g5_hint2.ogg",
-      "vo_g5_prompt": "assets/Audio/vo_g5_prompt.ogg",
-      "vo_g6_correct": "assets/Audio/vo_g6_correct.ogg",
-      "vo_g6_hint1": "assets/Audio/vo_g6_hint1.ogg",
-      "vo_g6_hint2": "assets/Audio/vo_g6_hint2.ogg",
-      "vo_g6_line": "assets/Audio/vo_g6_line.ogg",
-      "vo_g6_prompt": "assets/Audio/vo_g6_prompt.ogg",
+      "vo_g4_prompt": "assets/Audio/vo_g4_prompt.wav",
+      "vo_g5_hint1": "assets/Audio/vo_g5_hint1.wav",
+      "vo_g5_hint2": "assets/Audio/vo_g5_hint2.wav",
+      "vo_g5_prompt": "assets/Audio/vo_g5_prompt.wav",
+      "vo_g6_correct": "assets/Audio/vo_g6_correct.wav",
+      "vo_g6_hint1": "assets/Audio/vo_g6_hint1.wav",
+      "vo_g6_hint2": "assets/Audio/vo_g6_hint2.wav",
+      "vo_g6_line": "assets/Audio/vo_g6_line.wav",
+      "vo_g6_prompt": "assets/Audio/vo_g6_prompt.wav",
       "vo_g7_correct": "assets/Audio/vo_g7_correct.ogg",
-      "vo_g7_hint1": "assets/Audio/vo_g7_hint1.ogg",
-      "vo_g7_hint2": "assets/Audio/vo_g7_hint2.ogg",
-      "vo_g7_hint3": "assets/Audio/vo_g7_hint3.ogg",
-      "vo_g7_post": "assets/Audio/vo_g7_post.ogg",
-      "vo_g7_pre": "assets/Audio/vo_g7_pre.ogg",
+      "vo_g7_hint1": "assets/Audio/vo_g7_hint1.wav",
+      "vo_g7_hint2": "assets/Audio/vo_g7_hint2.wav",
+      "vo_g7_hint3": "assets/Audio/vo_g7_hint3.wav",
+      "vo_g7_post": "assets/Audio/vo_g7_post.wav",
+      "vo_g7_pre": "assets/Audio/vo_g7_pre.wav",
       "vo_g7_prompt": "assets/Audio/vo_g7_prompt.ogg",
       "vo_g8_correct": "assets/Audio/vo_g8_correct.ogg",
-      "vo_g8_hint1": "assets/Audio/vo_g8_hint1.ogg",
-      "vo_g8_hint2": "assets/Audio/vo_g8_hint2.ogg",
-      "vo_g8_hint3": "assets/Audio/vo_g8_hint3.ogg",
-      "vo_g8_post": "assets/Audio/vo_g8_post.ogg",
-      "vo_g8_pre": "assets/Audio/vo_g8_pre.ogg",
+      "vo_g8_hint1": "assets/Audio/vo_g8_hint1.wav",
+      "vo_g8_hint2": "assets/Audio/vo_g8_hint2.wav",
+      "vo_g8_hint3": "assets/Audio/vo_g8_hint3.wav",
+      "vo_g8_post": "assets/Audio/vo_g8_post.wav",
+      "vo_g8_pre": "assets/Audio/vo_g8_pre.wav",
       "vo_g8_prompt": "assets/Audio/vo_g8_prompt.ogg",
       "vo_gx_ok1": "assets/Audio/vo_gx_ok1.ogg",
       "vo_gx_ok2": "assets/Audio/vo_gx_ok2.ogg",
@@ -7432,107 +7472,107 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gx_s5": "assets/Audio/vo_gx_s5.ogg",
       "vo_gx_wrong1": "assets/Audio/vo_gx_wrong1.ogg",
       "vo_gx_wrong2": "assets/Audio/vo_gx_wrong2.ogg",
-      "vo_hub_prompt": "assets/Audio/vo_hub_prompt.ogg",
-      "vo_hub_summary": "assets/Audio/vo_hub_summary.ogg",
-      "vo_hub_w1": "assets/Audio/vo_hub_w1.ogg",
-      "vo_hub_w2": "assets/Audio/vo_hub_w2.ogg",
-      "vo_hub_w3": "assets/Audio/vo_hub_w3.ogg",
-      "vo_hub_w4": "assets/Audio/vo_hub_w4.ogg",
-      "vo_hub_w5": "assets/Audio/vo_hub_w5.ogg",
-      "vo_keep_g4_chhata": "assets/Audio/vo_keep_g4_chhata.ogg",
-      "vo_keep_g4_gend": "assets/Audio/vo_keep_g4_gend.ogg",
-      "vo_landing": "assets/Audio/vo_landing.ogg",
-      "vo_name_baang_deta_hai": "assets/Audio/vo_name_baang_deta_hai.ogg",
-      "vo_name_banati_hain": "assets/Audio/vo_name_banati_hain.ogg",
-      "vo_name_bhaunkta_hai": "assets/Audio/vo_name_bhaunkta_hai.ogg",
-      "vo_name_chadhta_hai": "assets/Audio/vo_name_chadhta_hai.ogg",
-      "vo_name_chhata": "assets/Audio/vo_name_chhata.ogg",
-      "vo_name_dhona": "assets/Audio/vo_name_dhona.ogg",
-      "vo_name_gend": "assets/Audio/vo_name_gend.ogg",
-      "vo_name_ghaas_charti_hai": "assets/Audio/vo_name_ghaas_charti_hai.ogg",
-      "vo_name_ghar": "assets/Audio/vo_name_ghar.ogg",
-      "vo_name_ghonsla": "assets/Audio/vo_name_ghonsla.ogg",
-      "vo_name_jaati_hai": "assets/Audio/vo_name_jaati_hai.ogg",
-      "vo_name_jhoolna": "assets/Audio/vo_name_jhoolna.ogg",
-      "vo_name_khata_hai": "assets/Audio/vo_name_khata_hai.ogg",
-      "vo_name_khelte": "assets/Audio/vo_name_khelte.ogg",
-      "vo_name_kitab": "assets/Audio/vo_name_kitab.ogg",
-      "vo_name_kursi": "assets/Audio/vo_name_kursi.ogg",
-      "vo_name_naashta_karta_hai": "assets/Audio/vo_name_naashta_karta_hai.ogg",
-      "vo_name_naav": "assets/Audio/vo_name_naav.ogg",
-      "vo_name_nahata_hai": "assets/Audio/vo_name_nahata_hai.ogg",
-      "vo_name_padhti_hain": "assets/Audio/vo_name_padhti_hain.ogg",
-      "vo_name_patang": "assets/Audio/vo_name_patang.ogg",
-      "vo_name_patthar": "assets/Audio/vo_name_patthar.ogg",
-      "vo_name_ped": "assets/Audio/vo_name_ped.ogg",
-      "vo_name_peena": "assets/Audio/vo_name_peena.ogg",
-      "vo_name_rona": "assets/Audio/vo_name_rona.ogg",
-      "vo_name_saaf_karta_hai": "assets/Audio/vo_name_saaf_karta_hai.ogg",
-      "vo_name_udti": "assets/Audio/vo_name_udti.ogg",
-      "vo_name_uthta_hai": "assets/Audio/vo_name_uthta_hai.ogg",
-      "vo_ok_g4_dhona": "assets/Audio/vo_ok_g4_dhona.ogg",
-      "vo_ok_g4_rona": "assets/Audio/vo_ok_g4_rona.ogg",
-      "vo_ok_g5_baang_deta_hai": "assets/Audio/vo_ok_g5_baang_deta_hai.ogg",
-      "vo_ok_g5_bhaunkta_hai": "assets/Audio/vo_ok_g5_bhaunkta_hai.ogg",
-      "vo_ok_g5_ghaas_charti_hai": "assets/Audio/vo_ok_g5_ghaas_charti_hai.ogg",
-      "vo_pt_guided": "assets/Audio/vo_pt_guided.ogg",
-      "vo_pt_practice": "assets/Audio/vo_pt_practice.ogg",
+      "vo_hub_prompt": "assets/Audio/vo_hub_prompt.wav",
+      "vo_hub_summary": "assets/Audio/vo_hub_summary.wav",
+      "vo_hub_w1": "assets/Audio/vo_hub_w1.wav",
+      "vo_hub_w2": "assets/Audio/vo_hub_w2.wav",
+      "vo_hub_w3": "assets/Audio/vo_hub_w3.wav",
+      "vo_hub_w4": "assets/Audio/vo_hub_w4.wav",
+      "vo_hub_w5": "assets/Audio/vo_hub_w5.wav",
+      "vo_keep_g4_chhata": "assets/Audio/vo_keep_g4_chhata.wav",
+      "vo_keep_g4_gend": "assets/Audio/vo_keep_g4_gend.wav",
+      "vo_landing": "assets/Audio/vo_landing.wav",
+      "vo_name_baang_deta_hai": "assets/Audio/vo_name_baang_deta_hai.wav",
+      "vo_name_banati_hain": "assets/Audio/vo_name_banati_hain.wav",
+      "vo_name_bhaunkta_hai": "assets/Audio/vo_name_bhaunkta_hai.wav",
+      "vo_name_chadhta_hai": "assets/Audio/vo_name_chadhta_hai.wav",
+      "vo_name_chhata": "assets/Audio/vo_name_chhata.wav",
+      "vo_name_dhona": "assets/Audio/vo_name_dhona.wav",
+      "vo_name_gend": "assets/Audio/vo_name_gend.wav",
+      "vo_name_ghaas_charti_hai": "assets/Audio/vo_name_ghaas_charti_hai.wav",
+      "vo_name_ghar": "assets/Audio/vo_name_ghar.wav",
+      "vo_name_ghonsla": "assets/Audio/vo_name_ghonsla.wav",
+      "vo_name_jaati_hai": "assets/Audio/vo_name_jaati_hai.wav",
+      "vo_name_jhoolna": "assets/Audio/vo_name_jhoolna.wav",
+      "vo_name_khata_hai": "assets/Audio/vo_name_khata_hai.wav",
+      "vo_name_khelte": "assets/Audio/vo_name_khelte.wav",
+      "vo_name_kitab": "assets/Audio/vo_name_kitab.wav",
+      "vo_name_kursi": "assets/Audio/vo_name_kursi.wav",
+      "vo_name_naashta_karta_hai": "assets/Audio/vo_name_naashta_karta_hai.wav",
+      "vo_name_naav": "assets/Audio/vo_name_naav.wav",
+      "vo_name_nahata_hai": "assets/Audio/vo_name_nahata_hai.wav",
+      "vo_name_padhti_hain": "assets/Audio/vo_name_padhti_hain.wav",
+      "vo_name_patang": "assets/Audio/vo_name_patang.wav",
+      "vo_name_patthar": "assets/Audio/vo_name_patthar.wav",
+      "vo_name_ped": "assets/Audio/vo_name_ped.wav",
+      "vo_name_peena": "assets/Audio/vo_name_peena.wav",
+      "vo_name_rona": "assets/Audio/vo_name_rona.wav",
+      "vo_name_saaf_karta_hai": "assets/Audio/vo_name_saaf_karta_hai.wav",
+      "vo_name_udti": "assets/Audio/vo_name_udti.wav",
+      "vo_name_uthta_hai": "assets/Audio/vo_name_uthta_hai.wav",
+      "vo_ok_g4_dhona": "assets/Audio/vo_ok_g4_dhona.wav",
+      "vo_ok_g4_rona": "assets/Audio/vo_ok_g4_rona.wav",
+      "vo_ok_g5_baang_deta_hai": "assets/Audio/vo_ok_g5_baang_deta_hai.wav",
+      "vo_ok_g5_bhaunkta_hai": "assets/Audio/vo_ok_g5_bhaunkta_hai.wav",
+      "vo_ok_g5_ghaas_charti_hai": "assets/Audio/vo_ok_g5_ghaas_charti_hai.wav",
+      "vo_pt_guided": "assets/Audio/vo_pt_guided.wav",
+      "vo_pt_practice": "assets/Audio/vo_pt_practice.wav",
       "vo_pt_tutorial": "assets/Audio/vo_pt_tutorial.ogg",
-      "vo_rev_g3_banati_hain": "assets/Audio/vo_rev_g3_banati_hain.ogg",
-      "vo_rev_g3_padhti_hain": "assets/Audio/vo_rev_g3_padhti_hain.ogg",
-      "vo_rev_g4_dhona": "assets/Audio/vo_rev_g4_dhona.ogg",
-      "vo_rev_g4_rona": "assets/Audio/vo_rev_g4_rona.ogg",
-      "vo_rev_g5_baang_deta_hai": "assets/Audio/vo_rev_g5_baang_deta_hai.ogg",
-      "vo_rev_g5_bhaunkta_hai": "assets/Audio/vo_rev_g5_bhaunkta_hai.ogg",
-      "vo_rev_g5_ghaas_charti_hai": "assets/Audio/vo_rev_g5_ghaas_charti_hai.ogg",
-      "vo_rev_g6_naashta_karta_hai": "assets/Audio/vo_rev_g6_naashta_karta_hai.ogg",
-      "vo_rev_g6_nahata_hai": "assets/Audio/vo_rev_g6_nahata_hai.ogg",
-      "vo_rev_g6_saaf_karta_hai": "assets/Audio/vo_rev_g6_saaf_karta_hai.ogg",
-      "vo_rev_g6_uthta_hai": "assets/Audio/vo_rev_g6_uthta_hai.ogg",
-      "vo_sent_g7_ghonsla": "assets/Audio/vo_sent_g7_ghonsla.ogg",
-      "vo_sent_g7_ped": "assets/Audio/vo_sent_g7_ped.ogg",
-      "vo_sent_g7_udti": "assets/Audio/vo_sent_g7_udti.ogg",
-      "vo_sent_g8_khelte": "assets/Audio/vo_sent_g8_khelte.ogg",
-      "vo_sent_g8_naav": "assets/Audio/vo_sent_g8_naav.ogg",
-      "vo_sent_g8_patthar": "assets/Audio/vo_sent_g8_patthar.ogg",
-      "vo_t1_c1": "assets/Audio/vo_t1_c1.ogg",
-      "vo_t1_c2": "assets/Audio/vo_t1_c2.ogg",
-      "vo_t1_c3": "assets/Audio/vo_t1_c3.ogg",
-      "vo_t1_c4": "assets/Audio/vo_t1_c4.ogg",
-      "vo_t1_prompt": "assets/Audio/vo_t1_prompt.ogg",
-      "vo_t1_w1": "assets/Audio/vo_t1_w1.ogg",
-      "vo_t1_w2": "assets/Audio/vo_t1_w2.ogg",
-      "vo_t1_w3": "assets/Audio/vo_t1_w3.ogg",
-      "vo_t1_w4": "assets/Audio/vo_t1_w4.ogg",
-      "vo_t2a_d1": "assets/Audio/vo_t2a_d1.ogg",
-      "vo_t2a_line": "assets/Audio/vo_t2a_line.ogg",
-      "vo_t2a_prompt": "assets/Audio/vo_t2a_prompt.ogg",
-      "vo_t2a_summary": "assets/Audio/vo_t2a_summary.ogg",
-      "vo_t2b_d1": "assets/Audio/vo_t2b_d1.ogg",
-      "vo_t2b_line": "assets/Audio/vo_t2b_line.ogg",
-      "vo_t2b_prompt": "assets/Audio/vo_t2b_prompt.ogg",
-      "vo_t2b_summary": "assets/Audio/vo_t2b_summary.ogg",
-      "vo_t3a_ask1": "assets/Audio/vo_t3a_ask1.ogg",
-      "vo_t3a_d1": "assets/Audio/vo_t3a_d1.ogg",
-      "vo_t3a_early1": "assets/Audio/vo_t3a_early1.ogg",
-      "vo_t3a_line": "assets/Audio/vo_t3a_line.ogg",
-      "vo_t3a_summary": "assets/Audio/vo_t3a_summary.ogg",
-      "vo_t3b_ask1": "assets/Audio/vo_t3b_ask1.ogg",
-      "vo_t3b_d1": "assets/Audio/vo_t3b_d1.ogg",
-      "vo_t3b_early1": "assets/Audio/vo_t3b_early1.ogg",
-      "vo_t3b_line": "assets/Audio/vo_t3b_line.ogg",
-      "vo_t3b_summary": "assets/Audio/vo_t3b_summary.ogg",
+      "vo_rev_g3_banati_hain": "assets/Audio/vo_rev_g3_banati_hain.wav",
+      "vo_rev_g3_padhti_hain": "assets/Audio/vo_rev_g3_padhti_hain.wav",
+      "vo_rev_g4_dhona": "assets/Audio/vo_rev_g4_dhona.wav",
+      "vo_rev_g4_rona": "assets/Audio/vo_rev_g4_rona.wav",
+      "vo_rev_g5_baang_deta_hai": "assets/Audio/vo_rev_g5_baang_deta_hai.wav",
+      "vo_rev_g5_bhaunkta_hai": "assets/Audio/vo_rev_g5_bhaunkta_hai.wav",
+      "vo_rev_g5_ghaas_charti_hai": "assets/Audio/vo_rev_g5_ghaas_charti_hai.wav",
+      "vo_rev_g6_naashta_karta_hai": "assets/Audio/vo_rev_g6_naashta_karta_hai.wav",
+      "vo_rev_g6_nahata_hai": "assets/Audio/vo_rev_g6_nahata_hai.wav",
+      "vo_rev_g6_saaf_karta_hai": "assets/Audio/vo_rev_g6_saaf_karta_hai.wav",
+      "vo_rev_g6_uthta_hai": "assets/Audio/vo_rev_g6_uthta_hai.wav",
+      "vo_sent_g7_ghonsla": "assets/Audio/vo_sent_g7_ghonsla.wav",
+      "vo_sent_g7_ped": "assets/Audio/vo_sent_g7_ped.wav",
+      "vo_sent_g7_udti": "assets/Audio/vo_sent_g7_udti.wav",
+      "vo_sent_g8_khelte": "assets/Audio/vo_sent_g8_khelte.wav",
+      "vo_sent_g8_naav": "assets/Audio/vo_sent_g8_naav.wav",
+      "vo_sent_g8_patthar": "assets/Audio/vo_sent_g8_patthar.wav",
+      "vo_t1_c1": "assets/Audio/vo_t1_c1.wav",
+      "vo_t1_c2": "assets/Audio/vo_t1_c2.wav",
+      "vo_t1_c3": "assets/Audio/vo_t1_c3.wav",
+      "vo_t1_c4": "assets/Audio/vo_t1_c4.wav",
+      "vo_t1_prompt": "assets/Audio/vo_t1_prompt.wav",
+      "vo_t1_w1": "assets/Audio/vo_t1_w1.wav",
+      "vo_t1_w2": "assets/Audio/vo_t1_w2.wav",
+      "vo_t1_w3": "assets/Audio/vo_t1_w3.wav",
+      "vo_t1_w4": "assets/Audio/vo_t1_w4.wav",
+      "vo_t2a_d1": "assets/Audio/vo_t2a_d1.wav",
+      "vo_t2a_line": "assets/Audio/vo_t2a_line.wav",
+      "vo_t2a_prompt": "assets/Audio/vo_t2a_prompt.wav",
+      "vo_t2a_summary": "assets/Audio/vo_t2a_summary.wav",
+      "vo_t2b_d1": "assets/Audio/vo_t2b_d1.wav",
+      "vo_t2b_line": "assets/Audio/vo_t2b_line.wav",
+      "vo_t2b_prompt": "assets/Audio/vo_t2b_prompt.wav",
+      "vo_t2b_summary": "assets/Audio/vo_t2b_summary.wav",
+      "vo_t3a_ask1": "assets/Audio/vo_t3a_ask1.wav",
+      "vo_t3a_d1": "assets/Audio/vo_t3a_d1.wav",
+      "vo_t3a_early1": "assets/Audio/vo_t3a_early1.wav",
+      "vo_t3a_line": "assets/Audio/vo_t3a_line.wav",
+      "vo_t3a_summary": "assets/Audio/vo_t3a_summary.wav",
+      "vo_t3b_ask1": "assets/Audio/vo_t3b_ask1.wav",
+      "vo_t3b_d1": "assets/Audio/vo_t3b_d1.wav",
+      "vo_t3b_early1": "assets/Audio/vo_t3b_early1.wav",
+      "vo_t3b_line": "assets/Audio/vo_t3b_line.wav",
+      "vo_t3b_summary": "assets/Audio/vo_t3b_summary.wav",
       "vo_try_again": "assets/Audio/vo_try_again.ogg",
-      "vo_why_akhbaar": "assets/Audio/vo_why_akhbaar.ogg",
-      "vo_why_aur": "assets/Audio/vo_why_aur.ogg",
-      "vo_why_chaay": "assets/Audio/vo_why_chaay.ogg",
-      "vo_why_daant": "assets/Audio/vo_why_daant.ogg",
-      "vo_why_dadi3": "assets/Audio/vo_why_dadi3.ogg",
-      "vo_why_jaldi": "assets/Audio/vo_why_jaldi.ogg",
-      "vo_why_phir": "assets/Audio/vo_why_phir.ogg",
-      "vo_why_sonu": "assets/Audio/vo_why_sonu.ogg",
-      "vo_why_subah": "assets/Audio/vo_why_subah.ogg",
-      "vo_why_vah2": "assets/Audio/vo_why_vah2.ogg",
+      "vo_why_akhbaar": "assets/Audio/vo_why_akhbaar.wav",
+      "vo_why_aur": "assets/Audio/vo_why_aur.wav",
+      "vo_why_chaay": "assets/Audio/vo_why_chaay.wav",
+      "vo_why_daant": "assets/Audio/vo_why_daant.wav",
+      "vo_why_dadi3": "assets/Audio/vo_why_dadi3.wav",
+      "vo_why_jaldi": "assets/Audio/vo_why_jaldi.wav",
+      "vo_why_phir": "assets/Audio/vo_why_phir.wav",
+      "vo_why_sonu": "assets/Audio/vo_why_sonu.wav",
+      "vo_why_subah": "assets/Audio/vo_why_subah.wav",
+      "vo_why_vah2": "assets/Audio/vo_why_vah2.wav",
       "sfx_celebrate": "assets/Audio/sfx_celebrate.ogg",
       "sfx_correct": "assets/Audio/sfx_correct.ogg",
       "sfx_wrong": "assets/Audio/sfx_wrong.ogg",
@@ -7548,14 +7588,14 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_g4_hint2_all": "assets/Audio/vo_g4_hint2_all.wav"
     },
     "audio_text": {
-      "vo_t1_w1": "यह है दौड़ना।",
-      "vo_t1_c1": "दौड़ना एक काम है। राजू दौड़ता है।",
-      "vo_t1_w2": "यह है नाचना।",
-      "vo_t1_c2": "नाचना एक काम है। मीना नाचती है।",
-      "vo_t1_w3": "यह है लिखना।",
-      "vo_t1_c3": "लिखना एक काम है। सीमा लिखती है।",
-      "vo_t1_w4": "यह है तैरना।",
-      "vo_t1_c4": "तैरना एक काम है। सोनू तैरता है।",
+      "vo_t1_w1": "दौड़ना।",
+      "vo_t1_c1": "दौड़ना शब्द एक काम बताता है। राजू दौड़ता है।",
+      "vo_t1_w2": "नाचना।",
+      "vo_t1_c2": "नाचना शब्द एक काम बताता है। मीना नाचती है।",
+      "vo_t1_w3": "लिखना।",
+      "vo_t1_c3": "लिखना शब्द एक काम बताता है। सीमा लिखती है।",
+      "vo_t1_w4": "तैरना।",
+      "vo_t1_c4": "तैरना शब्द एक काम बताता है। सोनू तैरता है।",
       "vo_t1_prompt": "आइए, देखें कि काम वाले शब्द क्या होते हैं।",
       "vo_name_jaati_hai": "जाती है",
       "vo_t2a_d1": "जाती है, यह बताता है कि मीना क्या करती है। यह काम वाला शब्द है।",
@@ -7708,7 +7748,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gx_s5": "तीन पड़ाव पार करके खज़ाना ढूँढ़िए। हर बार काम वाला शब्द चुनिए।",
       "vo_gx_wrong1": "यह नाम वाला शब्द है।",
       "vo_gx_wrong2": "कौन सा शब्द काम बता रहा है?",
-      "vo_cel_prompt": "बहुत बढ़िया, दोस्त! आपने काम वाले शब्द पहचानना सीख लिया!",
+      "vo_cel_prompt": "बहुत बढ़िया, दोस्त! तुमने कमाल कर दिया!",
       "vo_landing": "नमस्ते दोस्त, मैं हूँ स्विफ्टी। आज हम काम वाले शब्दों के बारे में जानेंगे।",
       "vo_try_again": "एक बार फिर सुनिए।",
       "vo_pt_tutorial": "चलिए, शुरू करें!",
@@ -7762,46 +7802,46 @@ function mountSwiftpalPlatform(root,config,notify){
     "audio_ext": "ogg",
     "img_ext": "png",
     "audio_dur": {
-      "vo_cel_prompt": 4.131,
-      "vo_g1_correct": 2.811,
-      "vo_g1_hint1": 3.171,
-      "vo_g1_hint2": 4.171,
-      "vo_g1_hint3": 3.971,
-      "vo_g1_prompt": 2.171,
-      "vo_g2_correct": 2.771,
-      "vo_g2_hint1": 2.451,
-      "vo_g2_hint2": 4.171,
-      "vo_g2_hint3": 3.691,
-      "vo_g2_prompt": 2.171,
-      "vo_g3_correct": 3.731,
-      "vo_g3_hint1": 3.931,
-      "vo_g3_hint2": 3.691,
-      "vo_g3_line": 3.171,
-      "vo_g3_prompt": 2.891,
-      "vo_g4_hint1": 3.931,
+      "vo_cel_prompt": 3.92,
+      "vo_g1_correct": 3.2,
+      "vo_g1_hint1": 4.04,
+      "vo_g1_hint2": 4.64,
+      "vo_g1_hint3": 4.16,
+      "vo_g1_prompt": 2.68,
+      "vo_g2_correct": 3.6,
+      "vo_g2_hint1": 4.04,
+      "vo_g2_hint2": 4.64,
+      "vo_g2_hint3": 4.88,
+      "vo_g2_prompt": 2.68,
+      "vo_g3_correct": 4.56,
+      "vo_g3_hint1": 4.92,
+      "vo_g3_hint2": 3.64,
+      "vo_g3_line": 3.76,
+      "vo_g3_prompt": 3.84,
+      "vo_g4_hint1": 5.4,
       "vo_g4_hint2": 2.611,
-      "vo_g4_prompt": 3.611,
-      "vo_g5_hint1": 2.811,
-      "vo_g5_hint2": 2.811,
-      "vo_g5_prompt": 3.891,
-      "vo_g6_correct": 4.171,
-      "vo_g6_hint1": 4.931,
-      "vo_g6_hint2": 3.171,
-      "vo_g6_line": 6.931,
-      "vo_g6_prompt": 3.371,
+      "vo_g4_prompt": 3.92,
+      "vo_g5_hint1": 2.92,
+      "vo_g5_hint2": 3.16,
+      "vo_g5_prompt": 4.32,
+      "vo_g6_correct": 4.32,
+      "vo_g6_hint1": 4.92,
+      "vo_g6_hint2": 3.64,
+      "vo_g6_line": 7.36,
+      "vo_g6_prompt": 3.92,
       "vo_g7_correct": 3.371,
-      "vo_g7_hint1": 4.811,
-      "vo_g7_hint2": 3.691,
-      "vo_g7_hint3": 4.891,
-      "vo_g7_post": 0.731,
-      "vo_g7_pre": 2.011,
+      "vo_g7_hint1": 5.08,
+      "vo_g7_hint2": 4.32,
+      "vo_g7_hint3": 4.96,
+      "vo_g7_post": 0.96,
+      "vo_g7_pre": 2.76,
       "vo_g7_prompt": 3.691,
       "vo_g8_correct": 3.171,
-      "vo_g8_hint1": 4.811,
-      "vo_g8_hint2": 3.691,
-      "vo_g8_hint3": 4.771,
-      "vo_g8_post": 0.971,
-      "vo_g8_pre": 1.491,
+      "vo_g8_hint1": 5.08,
+      "vo_g8_hint2": 4.32,
+      "vo_g8_hint3": 5.24,
+      "vo_g8_post": 1.04,
+      "vo_g8_pre": 1.92,
       "vo_g8_prompt": 3.691,
       "vo_gx_ok1": 1.611,
       "vo_gx_ok2": 2.771,
@@ -7827,119 +7867,119 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gx_s5": 4.971,
       "vo_gx_wrong1": 1.571,
       "vo_gx_wrong2": 2.211,
-      "vo_hub_prompt": 3.131,
-      "vo_hub_summary": 5.651,
-      "vo_hub_w1": 0.891,
-      "vo_hub_w2": 1.291,
-      "vo_hub_w3": 0.971,
-      "vo_hub_w4": 1.171,
-      "vo_hub_w5": 1.291,
-      "vo_keep_g4_chhata": 4.371,
-      "vo_keep_g4_gend": 4.171,
-      "vo_landing": 5.251,
-      "vo_name_baang_deta_hai": 1.411,
-      "vo_name_banati_hain": 1.171,
-      "vo_name_bhaunkta_hai": 1.371,
-      "vo_name_chadhta_hai": 1.051,
-      "vo_name_chhata": 1.011,
-      "vo_name_dhona": 0.971,
-      "vo_name_gend": 0.931,
-      "vo_name_ghaas_charti_hai": 1.571,
-      "vo_name_ghar": 0.931,
-      "vo_name_ghonsla": 1.211,
-      "vo_name_jaati_hai": 1.211,
-      "vo_name_jhoolna": 0.971,
-      "vo_name_khata_hai": 1.171,
-      "vo_name_khelte": 0.971,
-      "vo_name_kitab": 1.051,
-      "vo_name_kursi": 0.931,
-      "vo_name_naashta_karta_hai": 1.531,
-      "vo_name_naav": 1.251,
-      "vo_name_nahata_hai": 1.251,
-      "vo_name_padhti_hain": 1.051,
-      "vo_name_patang": 1.091,
-      "vo_name_patthar": 1.011,
-      "vo_name_ped": 0.731,
-      "vo_name_peena": 1.051,
-      "vo_name_rona": 0.891,
-      "vo_name_saaf_karta_hai": 1.371,
-      "vo_name_udti": 0.811,
-      "vo_name_uthta_hai": 1.131,
-      "vo_ok_g4_dhona": 2.531,
-      "vo_ok_g4_rona": 2.811,
-      "vo_ok_g5_baang_deta_hai": 3.211,
-      "vo_ok_g5_bhaunkta_hai": 2.931,
-      "vo_ok_g5_ghaas_charti_hai": 2.851,
-      "vo_pt_guided": 1.92,
-      "vo_pt_practice": 4.531,
+      "vo_hub_prompt": 3.68,
+      "vo_hub_summary": 5.32,
+      "vo_hub_w1": 1.44,
+      "vo_hub_w2": 1.36,
+      "vo_hub_w3": 1.4,
+      "vo_hub_w4": 1.52,
+      "vo_hub_w5": 1.4,
+      "vo_keep_g4_chhata": 5.28,
+      "vo_keep_g4_gend": 5.36,
+      "vo_landing": 5.92,
+      "vo_name_baang_deta_hai": 1.72,
+      "vo_name_banati_hain": 1.48,
+      "vo_name_bhaunkta_hai": 1.32,
+      "vo_name_chadhta_hai": 1.36,
+      "vo_name_chhata": 1.28,
+      "vo_name_dhona": 1.2,
+      "vo_name_gend": 1.16,
+      "vo_name_ghaas_charti_hai": 1.84,
+      "vo_name_ghar": 1.12,
+      "vo_name_ghonsla": 1.36,
+      "vo_name_jaati_hai": 1.52,
+      "vo_name_jhoolna": 1.48,
+      "vo_name_khata_hai": 1.4,
+      "vo_name_khelte": 1.28,
+      "vo_name_kitab": 1.2,
+      "vo_name_kursi": 1.24,
+      "vo_name_naashta_karta_hai": 1.68,
+      "vo_name_naav": 1.2,
+      "vo_name_nahata_hai": 1.56,
+      "vo_name_padhti_hain": 1.44,
+      "vo_name_patang": 1.08,
+      "vo_name_patthar": 1.2,
+      "vo_name_ped": 1.08,
+      "vo_name_peena": 1.16,
+      "vo_name_rona": 1.36,
+      "vo_name_saaf_karta_hai": 1.52,
+      "vo_name_udti": 1.04,
+      "vo_name_uthta_hai": 1.4,
+      "vo_ok_g4_dhona": 3.32,
+      "vo_ok_g4_rona": 3.32,
+      "vo_ok_g5_baang_deta_hai": 3.76,
+      "vo_ok_g5_bhaunkta_hai": 3.52,
+      "vo_ok_g5_ghaas_charti_hai": 3.72,
+      "vo_pt_guided": 2.04,
+      "vo_pt_practice": 4.92,
       "vo_pt_tutorial": 1.8,
-      "vo_rev_g3_banati_hain": 5.571,
-      "vo_rev_g3_padhti_hain": 5.771,
-      "vo_rev_g4_dhona": 3.531,
-      "vo_rev_g4_rona": 3.771,
-      "vo_rev_g5_baang_deta_hai": 5.051,
-      "vo_rev_g5_bhaunkta_hai": 5.091,
-      "vo_rev_g5_ghaas_charti_hai": 4.731,
-      "vo_rev_g6_naashta_karta_hai": 6.891,
-      "vo_rev_g6_nahata_hai": 5.211,
-      "vo_rev_g6_saaf_karta_hai": 5.171,
-      "vo_rev_g6_uthta_hai": 5.611,
-      "vo_sent_g7_ghonsla": 2.531,
-      "vo_sent_g7_ped": 3.291,
-      "vo_sent_g7_udti": 2.731,
-      "vo_sent_g8_khelte": 2.211,
-      "vo_sent_g8_naav": 2.011,
-      "vo_sent_g8_patthar": 2.291,
-      "vo_t1_c1": 3.091,
-      "vo_t1_c2": 3.891,
-      "vo_t1_c3": 2.891,
-      "vo_t1_c4": 3.491,
-      "vo_t1_prompt": 3.051,
-      "vo_t1_w1": 1.971,
-      "vo_t1_w2": 1.691,
-      "vo_t1_w3": 1.491,
-      "vo_t1_w4": 2.131,
-      "vo_t2a_d1": 4.811,
-      "vo_t2a_line": 1.931,
-      "vo_t2a_prompt": 3.571,
-      "vo_t2a_summary": 3.731,
-      "vo_t2b_d1": 4.891,
-      "vo_t2b_line": 1.931,
-      "vo_t2b_prompt": 1.731,
-      "vo_t2b_summary": 4.051,
-      "vo_t3a_ask1": 1.811,
-      "vo_t3a_d1": 3.771,
-      "vo_t3a_early1": 2.131,
-      "vo_t3a_line": 2.091,
-      "vo_t3a_summary": 3.971,
-      "vo_t3b_ask1": 1.851,
-      "vo_t3b_d1": 3.491,
-      "vo_t3b_early1": 1.931,
-      "vo_t3b_line": 2.051,
-      "vo_t3b_summary": 3.331,
+      "vo_rev_g3_banati_hain": 6.28,
+      "vo_rev_g3_padhti_hain": 6.0,
+      "vo_rev_g4_dhona": 3.92,
+      "vo_rev_g4_rona": 3.84,
+      "vo_rev_g5_baang_deta_hai": 5.52,
+      "vo_rev_g5_bhaunkta_hai": 5.44,
+      "vo_rev_g5_ghaas_charti_hai": 5.56,
+      "vo_rev_g6_naashta_karta_hai": 7.04,
+      "vo_rev_g6_nahata_hai": 6.88,
+      "vo_rev_g6_saaf_karta_hai": 6.16,
+      "vo_rev_g6_uthta_hai": 5.72,
+      "vo_sent_g7_ghonsla": 2.8,
+      "vo_sent_g7_ped": 3.0,
+      "vo_sent_g7_udti": 3.0,
+      "vo_sent_g8_khelte": 2.56,
+      "vo_sent_g8_naav": 2.44,
+      "vo_sent_g8_patthar": 2.76,
+      "vo_t1_c1": 4.6,
+      "vo_t1_c2": 4.64,
+      "vo_t1_c3": 5.28,
+      "vo_t1_c4": 4.68,
+      "vo_t1_prompt": 3.4,
+      "vo_t1_w1": 1.24,
+      "vo_t1_w2": 1.32,
+      "vo_t1_w3": 1.36,
+      "vo_t1_w4": 1.28,
+      "vo_t2a_d1": 5.8,
+      "vo_t2a_line": 2.56,
+      "vo_t2a_prompt": 3.76,
+      "vo_t2a_summary": 3.68,
+      "vo_t2b_d1": 6.08,
+      "vo_t2b_line": 2.24,
+      "vo_t2b_prompt": 2.52,
+      "vo_t2b_summary": 4.115,
+      "vo_t3a_ask1": 3.0,
+      "vo_t3a_d1": 4.12,
+      "vo_t3a_early1": 2.68,
+      "vo_t3a_line": 2.44,
+      "vo_t3a_summary": 4.185,
+      "vo_t3b_ask1": 2.6,
+      "vo_t3b_d1": 4.0,
+      "vo_t3b_early1": 2.76,
+      "vo_t3b_line": 2.08,
+      "vo_t3b_summary": 4.115,
       "vo_try_again": 1.371,
-      "vo_why_akhbaar": 3.051,
-      "vo_why_aur": 2.931,
-      "vo_why_chaay": 3.131,
-      "vo_why_daant": 2.971,
-      "vo_why_dadi3": 3.051,
-      "vo_why_jaldi": 2.811,
-      "vo_why_phir": 3.211,
-      "vo_why_sonu": 3.251,
-      "vo_why_subah": 2.931,
-      "vo_why_vah2": 2.931,
+      "vo_why_akhbaar": 3.72,
+      "vo_why_aur": 3.24,
+      "vo_why_chaay": 3.36,
+      "vo_why_daant": 3.6,
+      "vo_why_dadi3": 3.8,
+      "vo_why_jaldi": 3.52,
+      "vo_why_phir": 3.32,
+      "vo_why_sonu": 3.6,
+      "vo_why_subah": 3.72,
+      "vo_why_vah2": 3.4,
       "sfx_celebrate": 1.09,
       "sfx_correct": 0.85,
       "sfx_wrong": 0.72,
       "sfx_tap": 0.1,
       "sfx_pop": 0.425,
-      "vo_sentence_instruction": 4.4,
-      "vo_g7_demo_intro": 4.44,
-      "vo_g7_demo_question": 2.688,
-      "vo_g7_demo_recap": 1.757,
-      "vo_shabash": 1.53,
-      "vo_g7_demo_nudge": 1.589,
-      "vo_g4_hint2_all": 5.225,
+      "vo_sentence_instruction": 4.32,
+      "vo_g7_demo_intro": 4.36,
+      "vo_g7_demo_question": 3.32,
+      "vo_g7_demo_recap": 2.56,
+      "vo_shabash": 1.84,
+      "vo_g7_demo_nudge": 2.2,
+      "vo_g4_hint2_all": 5.8,
       "sfx_bg_music": 17.162
     }
   },
@@ -7990,10 +8030,10 @@ function mountSwiftpalPlatform(root,config,notify){
         ],
         "no_heading": true,
         "word_onsets": [
-          1.16,
-          0.78,
-          0.76,
-          1.24
+          0.3,
+          0.27,
+          0.33,
+          0.26
         ]
       }
     },
@@ -8621,11 +8661,11 @@ function mountSwiftpalPlatform(root,config,notify){
             }
           },
           "cues": [
-            0,
-            0.45,
-            0.95,
-            1.2,
-            1.75
+            0.26,
+            0.8,
+            1.3,
+            1.54,
+            1.98
           ]
         }
       }
@@ -8854,124 +8894,124 @@ function mountSwiftpalPlatform(root,config,notify){
   "word_cues": {
     "line": {
       "vo_t2a_line": [
-        0.22,
-        0.66,
-        1.1,
-        1.62
+        0.29,
+        1.17,
+        1.62,
+        2.17
       ],
       "vo_t2b_line": [
-        0.26,
-        0.7,
-        1.17,
-        1.7
+        0.27,
+        0.91,
+        1.39,
+        1.87
       ],
       "vo_t3a_line": [
-        0.16,
-        0.88,
-        1.15,
-        1.33,
-        1.85
+        0.27,
+        0.91,
+        1.28,
+        1.46,
+        2.01
       ],
       "vo_t3b_line": [
         0.26,
-        0.85,
-        1.23,
-        1.83
+        0.88,
+        1.22,
+        1.74
       ],
       "vo_g3_line": [
-        0.25,
-        0.7,
-        0.98,
-        1.81,
-        1.96,
-        2.41,
-        2.88
+        0.29,
+        0.82,
+        1.1,
+        2.15,
+        2.37,
+        2.88,
+        3.35
       ],
       "vo_g6_line": [
-        0.29,
-        0.76,
-        1.13,
-        1.56,
-        2.04,
-        2.54,
-        2.68,
-        2.99,
-        4.02,
-        4.16,
-        4.74,
-        5.43,
-        5.62,
-        5.74,
-        6.63
+        0.28,
+        0.72,
+        1.08,
+        1.6,
+        2.08,
+        2.58,
+        2.74,
+        3.15,
+        4.32,
+        4.46,
+        5.07,
+        5.73,
+        5.86,
+        6.04,
+        7.04
       ]
     },
     "summary": {
       "vo_t2a_summary": [
-        2.76,
-        3.47
+        2.65,
+        3.32
       ],
       "vo_t2b_summary": [
-        3.18,
-        3.83
+        3.09,
+        3.62
       ],
       "vo_t3a_summary": [
-        3.05,
-        3.71
+        3.02,
+        3.76
       ],
       "vo_t3b_summary": [
-        2.51,
-        3.09
+        3.09,
+        3.62
       ]
     },
     "sentence": {
       "G7": [
-        0.26,
-        0.85,
-        1.48,
-        1.78,
-        2.2
+        0.3,
+        1.06,
+        1.72,
+        1.96,
+        2.31
       ],
       "G8": [
-        0.24,
-        0.7,
-        1.24,
-        1.42,
-        1.8
+        0.3,
+        0.82,
+        1.44,
+        1.65,
+        2.04
       ]
     },
     "labels": {},
     "cat": {
       "vo_t1_c1": [
-        0.26,
-        0.76,
-        1.79,
-        2.28,
-        2.7,
-        2.85
+        0.27,
+        0.98,
+        3.09,
+        3.54,
+        4.12,
+        4.27
       ],
       "vo_t1_c2": [
-        0.25,
-        1.09,
-        2.2,
-        2.85,
-        3.46,
-        3.6
+        0.29,
+        0.94,
+        3.02,
+        3.68,
+        4.16,
+        4.3
       ],
       "vo_t1_c3": [
-        0.26,
-        0.72,
-        1.74,
-        2.18,
-        2.58,
-        2.7
+        0.27,
+        0.94,
+        3.43,
+        4.26,
+        4.82,
+        4.97
       ],
       "vo_t1_c4": [
-        0.29,
-        0.78,
-        2.07,
-        2.63,
-        3.08,
-        3.25
+        0.24,
+        0.8,
+        3.0,
+        3.77,
+        4.2,
+        4.35
       ]
     }
   }
@@ -11468,10 +11508,10 @@ function lessonMotion(img){
 }
 /* HAND NUDGE WAITS FOR «… पर टैप कीजिए». The hand (#nudgeHand) is kept hidden while Swiftee is speaking,
    and appears when the clip reaches its tap sentence. TAP_ONSETS: seconds into each clip where the
-   «X पर टैप कीजिए» sentence starts, measured from the recordings (speech envelope; for two-sentence
+   «X पर टैप कीजिए» sentence starts, measured from the 28 Dec recordings (speech envelope; for two-sentence
    clips, the pause before the last sentence). Re-measure if a clip is re-recorded. With no voice
    playing (an idle cue), the hand shows as before. */
-const TAP_ONSETS = {"vo_t3a_ask1": 0.23, "vo_t3a_early1": 0.14, "vo_t3b_ask1": 0.18, "vo_t3b_early1": 0.17, "vo_g1_prompt": 0.13, "vo_g1_hint1": 1.25, "vo_g1_hint2": 0.26, "vo_g1_hint3": 2.62, "vo_g2_prompt": 0.22, "vo_g2_hint1": 0.92, "vo_g2_hint2": 0.24, "vo_g2_hint3": 2.18, "vo_rev_g3_banati_hain": 3.7, "vo_rev_g3_padhti_hain": 4.22, "vo_g3_prompt": 0.13, "vo_rev_g6_uthta_hai": 4.02, "vo_rev_g6_saaf_karta_hai": 3.5, "vo_rev_g6_nahata_hai": 4.03, "vo_rev_g6_naashta_karta_hai": 4.43, "vo_g6_prompt": 0.2, "vo_g7_hint3": 3.35, "vo_g8_hint3": 3.24};
+const TAP_ONSETS = {"vo_t3a_ask1": 0.28, "vo_t3a_early1": 0.27, "vo_t3b_ask1": 0.29, "vo_t3b_early1": 0.29, "vo_g1_prompt": 0.28, "vo_g1_hint1": 1.88, "vo_g1_hint2": 0.3, "vo_g1_hint3": 2.39, "vo_g2_prompt": 0.28, "vo_g2_hint1": 1.88, "vo_g2_hint2": 0.3, "vo_g2_hint3": 2.58, "vo_rev_g3_banati_hain": 4.41, "vo_rev_g3_padhti_hain": 4.36, "vo_g3_prompt": 0.28, "vo_rev_g6_uthta_hai": 4.11, "vo_rev_g6_saaf_karta_hai": 4.26, "vo_rev_g6_nahata_hai": 4.8, "vo_rev_g6_naashta_karta_hai": 4.61, "vo_g6_prompt": 0.33, "vo_g7_hint3": 3.06, "vo_g8_hint3": 3.53};
 (function tapHandGate(){
   let shownAt = 0, revealed = false, wasShown = false, watched = null;
   (function frame(){ check(); requestAnimationFrame(frame); })();
@@ -11489,7 +11529,8 @@ const TAP_ONSETS = {"vo_t3a_ask1": 0.23, "vo_t3a_early1": 0.14, "vo_t3b_ask1": 0
         const id = playing ? decodeURIComponent((a.src || "").split("/").pop() || "").replace(/\.[a-z0-9]+(\?.*)?$/i, "") : "";
         const busy = typeof _voiceBusy === "function" ? _voiceBusy() : (typeof isPlaying !== "undefined" && isPlaying);
         let hide;
-        if(playing && id in TAP_ONSETS) hide = a.currentTime < TAP_ONSETS[id];
+        if(nh.classList.contains("nh-demo")) hide = false;   /* a demo hand shows at once (page 10) */
+        else if(playing && id in TAP_ONSETS) hide = a.currentTime < TAP_ONSETS[id];
         else if(playing || busy) hide = true;
         else hide = performance.now() - shownAt < 450;
         if(!hide) revealed = true;
@@ -11504,8 +11545,9 @@ const SCENE_VIDEOS = {
   scn_sonu_subah: { src: "assets/video/sonu_subah.mp4", segs: [[0, 2], [2, 4], [4, 6], [6, 8.04]],
     words: { 0:0, 1:0, 2:0, 3:0, 5:1, 6:1, 7:1, 8:2, 9:2, 11:3, 12:3, 13:3 }, actions: 4,
     /* the story clip and when each scene's words begin in it (s), from word_cues.line.vo_g6_line:
-       «सोनू…उठता है।» 0.29 · «वह दाँत साफ़ करता है» 2.54 · «और नहाता है।» 4.02 · «फिर…नाश्ता करता है।» 5.43 · end 6.93 */
-    sync: { clip: "vo_g6_line", starts: [0.29, 2.54, 4.02, 5.43], end: 6.93 } },
+       «सोनू…उठता है।» 0.28 · «वह दाँत साफ़ करता है» 2.58 · «और नहाता है।» 4.32 · «फिर…नाश्ता करता है।» 5.73 · end 7.34
+       (28 Dec recording) */
+    sync: { clip: "vo_g6_line", starts: [0.28, 2.58, 4.32, 5.73], end: 7.34 } },
 };
 /* The video waits on its first frame until the story is read. While the story clip plays, the video
    follows its clock: each scene plays at the speed that makes it end as its line ends. Tapping a word
@@ -11560,6 +11602,61 @@ new MutationObserver(()=> document.querySelectorAll("video.lesson-video:not([dat
 /* GIFs that stay on their first frame and play one loop on cue (review 26 Dec).
    ms = one loop, from the GIF's frame delays. clip: plays as that VO starts. start: plays when the
    page opens. after_correct: plays again once the right-answer feedback has finished. */
+/* Title screen (review 28 Dec): the cover plays once - it moves while the greeting plays and stops for
+   good when the Play button appears (the button waits hidden, .sg-waiting, until then). If the
+   greeting never plays, it stops 8 s after the page opens. */
+(function coverOnce(){
+  const b = document.getElementById("sgBtn"); if(!b) return;
+  let seenWaiting = b.classList.contains("sg-waiting");
+  const still = ()=>{ document.body.classList.add("cover-still"); mo.disconnect(); };
+  const mo = new MutationObserver(()=>{
+    if(b.classList.contains("sg-waiting")){ seenWaiting = true; return; }
+    if(seenWaiting) still();
+  });
+  mo.observe(b, { attributes: true, attributeFilter: ["class"] });
+  setTimeout(()=>{ if(!document.body.classList.contains("cover-still") && !b.classList.contains("sg-waiting")) still(); }, 8000);
+})();
+/* Page 10 (review 28 Dec): before the child's turn, a see-through copy of a right card glides with the
+   hand from the tray to a clip, waits there a moment and fades - it shows the move without making it. */
+function ghostSortDemo(tile, zone, done){
+  const nh = $("nudgeHand"), sw = document.querySelector(".slide-stage");
+  if(!tile || !zone || !nh || !sw || typeof nh.animate !== "function" ||
+     (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ done(); return; }
+  if(typeof stopNudge === "function") stopNudge();
+  const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+  const s = sw.getBoundingClientRect();
+  const box = el => { const r = el.getBoundingClientRect();
+    return { x:(r.left - s.left)/scale, y:(r.top - s.top)/scale, w:r.width/scale, h:r.height/scale }; };
+  const t = box(tile), z = box(zone);
+  const ghost = tile.cloneNode(true);
+  ghost.removeAttribute("id"); ghost.classList.remove("is-reading", "is-nudge"); ghost.classList.add("rs-ghost");
+  ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, { position:"absolute", left:t.x + "px", top:t.y + "px", width:t.w + "px", height:t.h + "px",
+    margin:"0", pointerEvents:"none", zIndex:String((parseInt(getComputedStyle(nh).zIndex, 10) || 50) - 1) });
+  sw.appendChild(ghost);
+  const dx = z.x + z.w/2 - (t.x + t.w/2), dy = z.y + z.h/2 - (t.y + t.h/2);
+  const hx = t.x + t.w/2 - 48, hy = t.y + t.h/2 - 8;     /* the fingertip on the card's middle */
+  nh.classList.remove("nh-cursor", "nh-wait"); nh.style.left = hx + "px"; nh.style.top = hy + "px";
+  nh.classList.add("nh-demo", "show");
+  const D = 2800, at = (o, a, b, c)=> Object.assign({ offset:o }, a, b, c);
+  const ga = ghost.animate([
+    at(0,   { transform:"translate(0,0) scale(1)" },              { opacity:0 }),
+    at(.16, { transform:"translate(0,0) scale(1.05)" },           { opacity:.62 }),
+    at(.66, { transform:`translate(${dx}px,${dy}px) scale(1.05)` }, { opacity:.62 }),
+    at(.84, { transform:`translate(${dx}px,${dy}px) scale(1.05)` }, { opacity:.62 }),
+    at(1,   { transform:`translate(${dx}px,${dy}px) scale(.96)` },  { opacity:0 }) ],
+    { duration:D, easing:"ease-in-out", fill:"forwards" });
+  const ha = nh.animate([
+    at(0,   { left:hx + "px", top:hy + "px" }), at(.16, { left:hx + "px", top:hy + "px" }),
+    at(.66, { left:hx + dx + "px", top:hy + dy + "px" }), at(1, { left:hx + dx + "px", top:hy + dy + "px" }) ],
+    { duration:D, easing:"ease-in-out" });
+  state._handTravel = ha;
+  let over = false;
+  const finish = ()=>{ if(over) return; over = true; ga.cancel(); ghost.remove(); nh.classList.remove("nh-demo");
+    if(state._handTravel === ha){ state._handTravel = null; if(typeof stopNudge === "function") stopNudge(); else nh.classList.remove("show"); }
+    done(); };
+  ha.onfinish = finish; ha.oncancel = finish;
+}
 const GIF_ONCE = {
   scn_meena_walks_to_school: { gif: "assets/Images/scn_meena_walks_to_school.gif", ms: 4530, clip: "vo_t2a_line" },
   scn_rohan_khana_animated: { gif: "assets/Images/scn_rohan_khana_animated.gif", ms: 2400, clip: "vo_t2b_line" },
@@ -19943,7 +20040,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         return f;
       });
 
-      /* vo_t1_cN says «दौड़ना एक काम है। राजू दौड़ता है।»: the word, a gap, then the sentence */
+      /* vo_t1_cN says «दौड़ना शब्द एक काम बताता है। राजू दौड़ता है।»: the word, a gap, then the sentence */
       const sayCat = (i, next)=>{
         const c = d.cards[i], cat = cards[i].querySelector(".rp-cat");
         if(cat && !cat.querySelector(".cat-w"))
@@ -20590,7 +20687,10 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       /* prompt, then every card's name in tray order; no grabs until the names are read */
       const mineIdx = state.idx;
       lockInput(host, true);
-      if(d.silent_options) sayPrompt(()=>{ if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); });
+      /* the prompt, then (review 28 Dec) the hand shows the move once with a see-through card, then the child's turn */
+      if(d.silent_options) sayPrompt(()=>{ if(state.idx !== mineIdx) return;
+        ghostSortDemo(tiles[d.cards.findIndex(c => c.bin)], zones[0], ()=>{
+          if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); }); });
       else sayPrompt(()=> liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: tiles[i] })),
         (it)=> it.el.classList.add("is-reading"),
         ()=>{ if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); }));
