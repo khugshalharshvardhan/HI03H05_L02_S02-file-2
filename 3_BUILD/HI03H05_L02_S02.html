@@ -4645,6 +4645,20 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 /* Page 11: the animal pictures can be tapped to hear the animal. */
 .rp-cliplabel.has-sound{ cursor:pointer; pointer-events:auto; }
 .nudge-hand.nh-wait{ opacity:0 !important; visibility:hidden !important; }
+/* Title screen (review 26 Dec): only the Play button moves - its pulse starts after the greeting VO.
+   Light rays, bubbles, turtle, jellyfish, starfish and the floating cards stay still. */
+#startGate .cv-light, #startGate .cv-sea .reef-bubble{ display:none !important; }
+#startGate :is(.cv-turtle, .cv-turtle-turn, .cv-turtle-turn img, .cv-jelly, .cv-jelly img, .cv-star){ animation:none !important; }
+#startGate .lr-float > .rp-card, body.loaded:not(.rot-blocked) #startGate .lr-float > .rp-card{ animation:none !important; }
+/* ...and the drifting sparkles behind the card and the breathing glow on the title screen */
+body.is-start .sg-sky{ display:none !important; }
+body.is-start .sg-glow{ animation:none !important; }
+/* Title screen (review 28 Dec): the jellyfish bubbles sit higher so they clear Swiftee (left) and the
+   turtle (right); the turtle is a step further forward (it faces left). */
+#startGate .cv-jelly{ bottom:150px; }
+#startGate .cv-jelly.a{ bottom:185px; }
+#startGate .cv-jelly.c{ right:3%; bottom:240px; }
+#startGate .cv-turtle{ left:calc(100% - 350px); }
 /* == S02 ADDITIONS :: END == */
 
 /* Cover title lettering */
@@ -7527,10 +7541,11 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_sentence_instruction": "assets/Audio/vo_sentence_instruction.wav",
       "vo_g3_summary": "assets/Audio/vo_g3_summary.ogg",
       "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
-      "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.ogg",
-      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.ogg",
+      "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.wav",
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav",
       "vo_shabash": "assets/Audio/vo_shabash.wav",
-      "vo_g7_demo_nudge": "assets/Audio/vo_g7_demo_nudge.ogg"
+      "vo_g7_demo_nudge": "assets/Audio/vo_g7_demo_nudge.wav",
+      "vo_g4_hint2_all": "assets/Audio/vo_g4_hint2_all.wav"
     },
     "audio_text": {
       "vo_t1_w1": "यह है दौड़ना।",
@@ -7705,7 +7720,8 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_g7_demo_question": "देखिए, मछली पानी में क्या करती है?",
       "vo_g7_demo_recap": "मछली पानी में तैरती है।",
       "vo_shabash": "शाबाश!",
-      "vo_g7_demo_nudge": "तैरती पर टैप कीजिए।"
+      "vo_g7_demo_nudge": "इस बटन पर टैप करिए।",
+      "vo_g4_hint2_all": "अब सोचिए, इनमें से कौन-सा शब्द काम बताता है? वही क्लिप पर लगाइए।"
     },
     "image": {
       "obj_chhata": "assets/Images/obj_chhata.png",
@@ -7919,7 +7935,11 @@ function mountSwiftpalPlatform(root,config,notify){
       "sfx_pop": 0.425,
       "vo_sentence_instruction": 4.4,
       "vo_g7_demo_intro": 4.44,
+      "vo_g7_demo_question": 2.688,
+      "vo_g7_demo_recap": 1.757,
       "vo_shabash": 1.53,
+      "vo_g7_demo_nudge": 1.589,
+      "vo_g4_hint2_all": 5.225,
       "sfx_bg_music": 17.162
     }
   },
@@ -8319,7 +8339,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "audio": {
         "prompt": "vo_g4_prompt",
         "hint1": "vo_g4_hint1",
-        "hint2": "vo_g4_hint2"
+        "hint2": "vo_g4_hint2_all"
       },
       "data": {
         "hint3_hand": true,
@@ -8371,7 +8391,8 @@ function mountSwiftpalPlatform(root,config,notify){
             "reveal": "vo_rev_g4_dhona",
             "correct": "vo_ok_g4_dhona"
           }
-        ]
+        ],
+        "silent_options": true
       }
     },
     {
@@ -8531,7 +8552,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "सही शब्द से वाक्य पूरा कीजिए।",
       "audio": {
         "prompt": "vo_sentence_instruction",
         "hint1": "vo_g7_hint1",
@@ -8581,7 +8602,7 @@ function mountSwiftpalPlatform(root,config,notify){
           "question": "vo_g7_demo_question",
           "recap": "vo_g7_demo_recap",
           "nudge": "vo_g7_demo_nudge",
-          "instruction_hi": "सही काम वाला शब्द चुनकर वाक्य पूरा कीजिए।",
+          "instruction_hi": "सही शब्द से वाक्य पूरा कीजिए।",
           "replacements": {
             "पेड़": {
               "word": "तैरती",
@@ -11536,6 +11557,55 @@ function bindSceneVideo(v){
 }
 new MutationObserver(()=> document.querySelectorAll("video.lesson-video:not([data-bound])").forEach(bindSceneVideo))
   .observe(document.documentElement, { childList: true, subtree: true });
+/* GIFs that stay on their first frame and play one loop on cue (review 26 Dec).
+   ms = one loop, from the GIF's frame delays. clip: plays as that VO starts. start: plays when the
+   page opens. after_correct: plays again once the right-answer feedback has finished. */
+const GIF_ONCE = {
+  scn_meena_walks_to_school: { gif: "assets/Images/scn_meena_walks_to_school.gif", ms: 4530, clip: "vo_t2a_line" },
+  scn_rohan_khana_animated: { gif: "assets/Images/scn_rohan_khana_animated.gif", ms: 2400, clip: "vo_t2b_line" },
+  scn_bachche_maidan: { gif: "assets/Images/lesson-motion/bachche_maidan.gif", ms: 2660, start: true, after_correct: true },
+};
+const gifStill = k => "assets/Images/lesson-motion/stills/" + GIF_ONCE[k].gif.split("/").pop().replace(/\.gif$/, ".png");
+const _gifBlobs = {};
+function playGifOnce(el){
+  const k = el.dataset.gifOnce, cfg = GIF_ONCE[k]; if(!cfg || !el.isConnected) return;
+  clearTimeout(el._gifTimer);
+  if(el._gifUrl){ URL.revokeObjectURL(el._gifUrl); el._gifUrl = null; }
+  const blob = _gifBlobs[k];
+  const url = blob ? (el._gifUrl = URL.createObjectURL(blob)) : cfg.gif + "?play=" + Date.now();
+  el.onload = ()=>{ el.onload = null; el._gifTimer = setTimeout(()=>{ el.src = gifStill(k);
+    if(el._gifUrl){ URL.revokeObjectURL(el._gifUrl); el._gifUrl = null; } }, cfg.ms - 40); };
+  el.src = url;   /* a fresh URL makes the GIF start again from its first frame */
+}
+(function gifWatch(){
+  const st = new WeakMap();
+  (function tick(){
+    const imgs = document.querySelectorAll("img[data-gif-once]");
+    if(imgs.length){
+      const a = typeof currentAudio !== "undefined" ? currentAudio : null;
+      const playing = !!(a && !a.paused && !a.ended);
+      const id = playing ? decodeURIComponent((a.src || "").split("/").pop() || "").replace(/\.[a-z0-9]+(\?.*)?$/i, "") : "";
+      const busy = typeof _voiceBusy === "function" ? _voiceBusy() : playing;
+      imgs.forEach(el => {
+        const cfg = GIF_ONCE[el.dataset.gifOnce]; if(!cfg) return;
+        let s = st.get(el);
+        if(!s){ s = { clipOn: false, started: false, after: false, idleSince: 0 }; st.set(el, s);
+          if(!_gifBlobs[el.dataset.gifOnce]) fetch(cfg.gif).then(r => r.ok ? r.blob() : null)
+            .then(b => { if(b) _gifBlobs[el.dataset.gifOnce] = b; }).catch(()=>{}); }
+        if(el.closest("[hidden]") || !el.getClientRects().length) return;
+        if(cfg.clip){ const on = id === cfg.clip; if(on && !s.clipOn) playGifOnce(el); s.clipOn = on; }
+        if(cfg.start && !s.started && el.complete){ s.started = true; playGifOnce(el); }
+        if(cfg.after_correct && !s.after){
+          const done = el.closest(".sc-stage")?.querySelector(".sc-card.sc-done");
+          if(done && !busy){ if(!s.idleSince) s.idleSince = performance.now();
+            if(performance.now() - s.idleSince > 350){ s.after = true; playGifOnce(el); } }
+          else s.idleSince = 0;
+        }
+      });
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
 function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
   if(img && SCENE_VIDEOS[img] && frameClass === "lesson-scene-photo")
     return '<span class="lesson-photo lesson-scene-photo has-video"><video class="lesson-video" data-scene="' + img + '" src="' +
@@ -11545,7 +11615,10 @@ function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
   const r = PHOTO_AR[img];
   /* Page 14: the children's scene is the animated GIF the team supplied (replaces the ball-pass motion). */
   if(frameClass === "lesson-scene-photo" && img === "scn_bachche_maidan")
-    return '<span class="lesson-photo lesson-scene-photo"><img class="' + imageClass + '" src="assets/Images/lesson-motion/bachche_maidan.gif" alt=""></span>';
+    return '<span class="lesson-photo lesson-scene-photo"><img class="' + imageClass + '" src="' + gifStill(img) + '" data-gif-once="' + img + '" alt=""></span>';
+  if(frameClass === "lesson-scene-photo" && GIF_ONCE[img])
+    return '<span class="lesson-photo lesson-scene-photo' + (r ? ' has-ar" style="--ar:' + r : "") + '">' +
+      foreground.replace(/src="[^"]*"/, 'src="' + gifStill(img) + '" data-gif-once="' + img + '"') + "</span>";
   const motion = frameClass === "lesson-scene-photo" ? lessonMotion(img) : "";
   return '<span class="lesson-photo ' + frameClass + (r ? ' has-ar" style="--ar:' + r : "") + '">' + foreground + motion + "</span>";
 }
@@ -20407,10 +20480,13 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         host: host,
         scope: (k)=> String(k),
         shake: (k)=> shakeEl(tiles[k]),
-        hint2: (k, t, done)=>{
+        hint2: (k, t, done)=> d.silent_options
+          ? liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: tiles[i] })),
+              (it)=> it.el.classList.add("is-reading"), ()=> say(A(slide, "hint2"), done))
+          : (()=>{
           const el = tiles[k]; el.classList.add("is-reading");
           sayCardWord(clip(d.cards[k].audio), el, ()=>{ el.classList.remove("is-reading"); say(A(slide, "hint2"), done); });
-        },
+        })(),
         reveal: (k, t, done)=>{
           const pre = [];
           let tgt = k;
@@ -20514,7 +20590,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       /* prompt, then every card's name in tray order; no grabs until the names are read */
       const mineIdx = state.idx;
       lockInput(host, true);
-      sayPrompt(()=> liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: tiles[i] })),
+      if(d.silent_options) sayPrompt(()=>{ if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); });
+      else sayPrompt(()=> liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: tiles[i] })),
         (it)=> it.el.classList.add("is-reading"),
         ()=>{ if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); }));
       setTimeout(()=>{ if(state.idx === mineIdx && !armed){ lockInput(host, false); armed = true; hints.arm(); } }, 30000);

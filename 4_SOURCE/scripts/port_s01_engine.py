@@ -106,6 +106,11 @@ def build_card(s01_card):
     for sid in ("G7", "G8"):
         by[sid]["prompt_hi"] = text[instr]
         by[sid]["audio"]["prompt"] = instr
+    # Review (26 Dec): G7's heading is shorter; its instruction VO stays the shared one
+    by["G7"]["prompt_hi"] = "सही शब्द से वाक्य पूरा कीजिए।"
+    # Review (26 Dec): G4 - the children read the options themselves; hint 2 reads them all, then asks
+    by["G4"]["audio"]["hint2"] = vo("vo_g4_hint2_all", "अब सोचिए, इनमें से कौन-सा शब्द काम बताता है? वही क्लिप पर लगाइए।", "wav")
+    by["G4"]["data"]["silent_options"] = True
     # S01 review: a summary after the free hunt on the first practice sentence
     # (until it is recorded the page ends on its own praise line, vo_g3_correct)
     g3 = vo("vo_g3_summary", "इस वाक्य में दो काम वाले शब्द हैं—बनाती हैं और पढ़ती हैं।")
@@ -126,8 +131,8 @@ def build_card(s01_card):
         "question": vo("vo_g7_demo_question", "देखिए, मछली पानी में क्या करती है?"),
         "recap": vo("vo_g7_demo_recap", "मछली पानी में तैरती है।"),
         # S01 review (15 Dec): the child taps the example's answer; the hand only points at it
-        "nudge": vo("vo_g7_demo_nudge", "तैरती पर टैप कीजिए।"),
-        "instruction_hi": "सही काम वाला शब्द चुनकर वाक्य पूरा कीजिए।",
+        "nudge": vo("vo_g7_demo_nudge", "इस बटन पर टैप करिए।"),
+        "instruction_hi": "सही शब्द से वाक्य पूरा कीजिए।",
         "replacements": {
             "पेड़": {"word": "तैरती", "img": "obj_tairna", "emoji": "🏊"},
             "उड़ती": {"word": "किताब", "img": "obj_kitab", "emoji": "📕"},
@@ -472,6 +477,20 @@ body:has(.stage.game-on) .stage.game-on{ background:transparent; }
 /* Page 11: the animal pictures can be tapped to hear the animal. */
 .rp-cliplabel.has-sound{ cursor:pointer; pointer-events:auto; }
 .nudge-hand.nh-wait{ opacity:0 !important; visibility:hidden !important; }
+/* Title screen (review 26 Dec): only the Play button moves - its pulse starts after the greeting VO.
+   Light rays, bubbles, turtle, jellyfish, starfish and the floating cards stay still. */
+#startGate .cv-light, #startGate .cv-sea .reef-bubble{ display:none !important; }
+#startGate :is(.cv-turtle, .cv-turtle-turn, .cv-turtle-turn img, .cv-jelly, .cv-jelly img, .cv-star){ animation:none !important; }
+#startGate .lr-float > .rp-card, body.loaded:not(.rot-blocked) #startGate .lr-float > .rp-card{ animation:none !important; }
+/* ...and the drifting sparkles behind the card and the breathing glow on the title screen */
+body.is-start .sg-sky{ display:none !important; }
+body.is-start .sg-glow{ animation:none !important; }
+/* Title screen (review 28 Dec): the jellyfish bubbles sit higher so they clear Swiftee (left) and the
+   turtle (right); the turtle is a step further forward (it faces left). */
+#startGate .cv-jelly{ bottom:150px; }
+#startGate .cv-jelly.a{ bottom:185px; }
+#startGate .cv-jelly.c{ right:3%; bottom:240px; }
+#startGate .cv-turtle{ left:calc(100% - 350px); }
 /* == S02 ADDITIONS :: END == */
 
 /* Cover title lettering */
@@ -676,6 +695,55 @@ function bindSceneVideo(v){
 }
 new MutationObserver(()=> document.querySelectorAll("video.lesson-video:not([data-bound])").forEach(bindSceneVideo))
   .observe(document.documentElement, { childList: true, subtree: true });
+/* GIFs that stay on their first frame and play one loop on cue (review 26 Dec).
+   ms = one loop, from the GIF's frame delays. clip: plays as that VO starts. start: plays when the
+   page opens. after_correct: plays again once the right-answer feedback has finished. */
+const GIF_ONCE = {
+  scn_meena_walks_to_school: { gif: "assets/Images/scn_meena_walks_to_school.gif", ms: 4530, clip: "vo_t2a_line" },
+  scn_rohan_khana_animated: { gif: "assets/Images/scn_rohan_khana_animated.gif", ms: 2400, clip: "vo_t2b_line" },
+  scn_bachche_maidan: { gif: "assets/Images/lesson-motion/bachche_maidan.gif", ms: 2660, start: true, after_correct: true },
+};
+const gifStill = k => "assets/Images/lesson-motion/stills/" + GIF_ONCE[k].gif.split("/").pop().replace(/\.gif$/, ".png");
+const _gifBlobs = {};
+function playGifOnce(el){
+  const k = el.dataset.gifOnce, cfg = GIF_ONCE[k]; if(!cfg || !el.isConnected) return;
+  clearTimeout(el._gifTimer);
+  if(el._gifUrl){ URL.revokeObjectURL(el._gifUrl); el._gifUrl = null; }
+  const blob = _gifBlobs[k];
+  const url = blob ? (el._gifUrl = URL.createObjectURL(blob)) : cfg.gif + "?play=" + Date.now();
+  el.onload = ()=>{ el.onload = null; el._gifTimer = setTimeout(()=>{ el.src = gifStill(k);
+    if(el._gifUrl){ URL.revokeObjectURL(el._gifUrl); el._gifUrl = null; } }, cfg.ms - 40); };
+  el.src = url;   /* a fresh URL makes the GIF start again from its first frame */
+}
+(function gifWatch(){
+  const st = new WeakMap();
+  (function tick(){
+    const imgs = document.querySelectorAll("img[data-gif-once]");
+    if(imgs.length){
+      const a = typeof currentAudio !== "undefined" ? currentAudio : null;
+      const playing = !!(a && !a.paused && !a.ended);
+      const id = playing ? decodeURIComponent((a.src || "").split("/").pop() || "").replace(/\.[a-z0-9]+(\?.*)?$/i, "") : "";
+      const busy = typeof _voiceBusy === "function" ? _voiceBusy() : playing;
+      imgs.forEach(el => {
+        const cfg = GIF_ONCE[el.dataset.gifOnce]; if(!cfg) return;
+        let s = st.get(el);
+        if(!s){ s = { clipOn: false, started: false, after: false, idleSince: 0 }; st.set(el, s);
+          if(!_gifBlobs[el.dataset.gifOnce]) fetch(cfg.gif).then(r => r.ok ? r.blob() : null)
+            .then(b => { if(b) _gifBlobs[el.dataset.gifOnce] = b; }).catch(()=>{}); }
+        if(el.closest("[hidden]") || !el.getClientRects().length) return;
+        if(cfg.clip){ const on = id === cfg.clip; if(on && !s.clipOn) playGifOnce(el); s.clipOn = on; }
+        if(cfg.start && !s.started && el.complete){ s.started = true; playGifOnce(el); }
+        if(cfg.after_correct && !s.after){
+          const done = el.closest(".sc-stage")?.querySelector(".sc-card.sc-done");
+          if(done && !busy){ if(!s.idleSince) s.idleSince = performance.now();
+            if(performance.now() - s.idleSince > 350){ s.after = true; playGifOnce(el); } }
+          else s.idleSince = 0;
+        }
+      });
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
 function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
   if(img && SCENE_VIDEOS[img] && frameClass === "lesson-scene-photo")
     return '<span class="lesson-photo lesson-scene-photo has-video"><video class="lesson-video" data-scene="' + img + '" src="' +
@@ -685,7 +753,10 @@ function lessonPhoto(img, emoji, imageClass, emojiClass, frameClass){
   const r = PHOTO_AR[img];
   /* Page 14: the children's scene is the animated GIF the team supplied (replaces the ball-pass motion). */
   if(frameClass === "lesson-scene-photo" && img === "scn_bachche_maidan")
-    return '<span class="lesson-photo lesson-scene-photo"><img class="' + imageClass + '" src="assets/Images/lesson-motion/bachche_maidan.gif" alt=""></span>';
+    return '<span class="lesson-photo lesson-scene-photo"><img class="' + imageClass + '" src="' + gifStill(img) + '" data-gif-once="' + img + '" alt=""></span>';
+  if(frameClass === "lesson-scene-photo" && GIF_ONCE[img])
+    return '<span class="lesson-photo lesson-scene-photo' + (r ? ' has-ar" style="--ar:' + r : "") + '">' +
+      foreground.replace(/src="[^"]*"/, 'src="' + gifStill(img) + '" data-gif-once="' + img + '"') + "</span>";
   const motion = frameClass === "lesson-scene-photo" ? lessonMotion(img) : "";
   return '<span class="lesson-photo ' + frameClass + (r ? ' has-ar" style="--ar:' + r : "") + '">' + foreground + motion + "</span>";
 }
@@ -919,6 +990,25 @@ def port_engine(html, card):
                 'if(wasGuided) setTimeout(unlock, Math.max(900, soundUntil - Date.now()));\n'
                 '            else setTimeout(()=> say(clip("vo_shabash"), unlock), Math.max(0, soundUntil - Date.now() + 150));',
                 "G5 animal sounds: wait before shabash")
+    # Review (26 Dec), G4: no option names read aloud - the children read the cards themselves.
+    #   Hint 2 reads every option, then asks which one names a काम (vo_g4_hint2_all).
+    html = edit(html, """        hint2: (k, t, done)=>{
+          const el = tiles[k]; el.classList.add("is-reading");""", """        hint2: (k, t, done)=> d.silent_options
+          ? liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: tiles[i] })),
+              (it)=> it.el.classList.add("is-reading"), ()=> say(A(slide, "hint2"), done))
+          : (()=>{
+          const el = tiles[k]; el.classList.add("is-reading");""", "G4 hint2 reads all options: open")
+    html = edit(html, """say(A(slide, "hint2"), done); });
+        },
+        reveal: (k, t, done)=>{
+          const pre = [];""", """say(A(slide, "hint2"), done); });
+        })(),
+        reveal: (k, t, done)=>{
+          const pre = [];""", "G4 hint2 reads all options: close")
+    html = edit(html, """      lockInput(host, true);
+      sayPrompt(()=> liveSeq(""", """      lockInput(host, true);
+      if(d.silent_options) sayPrompt(()=>{ if(state.idx !== mineIdx) return; lockInput(host, false); armed = true; hints.arm(); });
+      else sayPrompt(()=> liveSeq(""", "G4 silent options")
     html = edit(html, "const _EXPLAIN_CONFETTI = { T1:1, T2:1, T3:1 };",
                 "const _EXPLAIN_CONFETTI = { T1:1, T2a:1, T2b:1, T3a:1, T3b:1 };   /* S02 ids: T2, T3 are split into a/b */",
                 "explanation confetti ids")

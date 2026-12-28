@@ -287,6 +287,47 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06324f;tou
 @keyframes chestPop{from{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}}
 #finale .wave{position:absolute;left:90px;top:300px;width:300px;animation:waveIn 1s cubic-bezier(.3,1.3,.5,1) .5s both}
 @keyframes waveIn{from{transform:translateX(-500px) rotate(-12deg)}}
+/* level 3: each word lights up and pulses as it is read */
+#sentence .w{display:inline-block;margin:0 .06em;transition:color .2s}
+#sentence .w.now{color:#ffe27a;animation:wordPulse .32s ease-in-out infinite alternate;text-shadow:0 0 14px #ffe27a99}
+#sentence .w.read{color:#fff}
+#sentence .blank.w.now{color:#ffe27a}
+@keyframes wordPulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+/* ending: the treasure chest sinks in, a tap fires the laser, it opens */
+#treasure{position:absolute;z-index:11;width:250px;height:250px;margin:0;padding:0;border:0;background:none;cursor:pointer;
+  transform:translate(-50%,-50%);pointer-events:auto;outline:none;-webkit-tap-highlight-color:transparent}
+#treasure img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 10px 14px #0008)}
+#treasure .closed{width:240px}
+#treasure .open{width:270px;opacity:0}
+#treasure .glow{position:absolute;left:50%;top:58%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;
+  background:radial-gradient(circle,#ffe58a88,#ffcf4a33 45%,transparent 70%);opacity:0;pointer-events:none}
+#treasure.ready .closed{animation:chestWait 1.4s ease-in-out infinite}
+#treasure.ready .glow{animation:chestGlow 1.4s ease-in-out infinite alternate}
+@keyframes chestWait{0%,100%{transform:translateX(-50%) rotate(0)}12%{transform:translateX(-50%) rotate(-4deg)}24%{transform:translateX(-50%) rotate(4deg)}36%{transform:translateX(-50%) rotate(0)}}
+@keyframes chestGlow{from{opacity:.25;transform:scale(.85)}to{opacity:.9;transform:scale(1.05)}}
+#treasure .rays{position:absolute;left:50%;top:55%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(#ffe9a055 0 8deg,transparent 8deg 20deg);mask-image:radial-gradient(circle,#000 18%,transparent 66%);
+  -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 66%)}
+#treasure.opened .rays{opacity:1;animation:raysSpin 14s linear infinite;transition:opacity .5s}
+#treasure.opened .glow{opacity:1;transition:opacity .4s}
+.passer{position:absolute;left:0;top:0;z-index:9;pointer-events:none}
+.passer img{display:block;width:100%;filter:drop-shadow(0 6px 8px #0005)}
+.passer.floor{z-index:7}
+.p.spot{font:900 64px/1 sans-serif;color:#ffe27a;text-shadow:0 3px 0 #9a6200,0 0 16px #ffcf4a;z-index:20}
+/* the chest is drawn at an angle: its keyhole plate is at 37.7% across, 50.8% down the art (240x197, bottom of a
+   250px box) = (95.5px, 153px); the lock body (centre 38px across, 64px down at 76px wide) hangs on it */
+#treasure .padlock{position:absolute;left:50%;margin-left:-29.5px;top:89px;width:76px;transform:translateX(-50%);transform-origin:50% 8%;overflow:visible;filter:drop-shadow(0 4px 5px #0007)}
+#treasure .padlock .shackle,#treasure .padlock .lbody{transform-box:fill-box;transform-origin:50% 50%}
+#treasure .padlock .crack{opacity:0;transition:opacity .15s}
+#treasure .padlock.cracked .crack{opacity:1}
+#treasure .mystery{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:900 64px/1 sans-serif;color:#ffe27a;
+  text-shadow:0 3px 0 #9a6200,0 0 18px #ffcf4a;pointer-events:none}
+#treasure.ready .padlock{animation:lockSwing 1.4s ease-in-out infinite}
+@keyframes lockSwing{0%,100%{transform:translateX(-50%) rotate(0)}15%{transform:translateX(-50%) rotate(-9deg)}30%{transform:translateX(-50%) rotate(7deg)}45%{transform:translateX(-50%) rotate(0)}}
+#treasure.ready .mystery{animation:mysteryBob 1.1s ease-in-out infinite alternate}
+@keyframes mysteryBob{from{transform:translateX(-50%) translateY(0) rotate(-8deg)}to{transform:translateX(-50%) translateY(-12px) rotate(8deg)}}
+.loot{position:absolute;z-index:13;pointer-events:none;width:84px;filter:drop-shadow(0 0 12px #fff3b0)}
+@media (prefers-reduced-motion:reduce){#treasure.ready .closed,#treasure.ready .glow,#treasure.opened .rays,#sentence .w.now{animation:none}}
 #again{position:absolute;right:50px;bottom:40px;width:130px;height:130px;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;display:none}
 #again img{width:100%;height:100%}
 .confetti{position:absolute;width:16px;height:24px;top:-30px;z-index:60;pointer-events:none;animation:fall linear forwards}
@@ -370,7 +411,7 @@ const params=new URLSearchParams(location.search);
 
 /* ===== audio: existing files where they fit, the rest synthesised (spec section 6 lists the final .ogg names) ===== */
 let muted=false;
-const SFX={};['burst','celebrate','level_done','tap'].forEach(n=>{SFX[n]=new Audio(`assets/kriya_mela/sfx/sfx_${n}.ogg`)});
+const SFX={};['burst','celebrate','level_done','tap','correct','wrong','whoosh','word_fly','next','play'].forEach(n=>{SFX[n]=new Audio(`assets/kriya_mela/sfx/sfx_${n}.ogg`)});
 function sfx(n,v=.6){if(muted)return;try{const a=SFX[n].cloneNode();a.volume=v;a.play().catch(()=>{})}catch(e){}}
 const bgm=new Audio('assets/kriya_mela/sfx/bgm_map.ogg');bgm.loop=true;bgm.volume=.18;
 let AC=null;
@@ -382,8 +423,9 @@ function tone({type='sine',f0=440,f1=f0,dur=.2,vol=.15,delay=0,attack=.006}){con
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05)}
 let noiseBuf=null;
+function noiseBuffer(c){if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
 function noise({dur=.3,vol=.15,f0=800,f1=f0,q=1,kind='bandpass',delay=0,attack=.01}){const c=ac();if(!c||muted)return;
-  if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  noiseBuffer(c);
   const t=c.currentTime+delay,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
   s.buffer=noiseBuf;f.type=kind;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -393,18 +435,69 @@ const SYN={
   radar(){for(let i=0;i<3;i++)tone({type:'triangle',f0:900+i*220,f1:1000+i*220,dur:.07,vol:.04,delay:i*.07})},
   tap(){tone({type:'square',f0:1100,f1:800,dur:.04,vol:.04})},
   charge(){tone({type:'sawtooth',f0:220,f1:1300,dur:.18,vol:.035});noise({dur:.18,vol:.05,f0:600,f1:3000,q:2})},
-  fire(){tone({type:'square',f0:1500,f1:260,dur:.22,vol:.06});tone({f0:2400,f1:600,dur:.18,vol:.05});noise({dur:.12,vol:.06,f0:4000,kind:'highpass'})},
+  fire(){laserZap()},
   impact(){noise({dur:.16,vol:.16,f0:1800,f1:500,q:1});tone({f0:320,f1:140,dur:.16,vol:.1})},
   pop(){for(let i=0;i<6;i++)tone({type:'triangle',f0:1800+Math.random()*2200,f1:2600+Math.random()*1800,dur:.09,vol:.05,delay:i*.03});noise({dur:.08,vol:.1,f0:5000,kind:'highpass'})},
   chime(){[784,988,1318].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.35,vol:.07,delay:i*.09}))},
   progress(){tone({type:'triangle',f0:1046,f1:1568,dur:.16,vol:.07})},
-  shield(){tone({f0:1900,f1:1850,dur:.45,vol:.06});tone({f0:2850,f1:2800,dur:.35,vol:.035});tone({type:'triangle',f0:600,f1:1400,dur:.14,vol:.05})},
-  damage(){tone({f0:150,f1:60,dur:.26,vol:.18});noise({dur:.16,vol:.08,f0:500,f1:200,kind:'lowpass'})},
+  shield(){ricochet();tone({f0:1900,f1:1850,dur:.45,vol:.06});tone({f0:2850,f1:2800,dur:.35,vol:.035});tone({type:'triangle',f0:600,f1:1400,dur:.14,vol:.05})},
+  damage(){hullHit()},
   hiss(){noise({dur:.7,vol:.045,f0:5000,f1:2500,kind:'highpass',attack:.05})},
   repair(){for(let i=0;i<3;i++)tone({type:'square',f0:420,f1:300,dur:.035,vol:.04,delay:i*.08});[1046,1318,1568].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.2,vol:.05,delay:.26+i*.07}))},
   hint(){tone({f0:660,dur:.18,vol:.06});tone({f0:880,dur:.22,vol:.06,delay:.14})},
   swim(){noise({dur:1.25,vol:.075,f0:900,f1:190,kind:'lowpass',attack:.16})},
+  blub(){for(let i=0;i<3;i++)tone({f0:260+Math.random()*160,f1:620+Math.random()*300,dur:.09,vol:.05,delay:i*.07+Math.random()*.03})},
+  thud(){tone({f0:120,f1:45,dur:.4,vol:.2});noise({dur:.35,vol:.09,f0:400,f1:120,kind:'lowpass'})},
+  laser(){tone({type:'sawtooth',f0:1800,f1:900,dur:.55,vol:.05});tone({type:'square',f0:2400,f1:1400,dur:.5,vol:.03});noise({dur:.5,vol:.05,f0:5000,kind:'highpass'})},
+  creak(){tone({type:'sawtooth',f0:180,f1:330,dur:.5,vol:.05});tone({type:'triangle',f0:90,f1:160,dur:.5,vol:.06})},
+  treasure(){[523,659,784,1046,1318,1568].forEach((f,i)=>tone({type:'triangle',f0:f,dur:.45,vol:.07,delay:i*.08}))},
 };
+/* LASER: two detuned saws through a resonant filter that sweeps down, a vibrato "pew" on top and a bright
+   crack at the start - a proper sci-fi shot. */
+function laserZap(vol=1){const c=ac();if(!c||muted)return;const t=c.currentTime;
+  try{const out=c.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.11*vol,t+.006);out.gain.exponentialRampToValueAtTime(.0001,t+.42);out.connect(c.destination);
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=7;bp.frequency.setValueAtTime(3600,t);bp.frequency.exponentialRampToValueAtTime(380,t+.36);bp.connect(out);
+    [-14,14].forEach(dt=>{const o=c.createOscillator();o.type='sawtooth';o.detune.value=dt;o.frequency.setValueAtTime(1180,t);o.frequency.exponentialRampToValueAtTime(120,t+.36);o.connect(bp);o.start(t);o.stop(t+.45)});
+    const pew=c.createOscillator(),pg=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+    pew.type='sine';pew.frequency.setValueAtTime(2100,t);pew.frequency.exponentialRampToValueAtTime(260,t+.3);
+    lfo.frequency.value=38;lg.gain.value=90;lfo.connect(lg).connect(pew.frequency);
+    pg.gain.setValueAtTime(0,t);pg.gain.linearRampToValueAtTime(.07*vol,t+.005);pg.gain.exponentialRampToValueAtTime(.0001,t+.32);
+    pew.connect(pg).connect(c.destination);pew.start(t);lfo.start(t);pew.stop(t+.35);lfo.stop(t+.35);
+  }catch(e){}
+  noise({dur:.07,vol:.07*vol,f0:6000,kind:'highpass',attack:.002})}
+/* the beam held on a target: an electric hum with a fast tremolo */
+function laserHum(dur=.5){const c=ac();if(!c||muted)return;const t=c.currentTime;
+  try{const g=c.createGain(),trem=c.createOscillator(),tg=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.04);g.gain.setValueAtTime(.045,t+dur-.08);g.gain.linearRampToValueAtTime(0,t+dur);
+    trem.frequency.value=24;tg.gain.value=.02;trem.connect(tg).connect(g.gain);g.connect(c.destination);
+    [180,271,362].forEach(f=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;o.connect(lp).connect(g);o.start(t);o.stop(t+dur+.02)});
+    trem.start(t);trem.stop(t+dur+.02)}catch(e){}
+  for(let i=0;i<5;i++)noise({dur:.03,vol:.04,f0:2500+Math.random()*3000,q:4,delay:Math.random()*dur})}
+/* the ray glancing off the shield: a quick metallic "pyoww" */
+function ricochet(){tone({f0:3400,f1:700,dur:.28,vol:.05});tone({type:'triangle',f0:2600,f1:520,dur:.3,vol:.035,delay:.02})}
+/* the bounced ray hitting the hull: metal clang (inharmonic partials), a deep thump and an electric crackle */
+function hullHit(){
+  [[523,.9,.06],[1392,.7,.045],[2289,.5,.035],[3170,.35,.025],[4210,.25,.02]].forEach(([f,d,v])=>tone({f0:f,f1:f*.985,dur:d,vol:v,attack:.002}));
+  tone({f0:120,f1:42,dur:.34,vol:.22});noise({dur:.18,vol:.09,f0:600,f1:180,kind:'lowpass'});
+  for(let i=0;i<7;i++)noise({dur:.025+Math.random()*.03,vol:.06,f0:2600+Math.random()*2800,q:5,delay:.04+Math.random()*.32,attack:.002})}
+/* the padlock breaking */
+function lockBreak(){[[880,.6,.06],[2340,.45,.04],[3520,.3,.03]].forEach(([f,d,v])=>tone({f0:f,f1:f*.97,dur:d,vol:v,attack:.002}));
+  noise({dur:.12,vol:.12,f0:3000,f1:900,q:2});tone({type:'square',f0:300,f1:90,dur:.12,vol:.05,delay:.05})}
+
+/* the submarine's motor: a low hum that rises while it moves and when it swims to a new area */
+let engine=null;
+function engineOn(){const c=ac();if(!c||engine)return;
+  try{const src=c.createBufferSource();src.buffer=noiseBuffer(c);src.loop=true;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;f.Q.value=2;
+    const o=c.createOscillator();o.type='triangle';o.frequency.value=48;const og=c.createGain();og.gain.value=.5;
+    const g=c.createGain();g.gain.value=0;
+    src.connect(f).connect(g);o.connect(og).connect(g);g.connect(c.destination);src.start();o.start();
+    engine={c,g,f,o}}catch(e){}}
+function engineLevel(speed){if(!engine)return;const {c,g,f,o}=engine,t=c.currentTime;
+  const on=!muted&&audioOn&&!document.hidden&&c.state==='running';
+  const k=Math.min(1,speed/260);
+  g.gain.setTargetAtTime(on?.014+.04*k+.05*swimBoost:0,t,.18);
+  f.frequency.setTargetAtTime(220+520*k+700*swimBoost,t,.2);
+  o.frequency.setTargetAtTime(46+26*k+30*swimBoost,t,.2)}
 
 /* ===== voice: one Hindi voice, no overlaps, music ducks while it speaks ===== */
 let hiVoice=null;
@@ -423,7 +516,7 @@ function say(text){
 }
 function hush(){try{speechSynthesis.cancel()}catch(e){}}
 let audioOn=false;
-function unlockAudio(){ac();if(!audioOn){audioOn=true;bgm.play().catch(()=>{audioOn=false})}}
+function unlockAudio(){ac();engineOn();if(!audioOn){audioOn=true;bgm.play().catch(()=>{audioOn=false})}}
 addEventListener('pointerdown',unlockAudio,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();hush()}else if(audioOn)bgm.play().catch(()=>{})});
 
@@ -560,7 +653,7 @@ async function fillBlank(source,word){
     const rect=source.getBoundingClientRect(),origin=stage.getBoundingClientRect();
     const from={x:(rect.left+rect.width/2-origin.left)/K,y:(rect.top+rect.height/2-origin.top)/K};
     const flight=document.createElement('div');flight.className='free-word';flight.textContent=word;stage.appendChild(flight);
-    flight.style.left=flight.style.top='0';flight.style.zIndex='35';
+    flight.style.left=flight.style.top='0';flight.style.zIndex='35';sfx('word_fly',.4);
     try{
       await tween(880,t=>{
         const target=blank.getBoundingClientRect(),field=stage.getBoundingClientRect();
@@ -575,6 +668,47 @@ async function fillBlank(source,word){
   if(!blank.isConnected)return;
   blank.textContent=word;blank.removeAttribute('aria-label');blank.classList.add('filled');
   SYN.progress();
+}
+
+/* Level 3, after the right bubble: the finished sentence is read word by word. Each word has its own
+   recorded clip (assets/kriya_mela/vo_words); the word lights up and pulses exactly while its clip plays.
+   A word without a clip (or a clip that will not play) is spoken by the device voice instead. */
+const WORD_VO_DIR='assets/kriya_mela/vo_words/';
+const WORD_VO={'रीना':'reena','किताब':'kitaab','पढ़ती है':'padhti_hai','मोहन':'mohan','गेंद':'gend','से':'se',
+  'खेलता है':'khelta_hai','बच्चा':'bachcha','पानी':'paani','पीता है':'peeta_hai','राधा':'radha','चित्र':'chitra',
+  'बनाती है':'banati_hai','चिड़िया':'chidiya','आकाश':'aakash','में':'mein','उड़ती है':'udti_hai'};
+const wordClips={};
+function wordClip(w){const f=WORD_VO[w];if(!f)return null;
+  if(!wordClips[f]){const a=new Audio(WORD_VO_DIR+f+'.wav');a.preload='auto';wordClips[f]=a}return wordClips[f]}
+LEVELS[2].questions.forEach(x=>x.sentence.replace(/[।]/g,'').split(' ').concat([x.answer]).forEach(wordClip));   // load them early
+function playWord(w){
+  return new Promise(resolve=>{
+    const a=wordClip(w);
+    if(!a||muted){say(w).then(resolve);return}
+    let over=false;const done=()=>{if(over)return;over=true;clearTimeout(t);a.onended=a.onerror=null;resolve()};
+    const t=setTimeout(done,2500);                       // never hangs on a clip that stalls
+    a.onended=done;a.onerror=()=>{if(over)return;over=true;clearTimeout(t);say(w).then(resolve)};
+    try{a.currentTime=0}catch(e){}
+    a.volume=1;a.play().catch(()=>a.onerror&&a.onerror());
+  });
+}
+async function readSentence(){
+  const host=$('#sentence > span');if(!host)return;
+  const units=[];
+  [...host.childNodes].forEach(n=>{
+    if(n.nodeType===3){const frag=document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).filter(Boolean).forEach(t=>{
+        if(/^[\s।.,!?]+$/.test(t))frag.appendChild(document.createTextNode(t));   // spaces and the full stop are not read
+        else{const w=document.createElement('span');w.className='w';w.textContent=t;frag.appendChild(w);units.push(w)}});
+      n.replaceWith(frag)}
+    else if(n.classList&&n.classList.contains('blank')){n.classList.add('w');units.push(n)}});
+  hush();bgm.volume=.06;
+  for(const w of units){if(!w.isConnected)break;
+    w.classList.add('now');
+    await Promise.all([playWord(w.textContent.replace(/[।]/g,'').trim()),wait(550)]);   // each word stays lit long enough to see its pulse
+    w.classList.remove('now');w.classList.add('read');
+    await wait(110)}
+  bgm.volume=.18;
 }
 
 /* ===== capsules ===== */
@@ -606,7 +740,7 @@ function spawnPods(question,{near=false}={}){
     return p;
   });
   pods.forEach(p=>pickTarget(p,true));
-  SYN.spawn();
+  SYN.spawn();setTimeout(()=>SYN.blub(),near?0:420);
 }
 function placePod(p){p.el.style.transform=`translate(${p.x-p.size/2}px,${p.y-p.size/2}px)`}
 /* Bubbles wander the open water right of the submarine. Each one swims to a random spot, then picks
@@ -763,7 +897,7 @@ async function shoot(p,{auto=false}={}){
   if(busy||!active||p.off||p.dead||(tutorialOn&&!auto))return;
   busy=true;idleT=0;hideHand();hush();pods.forEach(o=>o.el.classList.remove('ann'));
   post('target_tapped',{level:level+1,question:qi+1,word:p.word,attempt:attempts+1,hint:hintLvl});
-  SYN.tap();p.el.classList.add('locked');
+  SYN.tap();sfx('tap',.35);p.el.classList.add('locked');
   clearLineOfFire(p);
   if(pods.some(o=>o.dodge))await wait(140);   // let them swim aside before the emitter fires
   const a0=emAng;
@@ -776,6 +910,7 @@ async function shoot(p,{auto=false}={}){
   const hitPt=()=>{if(p.ok)return{x:p.x,y:p.y};const m=muzzle(),a=Math.atan2(p.y-m.y,p.x-m.x),r=p.size/2+18;return{x:p.x-Math.cos(a)*r,y:p.y-Math.sin(a)*r}};
   await tween(280,t=>{emAng=angTo(p);setEm();const m=muzzle(),e=hitPt();drawRay(ray,line(m,{x:lerp(m.x,e.x,t),y:lerp(m.y,e.y,t)}),t*1.4)},easeOut);
   // hold the beam on the target for a moment so it reads clearly
+  laserHum(.14);
   await tween(90,()=>{emAng=angTo(p);setEm();drawRay(ray,line(muzzle(),hitPt()))});
   p.el.classList.remove('locked');
   if(p.ok)await hitCorrect(p,ray);else await hitWrong(p,ray,hitPt());
@@ -793,7 +928,7 @@ async function trackAnswer(slot,source,word,picture){
   if(!reduced){
     const rect=source.getBoundingClientRect(),origin=stage.getBoundingClientRect();
     const from={x:(rect.left+rect.width/2-origin.left)/K,y:(rect.top+rect.height/2-origin.top)/K};
-    const flight=badge.cloneNode(true);flight.classList.add('flying');stage.appendChild(flight);
+    const flight=badge.cloneNode(true);flight.classList.add('flying');stage.appendChild(flight);sfx('word_fly',.4);
     try{
       await tween(880,t=>{
         const target=slot.getBoundingClientRect(),field=stage.getBoundingClientRect();
@@ -830,7 +965,7 @@ function showTutorialAnswer(p,pic,plate){
     {duration:450,delay:1500,fill:'forwards'}).onfinish=()=>word.remove();
 }
 async function hitCorrect(p,ray){
-  SYN.impact();flash(p.x,p.y);fadeRay(ray);p.el.classList.add('hitglow');
+  SYN.impact();sfx('correct',.45);flash(p.x,p.y);fadeRay(ray);p.el.classList.add('hitglow');
   await wait(100);
   p.dead=true;p.el.style.pointerEvents='none';
   const shell=p.el.querySelector('.shell');shell.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.28)',opacity:0}],{duration:200,fill:'forwards',easing:'ease-out'});
@@ -850,18 +985,19 @@ async function hitCorrect(p,ray){
   if(q.sentence)$('#sentence').classList.add('hit');
   setTimeout(()=>repairOne(),700);
   const praise=PRAISE[(qi+level)%PRAISE.length];
-  const line2=isTut?'बहुत बढ़िया! आपने सही शब्द पहचान लिया।':q.sentence?`${praise} ${q.sentence}`:`${praise} ${p.word} एक काम है।`;
+  const line2=isTut?'बहुत बढ़िया! आपने सही शब्द पहचान लिया।':q.sentence?praise:`${praise} ${p.word} एक काम है।`;
   const spoken=say(line2);
   active=false;busy=false;
   if(isTut){await spoken;return}
   if(guided){guided=false;post('tutorial_completed')}
+  if(q.sentence){await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await readSentence();await wait(250);next();return}
   await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await wait(q.sentence?1000:200);
   next();
 }
 async function hitWrong(p,ray,at){
   // the capsule shields itself and stays intact; the ray bounces back amber
   const sh=document.createElement('div');sh.className='shield';p.el.appendChild(sh);setTimeout(()=>sh.remove(),800);
-  SYN.shield();flash(at.x,at.y,true);fadeRay(ray,160);
+  SYN.shield();sfx('wrong',.4);flash(at.x,at.y,true);fadeRay(ray,160);
   const back=makeRay('amber');
   const bolt=document.createElementNS(SVGNS,'circle');
   bolt.setAttribute('class','bolt');bolt.setAttribute('r','9');back.appendChild(bolt);
@@ -924,6 +1060,7 @@ function hideHand(){handFollow=null;hand.classList.remove('on','tap');document.q
 /* ===== flow ===== */
 function startQuestion(){
   q=LEVELS[level].questions[qi];attempts=0;hintLvl=0;slow=1;idleT=0;busy=false;qStart=performance.now();
+  if(qi>0)sfx('next',.3);
   setRadar(q);spawnPods(q);active=true;
   post('target_presented',{level:level+1,question:qi+1,target:q.answer});
   if(level===0)say(q.answer);
@@ -944,7 +1081,7 @@ function next(){
 function startLevel(i){
   level=i;qi=0;resetTracker();setArea(LEVELS[i].area);
   subY=targetY=clamp(targetY,minY(),maxY());
-  post('level_started',{level:i+1});
+  post('level_started',{level:i+1});if(i===0)sfx('play',.45);
   startQuestion();
 }
 async function swimToArea(area){
@@ -952,7 +1089,7 @@ async function swimToArea(area){
   const fromX=subX,fromY=subY;
   const toX=clamp(fromX+84,44,maxX());
   const leadX=fromX+190;
-  if(!reduced)SYN.swim();
+  if(!reduced)SYN.swim();sfx('whoosh',.5);
   await tween(reduced?460:2400,t=>{
     // Give the swim a clear opening in the current area, then crossfade in motion.
     const blend=easeInOut(reduced?t:clamp((t-.4)/.4,0,1));
@@ -988,16 +1125,158 @@ async function levelDone(){
   startLevel(nextLevel);
   stage.classList.remove('diving');
 }
+/* Ending after the third level. Swiftee swims on for about three seconds: jellyfish drift into the way
+   (the submarine ducks round them), fish, a seahorse, a manta ray and a pufferfish pass, a turtle walks the
+   sea floor. A locked mystery box comes into view and they stop. The child taps it, the laser breaks the
+   lock, the box opens and the treasure comes out. The lesson moves on after that. */
+let ending=false;
+const LM='assets/Images/lesson-motion/',SEA='assets/kriya_mela/sealife/';
+const PADLOCK=`<svg class="padlock" viewBox="0 0 100 124" aria-hidden="true">
+  <g class="shackle"><path d="M27 58V36a23 23 0 0 1 46 0v22" fill="none" stroke="#7d8794" stroke-width="13" stroke-linecap="round"/>
+    <path d="M27 58V36a23 23 0 0 1 46 0v22" fill="none" stroke="#c9d1db" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="lbody"><rect x="10" y="52" width="80" height="66" rx="14" fill="#f2b630" stroke="#9a6200" stroke-width="5"/>
+    <rect x="18" y="58" width="64" height="10" rx="5" fill="#ffd977" opacity=".8"/>
+    <circle cx="50" cy="82" r="9" fill="#5b3800"/><rect x="46" y="86" width="8" height="18" rx="3" fill="#5b3800"/>
+    <path class="crack" d="M50 52l-6 14 8 8-7 12 6 10" fill="none" stroke="#3a2400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+/* The journey is one choreography on one clock (about 4.2 s). Swiftee's height follows a planned weave and
+   every sea creature is timed to cross her path where she has just moved out of its way. Each creature is
+   placed by the time it passes Swiftee (cross, in s), its lane (y) and its speed (v, px/s), so its x is
+   simply where it must be at that moment - nothing reacts or snaps. The locked box arrives on the sea
+   floor as the submarine slows and stops in front of it. */
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function keyPath(keys,t){   // smooth (ease in/out) between [time, value] keys
+  if(t<=keys[0][0])return keys[0][1];
+  for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){const [t0,v0]=keys[i-1],[t1,v1]=keys[i];return lerp(v0,v1,ease((t-t0)/(t1-t0)))}
+  return keys[keys.length-1][1]}
+function journey(box,boxX){
+  const H=viewHeight,floorY=H-62,D=4.2,y0=subY;
+  const UP=H*.29,MID=H*.47,DOWN=H*.66;
+  // Swiftee: rise over the first jellyfish, dive under the second, then settle
+  const path=[[0,y0],[.35,y0],[1.05,UP],[1.75,UP],[2.45,DOWN],[3.2,DOWN],[3.9,MID],[D,MID]];
+  const sx=()=>subX+165;   // where a creature is level with Swiftee
+  const T=(src,o)=>({src,bob:0,w:60,v:430,...o});
+  const cast=[
+    // in the way: on the straight line, so Swiftee goes over / under them
+    T(LM+'jelly-purple.png',{cross:1.4,y:MID+20,w:150,bob:10,v:380}),
+    T(LM+'jelly-blue.png',{cross:2.8,y:UP+10,w:140,bob:10,v:380}),
+    T(LM+'jelly-purple.png',{cross:3.5,y:H*.27,w:96,bob:8,v:360}),
+    // passing by, away from her path
+    ...[0,1,2,3,4].map(i=>T(ART+'fish.png',{cross:1.0+i*.09,y:H*.82+(i%2)*22,w:36,bob:5,v:470})),
+    T(SEA+'carrier_seahorse.png',{cross:2.4,y:H*.20,w:92,bob:12,v:340}),
+    T(ART+'pufferfish.png',{cross:1.55,y:H*.80,w:100,bob:9,v:400}),
+    T(SEA+'carrier_ray.png',{cross:3.1,y:H*.40,w:190,bob:10,v:420}),
+    ...[0,1,2,3].map(i=>T(ART+'fish.png',{cross:2.9+i*.08,y:H*.16+(i%2)*20,w:30,bob:4,v:470})),
+    // on the sea floor
+    T(LM+'turtle-crawl-anchor.png',{cross:2.2,y:floorY-26,w:170,v:230,floor:true,
+      frames:[LM+'turtle-crawl-anchor.png',LM+'turtle-crawl-pull.png',LM+'turtle-crawl-recover.png']}),
+    T(SEA+'friend_starfish.png',{cross:1.8,y:floorY+4,w:66,v:300,floor:true}),
+  ];
+  cast.forEach(c=>{const d=document.createElement('div');d.className='passer'+(c.floor?' floor':'');d.style.width=c.w+'px';
+    d.innerHTML=`<img src="${c.src}" alt="">`;d.style.visibility='hidden';stage.appendChild(d);c.el=d;c.img=d.querySelector('img');c.ph=Math.random()*6});
+  // the box glides in along the floor during the last 1.7 s and stops at boxX
+  const boxIn=[D-1.7,D];
+  if(!reduced)SYN.swim();sfx('whoosh',.5);
+  const homeX=targetX=clamp(subX+90,44,maxX());
+  return new Promise(res=>{const t0=performance.now();
+    (function f(now){const t=Math.min(D,(now-t0)/1000);
+      swimBoost=reduced?0:ease(Math.min(1,t/.6))*(1-ease(clamp((t-(D-1.2))/1.2,0,1)));
+      targetY=keyPath(path,t);targetX=homeX;
+      for(const c of cast){const x=sx()+c.v*(c.cross-t)-c.w/2,on=x<viewWidth+20&&x>-c.w-20;
+        c.el.style.visibility=on?'':'hidden';
+        if(on){const y=c.y-c.w/2+(c.bob?Math.sin(t*3.4+c.ph)*c.bob:0);c.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+          if(c.frames)c.img.src=c.frames[Math.floor(t/.26)%c.frames.length]}}
+      if(box){const k=clamp((t-boxIn[0])/(boxIn[1]-boxIn[0]),0,1);
+        box.style.visibility=t>=boxIn[0]?'':'hidden';
+        box.style.transform=`translate(-50%,-50%) translateX(${((1-(1-k)**3)*-1+1)*(viewWidth+160-boxX)}px)`}
+      if(t<D)requestAnimationFrame(f);
+      else{swimBoost=0;cast.forEach(c=>c.el.remove());if(box)box.style.transform='translate(-50%,-50%)';res()}})(t0)});
+}
+/* Swiftee spots the box: a "!" pops over the submarine */
+function spot(){const p=toStage(170,10);const e=particle('spot',p.x,p.y);e.textContent='!';
+  e.animate([{transform:'translate(-50%,-100%) scale(0)',opacity:0},{transform:'translate(-50%,-100%) scale(1.25)',opacity:1,offset:.25},
+    {transform:'translate(-50%,-100%) scale(1)',opacity:1,offset:.4},{transform:'translate(-50%,-110%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-120%) scale(.8)',opacity:0}],
+    {duration:1500,easing:'ease-out'}).onfinish=()=>e.remove();
+  SYN.hint()}
+async function fireAt(pt){
+  const aim=()=>{const p=toStage(PIVOT.x,PIVOT.y);return clamp(Math.atan2(pt.y-p.y,pt.x-p.x)*180/Math.PI,-55,55)};
+  busy=true;const a0=emAng;
+  await tween(180,t=>{emAng=lerp(a0,aim(),t);setEm()},easeOut);
+  em.classList.add('charge');SYN.charge();
+  await tween(320,()=>{emAng=aim();setEm()});
+  em.classList.remove('charge','fire');void em.offsetWidth;em.classList.add('fire');
+  SYN.fire();bump('recoil');flash(muzzle().x,muzzle().y);
+  const ray=makeRay('');
+  await tween(300,t=>{emAng=aim();setEm();const m=muzzle();drawRay(ray,line(m,{x:lerp(m.x,pt.x,t),y:lerp(m.y,pt.y,t)}),t*1.4)},easeOut);
+  laserHum(.62);
+  await tween(620,t=>{emAng=aim();setEm();drawRay(ray,line(muzzle(),pt),(t*3)%1.2);if(Math.random()<.35)sparks(pt.x,pt.y,2)});
+  fadeRay(ray,260);busy=false;
+}
 async function finale(){
-  finished=true;clearPods();
-  post('game_completed',{levels:3});post('slide_completed');post('complete',{levels:3});
-  const f=document.createElement('div');f.id='finale';
-  f.innerHTML=`<div class="rays"></div><img class="wave" src="${SUB2D}sub_wave.png" alt="हाथ हिलाता सुफ्टी"><img class="chest" src="${ART}chest-open.png" alt="">
-    <button id="again" aria-label="फिर से खेलो"><img src="${UI}btn-play-round.svg" alt=""></button>`;
-  subEl.style.visibility='hidden';$('#radar').style.visibility=$('#sentence').style.visibility=$('#tracker').style.visibility='hidden';
-  stage.appendChild(f);sfx('celebrate',.7);confetti(70);setTimeout(()=>twinkle(viewWidth/2,viewHeight*.56,18,220),600);
-  await say('शाबाश! आपने काम बताने वाले शब्दों को पहचान लिया।');
-  if(!EMBED){const a=$('#again');a.style.display='block';a.onclick=()=>location.reload()}
+  ending=true;active=false;clearPods();hideHand();
+  post('game_completed',{levels:3});
+  $('#radar').style.visibility=$('#sentence').style.visibility=$('#tracker').style.visibility='hidden';
+  targetY=clamp(viewHeight*.45,minY(),maxY());
+  say('शाबाश! आपने तीनों स्तर पूरे कर लिए। चलिए, आगे चलते हैं!');
+  // the locked box lies low on the sea floor; it comes into view at the end of the journey
+  const cx=viewWidth*.68,cy=viewHeight-170;
+  const box=document.createElement('button');box.id='treasure';box.type='button';box.setAttribute('aria-label','ताले वाला रहस्यमयी बक्सा');
+  box.style.left=cx+'px';box.style.top=cy+'px';box.style.visibility='hidden';
+  box.innerHTML=`<span class="rays"></span><span class="glow"></span><img class="closed" src="${ART}chest.png" alt=""><img class="open" src="${ART}chest-open.png" alt="">
+    <span class="mystery">?</span>${PADLOCK}`;
+  stage.appendChild(box);
+  const closed=box.querySelector('.closed'),open=box.querySelector('.open'),lock=box.querySelector('.padlock');
+  await journey(box,cx);
+  // Swiftee sees it, then sinks down to face it
+  spot();await wait(450);
+  const y1=subY,y2=clamp(cy-150,180,viewHeight-150);
+  await tween(reduced?1:1100,t=>{targetY=lerp(y1,y2,ease(t))});
+  twinkle(cx,cy-60,10,120);SYN.radar();
+  box.classList.add('ready');
+  let tapped=false,resolveTap;const tap=new Promise(r=>resolveTap=r);
+  const go=()=>{if(tapped)return;tapped=true;unlockAudio();hush();resolveTap()};
+  box.addEventListener('click',go);
+  const showHand=()=>{if(tapped)return;placeHand(cx+30,cy+70);hand.classList.add('on','tap')};
+  (async()=>{await say('अरे! यह देखिए, एक रहस्यमयी बक्सा! इस पर ताला लगा है। बक्से पर टैप कीजिए।');showHand();
+    for(let i=0;i<2&&!tapped;i++){await Promise.race([tap,wait(9000)]);if(!tapped){showHand();await say('ताला तोड़ने के लिए बक्से पर टैप कीजिए।')}}
+    await Promise.race([tap,wait(8000)]);go()})();   // never a dead end: it opens by itself in the end
+  await tap;
+  box.classList.remove('ready');hideHand();post('treasure_tapped');
+  // the laser hits the lock; it cracks and breaks apart
+  const r=lock.getBoundingClientRect(),o=stage.getBoundingClientRect();
+  const lockPt={x:(r.left+r.width/2-o.left)/K,y:(r.top+r.height*.62-o.top)/K};
+  await fireAt(lockPt);
+  SYN.impact();flash(lockPt.x,lockPt.y);sparks(lockPt.x,lockPt.y,16);
+  lock.classList.add('cracked');
+  await lock.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-10deg)'},{transform:'translateX(-50%) rotate(9deg)'},
+    {transform:'translateX(-50%) rotate(-6deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:reduced?1:380}).finished;
+  lockBreak();flash(lockPt.x,lockPt.y,true);sparks(lockPt.x,lockPt.y,12);
+  const sh=lock.querySelector('.shackle'),lb=lock.querySelector('.lbody');
+  sh.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(60px,-120px) rotate(70deg)',opacity:1,offset:.6},{transform:'translate(90px,-60px) rotate(120deg)',opacity:0}],
+    {duration:reduced?1:800,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});
+  await lb.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(-30px,140px) rotate(-50deg)',opacity:0}],
+    {duration:reduced?1:700,easing:'cubic-bezier(.5,0,.8,.6)',fill:'forwards'}).finished;
+  box.querySelector('.mystery').remove();lock.remove();
+  // it opens: the lid flies up, light pours out, the treasure jumps out
+  SYN.creak();setTimeout(()=>SYN.treasure(),180);sfx('celebrate',.7);
+  closed.style.opacity='0';open.style.opacity='1';box.classList.add('opened');
+  open.animate([{transform:'translateX(-50%) scale(.7,.6)'},{transform:'translateX(-50%) scale(1.12,1.1)',offset:.55},{transform:'translateX(-50%) scale(1)'}],
+    {duration:reduced?1:650,easing:'cubic-bezier(.3,1.4,.5,1)'});
+  burstShell({x:cx,y:cy-10,size:200});
+  const loot=['pearl-shell','star','pearl-shell','star','star'];
+  loot.forEach((n,i)=>{const im=document.createElement('img');im.className='loot';im.src=ART+n+'.png';im.alt='';
+    const a=(-150+i*75)*Math.PI/180,dx=Math.cos(a)*(230+(i%2)*40),dy=-Math.abs(Math.sin(a))*120-170+(i%2)*60;
+    im.style.left=(cx-42)+'px';im.style.top=(cy-60)+'px';stage.appendChild(im);
+    im.animate([{transform:'translate(0,40px) scale(.2)',opacity:0},{transform:`translate(${dx*.6}px,${dy-60}px) scale(1.1) rotate(${i%2?-20:20}deg)`,opacity:1,offset:.55},
+      {transform:`translate(${dx}px,${dy}px) scale(1) rotate(0)`,opacity:1}],{duration:reduced?1:1100,delay:reduced?0:i*90,fill:'forwards',easing:'cubic-bezier(.2,.8,.3,1)'});
+    setTimeout(()=>twinkle(cx-42+dx+42,cy-60+dy+42,6,40),(reduced?0:i*90)+1100)});
+  confetti(70);setTimeout(()=>twinkle(cx,cy-40,18,220),500);
+  bump('happy');face('normal');
+  await say('वाह! खज़ाना मिल गया! आपने काम बताने वाले शब्दों को पहचान लिया।');
+  await wait(600);
+  finished=true;
+  post('slide_completed');post('complete',{levels:3});
+  if(!EMBED){const a=document.createElement('button');a.id='again';a.setAttribute('aria-label','फिर से खेलो');
+    a.innerHTML=`<img src="${UI}btn-play-round.svg" alt="">`;stage.appendChild(a);a.style.display='block';a.onclick=()=>location.reload()}
 }
 
 /* ===== tutorial (spec section 5): ghost hand, then one guided turn ===== */
@@ -1121,7 +1400,7 @@ async function howTo(){
 /* ===== input: drag to steer; a short tap on a capsule fires ===== */
 let ptr=null;
 stage.addEventListener('pointerdown',e=>{
-  if(finished||tutorialOn||diving||ptr)return;
+  if(finished||ending||tutorialOn||diving||ptr)return;
   ptr={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,t:performance.now(),pod:e.target.closest('.pod')?._pod||null,drag:false};
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -1145,7 +1424,7 @@ function steer(dx,dy){
   targetX=clamp(targetX+dx,44,maxX());targetY=clamp(targetY+dy,minY(),maxY());
 }
 addEventListener('keydown',e=>{
-  if(finished||tutorialOn||diving)return;
+  if(finished||ending||tutorialOn||diving)return;
   const step={ArrowUp:[0,-160],ArrowDown:[0,160],ArrowLeft:[-100,0],ArrowRight:[100,0]}[e.key];
   if(!Array.isArray(step))return;
   e.preventDefault();steer(...step);idleT=Math.min(idleT,2);
@@ -1159,6 +1438,7 @@ function tick(now){
     travel+=SUB_SPEED*(1+5*swimBoost)*dt;
     sea.style.transform=`translateX(${-(travel*.3%2666)}px)`;
     const fg=-travel*.6,bg=-travel*.28;current.style.backgroundPosition=`${fg}px 0,${fg}px 0,${bg}px 0,${bg}px 0`;
+    engineLevel(Math.hypot(targetX-subX,targetY-subY)*7);
     subX+=(targetX-subX)*Math.min(1,dt*7);
     subY+=(targetY-subY)*Math.min(1,dt*7);float=reduced?0:Math.sin(T*2.2)*5;
     tilt+=(clamp((targetY-subY)*.06,-8,8)-tilt)*Math.min(1,dt*6);
@@ -1177,6 +1457,7 @@ function tick(now){
     if(handFollow&&!handFollow.dead){const h=handSpot(handFollow);placeHand(h.x,h.y)}
     fishIn-=dt;if(fishIn<=0){fishIn=5+Math.random()*5;farFish()}
   }
+  else engineLevel(0);
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
