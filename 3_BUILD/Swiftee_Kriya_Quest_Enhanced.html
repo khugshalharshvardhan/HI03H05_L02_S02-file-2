@@ -563,6 +563,10 @@ function say(text){
     bgm.volume=.06;a.volume=1;a.play().catch(()=>a.onerror&&a.onerror());
   });
 }
+/* (29 Dec) sayAt: play a line and let the demo wait for a moment inside it, so actions land on the spoken word */
+function sayAt(text){const done=say(text),a=(VO_CLIP[text]&&!muted)?voNow:null,t0=performance.now();
+  const at=sec=>new Promise(r=>{const chk=()=>{if(a?(a.ended||a.error||a.currentTime>=sec||voNow!==a):performance.now()-t0>=sec*1000)r();else requestAnimationFrame(chk)};chk()});
+  return{done,at}}
 function ttsSay(text){
   return new Promise(resolve=>{
     const fallback=setTimeout(done,text.length*95+1400);
@@ -1433,23 +1437,31 @@ async function howTo(){
 
   box.classList.add('on');
   await wait(500);
-  // 1. the radar word
+  // (29 Dec) every action waits for its word in the recording (times measured from the vo_sub_demo_* clips)
+  // 1. the radar word: it pulses as "रडार" is said
+  const s1=sayAt('ऊपर रडार में एक काम वाला शब्द दिखेगा।');
+  await s1.at(.55);
   rad.animate([{transform:'scale(1)'},{transform:'scale(1.1)',boxShadow:'0 6px 0 #03243a,0 0 36px 10px #7ff3ff'},{transform:'scale(1)'}],{duration:900,iterations:reduced?1:3});
-  await say('ऊपर रडार में एक काम वाला शब्द दिखेगा।');
-  // 2. steering: drag the submarine up and down
-  handAt(250,430);await showHand(true);
-  const sayDrag=say('पनडुब्बी को उँगली से ऊपर-नीचे खींचकर चलाइए।');
+  await s1.done;
+  // 2. steering: the hand comes in on "उँगली", drags up on "ऊपर", down on "नीचे"
+  const s2=sayAt('पनडुब्बी को उँगली से ऊपर-नीचे खींचकर चलाइए।');
+  handAt(250,430);await s2.at(1.3);await showHand(true);
   handEl.animate([{scale:1},{scale:.9}],{duration:200,fill:'forwards'});
   const drag=async(dy,ms)=>{const y0=subY,h0=parseFloat(handEl.style.top);await tween(D(ms),t=>{subY=lerp(y0,dy,t);placeSub();handEl.style.top=(h0+(subY-y0))+'px'},easeInOut)};
-  await drag(-150,1100);await drag(120,1500);await drag(0,900);
+  await s2.at(2.0);await drag(-150,600);
+  await s2.at(2.55);await drag(120,900);await drag(0,600);
   handEl.animate([{scale:.9},{scale:1}],{duration:200,fill:'forwards'});
-  await sayDrag;
-  // 3. tap the right bubble: the ray fires, the bubble bursts, the word goes to the tracker
+  await s2.done;
+  // 3. the hand goes to the right bubble and presses on "टैप"
   const [ax,ay]=spots[ANSWER];
-  await moveHand(ax+10,ay+40,800);
-  const sayTap=say('जिस बुलबुले पर वही शब्द है, उस पर टैप कीजिए।');
-  await press(ax+10,ay+40);await showHand(false);
-  const r1=await shoot({x:ax,y:ay},false);
+  const s3=sayAt('जिस बुलबुले पर वही शब्द है, उस पर टैप कीजिए।');
+  await s3.at(.35);await moveHand(ax+10,ay+40,900);
+  await s3.at(2.84);await press(ax+10,ay+40);
+  await s3.done;await showHand(false);
+  // the ray fires on "किरण", the bubble bursts on "फूट", then the word flies to the tracker
+  const s4=sayAt('पनडुब्बी किरण छोड़ेगी और बुलबुला फूट जाएगा।');
+  await s4.at(.95);const r1=await shoot({x:ax,y:ay},false);
+  await s4.at(3.2);
   pods[ANSWER].animate([{scale:1,opacity:1},{scale:1.3,opacity:0}],{duration:D(260),fill:'forwards',easing:'ease-out'});
   burst(ax,ay);sfx('burst',.3);SYN.chime();r1.fade();
   const slot=trk.children[0],sb=slot.getBoundingClientRect(),cb=scene.getBoundingClientRect(),sc=cb.width/1333;
@@ -1459,25 +1471,30 @@ async function howTo(){
   scene.appendChild(badge);
   await tween(D(900),t=>{const x=lerp(ax,tx,t),y=lerp(ay,ty,t)-Math.sin(Math.PI*t)*80;badge.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${lerp(1.2,.72,t)})`},easeInOut);
   badge.remove();const b2=badge.cloneNode(true);b2.className='tracker-answer';b2.removeAttribute('style');slot.insertBefore(b2,slot.querySelector('.tick'));slot.classList.add('on','pop');SYN.progress();
-  await sayTap;await say('पनडुब्बी किरण छोड़ेगी और बुलबुला फूट जाएगा।');   // (29 Dec) one line ends before the next begins
-  // 4. a wrong bubble: the shield holds and the ray bounces back
+  await s4.done;
+  // 4. a wrong bubble: press on "टैप", the ray turns back on "वापस", and hits the submarine on "पनडुब्बी पर लगेगी"
   const [wx,wy]=spots[WRONG[1]];
   handAt(wx+10,wy+40);await showHand(true);
-  const sayWrong=say('गलत बुलबुले पर टैप करेंगे, तो किरण वापस लौट आएगी।');
-  await press(wx+10,wy+40);await showHand(false);
+  const s5=sayAt('गलत बुलबुले पर टैप करेंगे, तो किरण वापस लौट आएगी।');
+  await s5.at(1.42);await press(wx+10,wy+40);await showHand(false);
   const at={x:wx-70,y:wy-40},r2=await shoot(at,true);
   const sh=document.createElement('div');sh.className='shield';pods[WRONG[1]].appendChild(sh);setTimeout(()=>sh.remove(),800);SYN.shield();
-  r2.fade();const back=ray(true),n=nose();
-  await tween(D(420),t=>back.set(at,{x:lerp(at.x,n.x,t),y:lerp(at.y,n.y,t)}),easeOut);back.fade();
+  r2.fade();
+  await s5.at(2.72);const back=ray(true),n=nose();
+  await tween(D(1650),t=>back.set(at,{x:lerp(at.x,n.x,t),y:lerp(at.y,n.y,t)}),easeInOut);   // travels back over "वापस लौट आएगी"
+  await s5.at(4.55);back.fade();
   SYN.damage();shake.animate([{transform:'translate(0,0)'},{transform:'translate(-10px,3px) rotate(-4deg)'},{transform:'translate(8px,-2px) rotate(3deg)'},{transform:'translate(-4px,1px) rotate(-1deg)'},{transform:'translate(0,0)'}],{duration:D(550)});
-  await sayWrong;
-  // 5. five words finish a level
-  const sayEnd=say('पाँच सही शब्द ढूँढिए और अगले स्तर पर जाइए। चलिए, शुरू करें!');
+  await s5.done;
+  // 5. five words finish a level: the tracker fills on "पाँच सही शब्द", the sub jumps on "अगले पड़ाव"
+  const s6=sayAt('पाँच सही शब्द ढूँढिए और अगले स्तर पर जाइए। चलिए, शुरू करें!');
   const more=['हँसना','दौड़ना','पढ़ना','खेलना'];
-  for(let i=1;i<5;i++){await wait(D(380));const s2=trk.children[i],w=more[i-1],pv2=PICS[w]||'',b=document.createElement('span');b.className='tracker-answer';
+  await s6.at(.3);
+  for(let i=1;i<5;i++){if(i>1)await wait(D(230));const s2=trk.children[i],w=more[i-1],pv2=PICS[w]||'',b=document.createElement('span');b.className='tracker-answer';
     if(picSrc(pv2)){const im=document.createElement('img');im.src=picSrc(pv2);b.appendChild(im)}else{b.textContent=pv2||w;if(pv2)b.classList.add('emoji')}
     s2.insertBefore(b,s2.querySelector('.tick'));s2.classList.add('on','pop');SYN.progress()}
+  await s6.at(2.25);
   shake.animate([{transform:'none'},{transform:'translateY(-34px) rotate(-6deg) scale(1.05)'},{transform:'translateY(4px) rotate(2deg)'},{transform:'none'}],{duration:D(800),easing:'ease-out'});
+  const sayEnd=s6.done;
   await sayEnd;await wait(400);
   box.classList.add('out');await wait(420);box.classList.remove('on','out');
 }

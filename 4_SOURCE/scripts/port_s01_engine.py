@@ -131,7 +131,7 @@ def build_card(s01_card):
         "question": vo("vo_g7_demo_question", "देखिए, मछली पानी में क्या करती है?"),
         "recap": vo("vo_g7_demo_recap", "मछली पानी में तैरती है।"),
         # S01 review (15 Dec): the child taps the example's answer; the hand only points at it
-        "nudge": vo("vo_g7_demo_nudge", "इस बटन पर टैप करिए।"),
+        "nudge": vo("vo_g7_demo_nudge", "इस शब्द पर टैप कीजिए।"),
         "instruction_hi": "सही शब्द से वाक्य पूरा कीजिए।",
         "replacements": {
             "पेड़": {"word": "तैरती", "img": "obj_tairna", "emoji": "🏊"},
