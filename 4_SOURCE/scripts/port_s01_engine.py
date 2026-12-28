@@ -528,6 +528,9 @@ body:not(.loaded) #startGate :is(.cv-jelly, .cv-turtle, .cv-crawl-anchor, .cv-cr
   88%{ opacity:1; } 100%{ left:-10%; top:15%; opacity:0; }
 }
 /* Page 10 (review 28 Dec): the see-through card the demo hand carries */
+.nudge-hand.nh-demo{ opacity:.6; }   /* (29 Dec) the demo hand is see-through too, and simply carries the card */
+.nudge-hand.nh-demo img{ animation:none; }
+.nudge-hand.nh-demo .nh-tapfx{ display:none; }
 .rs-ghost{ opacity:0; filter:saturate(.9) drop-shadow(0 8px 14px rgba(20,40,80,.25)); transform-origin:50% 50%; }
 /* Title screen (review 28 Dec): the jellyfish bubbles sit higher so they clear Swiftee (left) and the
    turtle (right); the turtle is a step further forward (it faces left). */
@@ -777,7 +780,7 @@ function ghostSortDemo(tile, zone, done){
     margin:"0", pointerEvents:"none", zIndex:String((parseInt(getComputedStyle(nh).zIndex, 10) || 50) - 1) });
   sw.appendChild(ghost);
   const dx = z.x + z.w/2 - (t.x + t.w/2), dy = z.y + z.h/2 - (t.y + t.h/2);
-  const hx = t.x + t.w/2 - 48, hy = t.y + t.h/2 - 8;     /* the fingertip on the card's middle */
+  const hx = t.x + t.w/2 - 48, hy = t.y + t.h - 26;     /* (29 Dec) the fingertip holds the card at its bottom edge */
   nh.classList.remove("nh-cursor", "nh-wait"); nh.style.left = hx + "px"; nh.style.top = hy + "px";
   nh.classList.add("nh-demo", "show");
   const D = 2800, at = (o, a, b, c)=> Object.assign({ offset:o }, a, b, c);
@@ -802,7 +805,7 @@ function ghostSortDemo(tile, zone, done){
 const GIF_ONCE = {
   scn_meena_walks_to_school: { gif: "assets/Images/scn_meena_walks_to_school.gif", ms: 4530, clip: "vo_t2a_line" },
   scn_rohan_khana_animated: { gif: "assets/Images/scn_rohan_khana_animated.gif", ms: 2400, clip: "vo_t2b_line" },
-  scn_bachche_maidan: { gif: "assets/Images/lesson-motion/bachche_maidan.gif", ms: 2660, start: true, after_correct: true },
+  scn_bachche_maidan: { gif: "assets/Images/lesson-motion/bachche_maidan.gif", ms: 2660, after_correct: true },   /* (29 Dec) only after the right answer and its sentence */
 };
 const gifStill = k => "assets/Images/lesson-motion/stills/" + GIF_ONCE[k].gif.split("/").pop().replace(/\.gif$/, ".png");
 const _gifBlobs = {};

@@ -573,7 +573,8 @@ function ttsSay(text){
     u.onend=u.onerror=done;bgm.volume=.06;speechSynthesis.speak(u);
   });
 }
-function hush(){try{speechSynthesis.cancel()}catch(e){}if(voNow){const a=voNow;voNow=null;try{a.pause()}catch(e){}}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}if(voNow){const a=voNow;voNow=null;try{a.pause()}catch(e){}}
+  readGen++;Object.values(wordClips).forEach(a=>{if(!a.paused)try{a.pause()}catch(e){}})}
 let audioOn=false;
 function unlockAudio(){ac();engineOn();if(!audioOn){audioOn=true;bgm.play().catch(()=>{audioOn=false})}}
 addEventListener('pointerdown',unlockAudio,true);
@@ -754,14 +755,17 @@ function playWord(w){
   return new Promise(resolve=>{
     const a=wordClip(w);
     if(!a||muted){say(w).then(resolve);return}
-    let over=false;const done=()=>{if(over)return;over=true;clearTimeout(t);a.onended=a.onerror=null;resolve()};
+    let over=false;const done=()=>{if(over)return;over=true;clearTimeout(t);a.onended=a.onerror=a.onpause=null;resolve()};
     const t=setTimeout(done,2500);                       // never hangs on a clip that stalls
-    a.onended=done;a.onerror=()=>{if(over)return;over=true;clearTimeout(t);say(w).then(resolve)};
+    a.onended=done;a.onpause=()=>{if(!a.ended)done()};a.onerror=()=>{if(over)return;over=true;clearTimeout(t);say(w).then(resolve)};
     try{a.currentTime=0}catch(e){}
     a.volume=1;a.play().catch(()=>a.onerror&&a.onerror());
   });
 }
-async function readSentence(){
+/* readSentence(true) reads only up to the blank and pulses the blank (the question, before the answer
+   is found); readSentence() reads the whole completed sentence. Any other voice stops it (hush). */
+let readGen=0;
+async function readSentence(upToBlank=false){
   const host=$('#sentence > span');if(!host)return;
   const units=[];
   [...host.childNodes].forEach(n=>{
@@ -770,14 +774,16 @@ async function readSentence(){
         if(/^[\s।.,!?]+$/.test(t))frag.appendChild(document.createTextNode(t));   // spaces and the full stop are not read
         else{const w=document.createElement('span');w.className='w';w.textContent=t;frag.appendChild(w);units.push(w)}});
       n.replaceWith(frag)}
-    else if(n.classList&&n.classList.contains('blank')){n.classList.add('w');units.push(n)}});
-  hush();bgm.volume=.06;
-  for(const w of units){if(!w.isConnected)break;
+    else if(n.classList&&n.classList.contains('blank')){n.classList.add('w');units.push(n)}
+    else if(n.classList&&n.classList.contains('w'))units.push(n)});   // already split by an earlier reading
+  hush();const gen=readGen;bgm.volume=.06;
+  for(const w of units){if(!w.isConnected||gen!==readGen)break;
+    if(upToBlank&&w.classList.contains('blank')){w.classList.add('now');await wait(750);w.classList.remove('now');break}
     w.classList.add('now');
     await Promise.all([playWord(w.textContent.replace(/[।]/g,'').trim()),wait(550)]);   // each word stays lit long enough to see its pulse
-    w.classList.remove('now');w.classList.add('read');
+    w.classList.remove('now');if(!upToBlank)w.classList.add('read');
     await wait(110)}
-  bgm.volume=.18;
+  if(gen===readGen)bgm.volume=.18;
 }
 
 /* ===== capsules ===== */
@@ -1059,8 +1065,9 @@ async function hitCorrect(p,ray){
   active=false;busy=false;
   if(isTut){await spoken;return}
   if(guided){guided=false;post('tutorial_completed')}
-  if(q.sentence){await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await readSentence();await wait(250);next();return}
-  await Promise.all([arrival,Promise.race([spoken,wait(2600)])]);await wait(q.sentence?1000:200);
+  // (29 Dec) the praise line always finishes before the sentence is read or the next question starts
+  if(q.sentence){await Promise.all([arrival,spoken]);await readSentence();await wait(250);next();return}
+  await Promise.all([arrival,spoken]);await wait(250);
   next();
 }
 async function hitWrong(p,ray,at){
@@ -1107,9 +1114,9 @@ async function raiseHint(n,fromIdle=false){
   post('hint_shown',{level:level+1,question:qi+1,hint:n});if(fromIdle)post('idle_cue',{level:level+1,question:qi+1,hint:n});
   const L=LEVELS[level];
   if(n===1){radar.classList.remove('pulse');void radar.offsetWidth;radar.classList.add('pulse');
-    await say(HINT1[level]);if(q.sentence&&hintLvl===1)await say(q.sentence);return}
+    await say(HINT1[level]);if(q.sentence&&hintLvl===1&&active&&!busy)await readSentence(true);return}
   if(n===2){slow=.45;
-    if(q.sentence)await say(q.sentence);
+    if(q.sentence&&active&&!busy)await readSentence(true);
     for(const p of shuffle(pods.filter(o=>!o.dead))){if(hintLvl!==2||!active)return;
       pods.forEach(o=>o.el.classList.remove('ann'));p.el.classList.add('ann');await say(p.word)}
     pods.forEach(o=>o.el.classList.remove('ann'));
@@ -1133,7 +1140,7 @@ function startQuestion(){
   setRadar(q);spawnPods(q);active=true;
   post('target_presented',{level:level+1,question:qi+1,target:q.answer});
   if(level===0)say(q.answer);
-  else if(q.sentence)say(q.sentence);
+  else if(q.sentence)readSentence(true);   // (29 Dec) up to the blank only: the answer is the child's to find
   else if(qi===0)say('काम बताने वाला शब्द खोजिए।');
 }
 function recycle(){
