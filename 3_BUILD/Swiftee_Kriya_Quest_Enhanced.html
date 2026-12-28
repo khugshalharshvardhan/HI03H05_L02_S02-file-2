@@ -1459,7 +1459,7 @@ async function howTo(){
   scene.appendChild(badge);
   await tween(D(900),t=>{const x=lerp(ax,tx,t),y=lerp(ay,ty,t)-Math.sin(Math.PI*t)*80;badge.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${lerp(1.2,.72,t)})`},easeInOut);
   badge.remove();const b2=badge.cloneNode(true);b2.className='tracker-answer';b2.removeAttribute('style');slot.insertBefore(b2,slot.querySelector('.tick'));slot.classList.add('on','pop');SYN.progress();
-  await say('पनडुब्बी किरण छोड़ेगी और बुलबुला फूट जाएगा।');await sayTap;
+  await sayTap;await say('पनडुब्बी किरण छोड़ेगी और बुलबुला फूट जाएगा।');   // (29 Dec) one line ends before the next begins
   // 4. a wrong bubble: the shield holds and the ray bounces back
   const [wx,wy]=spots[WRONG[1]];
   handAt(wx+10,wy+40);await showHand(true);

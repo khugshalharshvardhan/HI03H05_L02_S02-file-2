@@ -11663,7 +11663,7 @@ function ghostSortDemo(tile, zone, done){
 const GIF_ONCE = {
   scn_meena_walks_to_school: { gif: "assets/Images/scn_meena_walks_to_school.gif", ms: 4530, clip: "vo_t2a_line" },
   scn_rohan_khana_animated: { gif: "assets/Images/scn_rohan_khana_animated.gif", ms: 2400, clip: "vo_t2b_line" },
-  scn_bachche_maidan: { gif: "assets/Images/lesson-motion/bachche_maidan.gif", ms: 2660, after_correct: true },   /* (29 Dec) only after the right answer and its sentence */
+  scn_bachche_maidan: { gif: "assets/Images/lesson-motion/bachche_maidan.gif", ms: 2660, clip: "vo_sent_g8_khelte", clip_done: true },   /* (29 Dec) after «शाबाश», as «बच्चे मैदान में खेलते हैं» is read */
 };
 const gifStill = k => "assets/Images/lesson-motion/stills/" + GIF_ONCE[k].gif.split("/").pop().replace(/\.gif$/, ".png");
 const _gifBlobs = {};
@@ -11693,7 +11693,8 @@ function playGifOnce(el){
           if(!_gifBlobs[el.dataset.gifOnce]) fetch(cfg.gif).then(r => r.ok ? r.blob() : null)
             .then(b => { if(b) _gifBlobs[el.dataset.gifOnce] = b; }).catch(()=>{}); }
         if(el.closest("[hidden]") || !el.getClientRects().length) return;
-        if(cfg.clip){ const on = id === cfg.clip; if(on && !s.clipOn) playGifOnce(el); s.clipOn = on; }
+        if(cfg.clip){ const on = id === cfg.clip && (!cfg.clip_done || !!el.closest(".sc-stage")?.querySelector(".sc-card.sc-done"));
+          if(on && !s.clipOn) playGifOnce(el); s.clipOn = on; }
         if(cfg.start && !s.started && el.complete){ s.started = true; playGifOnce(el); }
         if(cfg.after_correct && !s.after){
           const done = el.closest(".sc-stage")?.querySelector(".sc-card.sc-done");
